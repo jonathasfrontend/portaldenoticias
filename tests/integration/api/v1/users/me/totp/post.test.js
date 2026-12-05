@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import userTotp from 'models/user-totp.js';
 import orchestrator from 'tests/orchestrator.js';
 
@@ -8,8 +10,10 @@ beforeAll(async () => {
 });
 
 async function createActivatedUserWithSession() {
+  const email = `totp-${randomUUID()}@example.com`;
+
   const user = await orchestrator.createUser({
-    email: 'totp@example.com',
+    email,
     password: 'ValidPassword',
   });
 
@@ -17,7 +21,7 @@ async function createActivatedUserWithSession() {
 
   const sessionObject = await orchestrator.createSession(user);
 
-  return { user, sessionObject };
+  return { user, sessionObject, email };
 }
 
 function generateWrongCode(validCode) {
@@ -204,7 +208,7 @@ describe('POST /api/v1/users/me/totp/disable', () => {
   });
 
   it('deve desativar o 2FA quando o código é válido', async () => {
-    const { sessionObject } = await createActivatedUserWithSession();
+    const { sessionObject, email } = await createActivatedUserWithSession();
     const secret = userTotp.generateSecret();
     const code = userTotp.generateCode({ secret });
 
@@ -237,7 +241,7 @@ describe('POST /api/v1/users/me/totp/disable', () => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        email: 'totp@example.com',
+        email,
         password: 'ValidPassword',
       }),
     });
@@ -246,7 +250,7 @@ describe('POST /api/v1/users/me/totp/disable', () => {
   });
 
   it('deve rejeitar código inválido com 401 e manter o 2FA ativo', async () => {
-    const { sessionObject } = await createActivatedUserWithSession();
+    const { sessionObject, email } = await createActivatedUserWithSession();
     const secret = userTotp.generateSecret();
     const code = userTotp.generateCode({ secret });
 
@@ -279,7 +283,7 @@ describe('POST /api/v1/users/me/totp/disable', () => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        email: 'totp@example.com',
+        email,
         password: 'ValidPassword',
       }),
     });
@@ -290,7 +294,7 @@ describe('POST /api/v1/users/me/totp/disable', () => {
 
 describe('POST /api/v1/sessions com 2FA ativo', () => {
   it('deve exigir o código de 2FA no login', async () => {
-    const { sessionObject } = await createActivatedUserWithSession();
+    const { sessionObject, email } = await createActivatedUserWithSession();
     const secret = userTotp.generateSecret();
     const code = userTotp.generateCode({ secret });
 
@@ -309,7 +313,7 @@ describe('POST /api/v1/sessions com 2FA ativo', () => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        email: 'totp@example.com',
+        email,
         password: 'ValidPassword',
       }),
     });
@@ -322,7 +326,7 @@ describe('POST /api/v1/sessions com 2FA ativo', () => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        email: 'totp@example.com',
+        email,
         password: 'ValidPassword',
         code: generateWrongCode(code),
       }),
@@ -336,7 +340,7 @@ describe('POST /api/v1/sessions com 2FA ativo', () => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        email: 'totp@example.com',
+        email,
         password: 'ValidPassword',
         code: userTotp.generateCode({ secret }),
       }),

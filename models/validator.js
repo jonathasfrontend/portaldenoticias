@@ -157,6 +157,28 @@ const schemas = {
     });
   },
 
+  code: function () {
+    return Joi.object({
+      code: Joi.string()
+        .trim()
+        .pattern(/^[0-9]{6}$/)
+        .messages({ 'string.pattern.base': '{#label} deve conter 6 dígitos numéricos.' })
+        .when('$required.code', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  secret: function () {
+    return Joi.object({
+      secret: Joi.string()
+        .trim()
+        .custom(normalizeBase32Secret, 'check if secret is a valid base32 string')
+        .messages({
+          'string.base32': '{#label} deve ser um segredo base32 válido (A-Z e 2-7), com no mínimo 32 caracteres.',
+        })
+        .when('$required.secret', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
   description: function () {
     return Joi.object({
       description: Joi.string()
@@ -839,6 +861,16 @@ const noTrailingHyphen = (value) => {
     value = value.slice(0, -1);
   }
   return value;
+};
+
+const normalizeBase32Secret = (value, helpers) => {
+  const normalizedSecret = value.toUpperCase();
+
+  if (!/^[A-Z2-7]{32,128}$/.test(normalizedSecret)) {
+    return helpers.error('string.base32');
+  }
+
+  return normalizedSecret;
 };
 
 const withoutMarkdown = (value, helpers) => {

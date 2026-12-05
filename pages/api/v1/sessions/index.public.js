@@ -8,6 +8,7 @@ import cacheControl from 'models/cache-control';
 import controller from 'models/controller.js';
 import session from 'models/session';
 import user from 'models/user';
+import userTotp from 'models/user-totp.js';
 import validator from 'models/validator.js';
 
 export default createRouter()
@@ -35,6 +36,7 @@ function postValidationHandler(request, response, next) {
   const cleanValues = validator(request.body, {
     email: 'required',
     password: 'required',
+    code: 'optional',
   });
 
   request.body = cleanValues;
@@ -78,9 +80,37 @@ async function postHandler(request, response) {
     });
   }
 
+  await validateSecondFactorCode({ storedUser, code: secureInputValues.code });
+
   const sessionObject = await authentication.createSessionAndSetCookies(storedUser.id, response);
 
   const secureOutputValues = authorization.filterOutput(storedUser, 'create:session', sessionObject);
 
   return response.status(201).json(secureOutputValues);
+}
+
+async function validateSecondFactorCode({ storedUser, code }) {
+  const storedSecret = await userTotp.findByUserId(storedUser.id);
+
+  if (!storedSecret?.enabled_at) return;
+
+  if (!code) {
+    throw new UnauthorizedError({
+      message: `O código de autenticação de dois fatores é obrigatório.`,
+      action: `Informe o código de 6 dígitos exibido pelo seu aplicativo autenticador.`,
+      errorLocationCode: 'CONTROLLER:SESSIONS:POST_HANDLER:TOTP_CODE_REQUIRED',
+    });
+  }
+
+  try {
+    await userTotp.verify({ userId: storedUser.id, code, secret: storedSecret.secret });
+  } catch (error) {
+    if (!(error instanceof UnauthorizedError)) throw error;
+
+    throw new UnauthorizedError({
+      message: `O código de autenticação de dois fatores não confere.`,
+      action: `Verifique o código de 6 dígitos exibido pelo seu aplicativo autenticador e tente novamente.`,
+      errorLocationCode: 'CONTROLLER:SESSIONS:POST_HANDLER:TOTP_CODE_INVALID',
+    });
+  }
 }

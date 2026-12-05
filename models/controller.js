@@ -146,7 +146,7 @@ function clearHeaders(headers) {
   return [cleanHeaders];
 }
 
-const bodyToRedact = ['email', 'password'];
+const bodyToRedact = ['email', 'password', 'secret', 'code'];
 
 function clearBody(requestBody) {
   const cleanBody = { ...requestBody };
