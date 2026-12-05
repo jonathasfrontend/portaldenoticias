@@ -51,15 +51,12 @@ export function DefaultHead() {
       <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />
       <meta name="mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
-      {webserverHost.startsWith('https') && (
-        <meta httpEquiv="Content-Security-Policy" content="upgrade-insecure-requests" />
-      )}
     </NextHead>
   );
 }
 
 export default function Head({ metadata, children }) {
-  const { type, title, description, image, url, noIndex, author, published_time, modified_time, canonical } =
+  const { type, title, description, image, url, noIndex, author, section, published_time, modified_time, canonical } =
     metadata || {};
 
   const canonicalUrl = canonical?.startsWith('http') ? canonical : `${webserverHost}${canonical}`;
@@ -102,7 +99,7 @@ export default function Head({ metadata, children }) {
       {author && (
         <>
           <meta property="article:author" content={author} />
-          <meta property="article:section" content="tecnologia" />
+          {section && <meta property="article:section" content={section} />}
         </>
       )}
 

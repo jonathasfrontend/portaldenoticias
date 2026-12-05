@@ -1,3 +1,60 @@
+/**
+ * CSP estática (sem nonce): 24 páginas deste projeto são pré-renderizadas via
+ * getStaticProps e um nonce precisa ser único por requisição — incompatível com
+ * HTML estático. 'unsafe-inline' em script-src é o custo consciente dessa
+ * restrição; 'unsafe-eval' fica restrito ao desenvolvimento.
+ */
+function buildContentSecurityPolicy() {
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  const isHttps =
+    process.env.NEXT_PUBLIC_WEBSERVER_HOST?.startsWith('https') || process.env.NEXT_PUBLIC_VERCEL_ENV === 'production';
+  const umamiOrigin = getOrigin(process.env.NEXT_PUBLIC_UMAMI_ENDPOINT);
+
+  const directives = {
+    'default-src': ["'self'"],
+    'base-uri': ["'self'"],
+    'object-src': ["'none'"],
+    'frame-ancestors': ["'self'"],
+    'form-action': ["'self'"],
+    'script-src': [
+      "'self'",
+      "'unsafe-inline'",
+      ...(isDevelopment ? ["'unsafe-eval'"] : []),
+      'https://challenges.cloudflare.com',
+      'https://cse.google.com',
+      'https://www.google.com',
+    ],
+    'style-src': ["'self'", "'unsafe-inline'"],
+    'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+    'font-src': ["'self'", 'data:'],
+    'connect-src': [
+      "'self'",
+      'https://challenges.cloudflare.com',
+      'https://www.google.com',
+      'https://cse.google.com',
+      ...(umamiOrigin ? [umamiOrigin] : []),
+    ],
+    'frame-src': ["'self'", 'https://challenges.cloudflare.com', 'https://cse.google.com', 'https://www.google.com'],
+    'worker-src': ["'self'", 'blob:'],
+    'manifest-src': ["'self'"],
+    ...(isHttps ? { 'upgrade-insecure-requests': [] } : {}),
+  };
+
+  return Object.entries(directives)
+    .map(([directive, sources]) => (sources.length ? `${directive} ${sources.join(' ')}` : directive))
+    .join('; ');
+}
+
+function getOrigin(url) {
+  if (!url) return null;
+
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
 module.exports = {
   transpilePackages: ['@primer/react', '@tabnews/ui', '@tabnews/forms'],
   experimental: {
@@ -64,8 +121,11 @@ module.exports = {
   },
   headers() {
     // Security Headers based on: https://nextjs.org/docs/advanced-features/security-headers
-    // TODO: implement "Content-Security-Policy" section
     const securityHeaders = [
+      {
+        key: 'Content-Security-Policy',
+        value: buildContentSecurityPolicy(),
+      },
       {
         key: 'X-DNS-Prefetch-Control',
         value: 'on',
