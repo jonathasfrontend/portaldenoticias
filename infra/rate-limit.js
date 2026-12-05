@@ -63,6 +63,10 @@ async function check(request) {
 
 function getLimit(method, path, ip) {
   const defaultLimits = {
+    // Known-issue (Fase 0A do PRD): sem `rateLimitPaths` preenchido, NENHUMA rota
+    // é limitada — o `return` abaixo acontece antes de qualquer verificação.
+    // A configuração vive em `RATE_LIMITS` (JSON) no ambiente, ex.:
+    // RATE_LIMITS='{"rateLimitPaths":["/api/v1"]}'
     rateLimitPaths: [],
     general: {
       requests: 1000,
@@ -118,4 +122,5 @@ function getLimit(method, path, ip) {
 
 export default Object.freeze({
   check,
+  getLimit,
 });
