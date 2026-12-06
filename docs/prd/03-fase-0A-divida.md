@@ -107,9 +107,22 @@ Preencher ao implementar. Evidência = comando rodado + saída, ou `arquivo:linh
 | 3. CSP no header                               | `next.config.js:7` (`buildContentSecurityPolicy`) + `next.config.js:122-127` (`headers()`); meta CSP removida de `pages/interface/components/Head/index.js`. Prova: `tests/unit/infra/security-headers.test.js` e `tests/integration/api/v1/contents/get.test.js` (asserções `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `base-uri 'self'`, `form-action 'self'`). Commit `47e93d9`. | ✅ |
 | 4. `article:section` correto                   | `pages/interface/components/Head/index.js:102` emite `article:section` a partir de `metadata.section`; `tests/unit/interface/components/Head/index.test.js` verde. Commit `47e93d9`. | ✅ |
 | 5. E-mail de ativação recebido                 | `tests/integration/api/v1/_use-cases/email-delivery.test.js` (2 testes): `POST /api/v1/users` entrega e-mail de ativação e o link confirma a conta; `POST /api/v1/recovery` entrega e-mail de recuperação. Assuntos observados no MailCatcher: "Ative seu cadastro no TabNews" e "Recuperação de Senha". Commit `7201073`. | ✅ |
-| 6. 2FA completo (enable/verify/disable)        | `models/user-totp.js` + rotas `pages/api/v1/users/me/totp/{enable,verify,disable}/index.public.js` + migration `infra/migrations/1764892800000_create-user-totp-secrets-table.js`; login exige código com 2FA ativo (`pages/api/v1/sessions/index.public.js:83`). Prova: unit 201 passed; integração `users/me/totp/post.test.js` + `sessions/post.test.js` verdes; eslint `--max-warnings 0`. Commit `fa9f906`. | ✅ |
+| 6. 2FA completo (enable/verify/disable)        | `models/user-totp.js` + rotas `pages/api/v1/users/me/totp/{enable,verify,disable}/index.public.js` + migration `infra/migrations/1764892800000_create-user-totp-secrets-table.js`; login exige código com 2FA ativo (`pages/api/v1/sessions/index.public.js:83`). Prova: unit 207 passed; integração `users/me/totp/post.test.js` + `sessions/post.test.js` verdes (inclui re-enable `409` e lockout com código correto `429`); eslint `--max-warnings 0`. Commits `fa9f906` e `dc72d42` (hardening pós-review). | ✅ |
 | Global: rate limit em produção (429 observado) | ⏳ pendente de deploy; prova local já feita contra Upstash real (item 1). | ⏳ |
 | Global: Turnstile rejeição em produção         | ⏳ pendente do par de chaves real (item 2). | ⏳ |
 | Global: `curl -I` mostrando CSP em produção    | ⏳ pendente de deploy; header validado localmente pelo teste de integração (item 3). | ⏳ |
 
-> Suíte completa da branch: unit 11 arquivos / 201 testes; integração 41 arquivos / 603 testes passed / 2 skipped (execução em chunks por limite de memória da máquina, `--no-file-parallelism`).
+> Suíte completa da branch: unit 11 arquivos / 207 testes; integração 41 arquivos / 605 testes passed / 2 skipped (execução em chunks por limite de memória da máquina, `--no-file-parallelism`).
+
+## Riscos residuais aceitos (review de 2026-12-06)
+
+Corrigidos no review: reativação de 2FA não troca mais o segredo silenciosamente (retorna `409 ConflictError`); o bloqueio por tentativas é verificado **antes** de validar o código (código correto após 3 falhas também recebe `429`); a CSP inclui a origem do Umami em `script-src`; `upgrade-insecure-requests` passou a considerar host público em produção self-hosted.
+
+Aceitos e documentados (fora do escopo desta fase):
+
+- **Segredo TOTP em texto puro** (`user_totp_secrets.secret`, DDL aprovado neste TRD). Mitigação futura: cifrar com AES-GCM e chave em ambiente, com migração dos segredos existentes.
+- **Contador de tentativas 2FA em memória** (`Map` por processo): zera em restart/deploy e não é compartilhado entre instâncias serverless. Mitigação futura: persistir no Upstash/DB com TTL por usuário.
+- **Rate limit fail-open por design**: sem `RATE_LIMITS` configurado ou em erro do Upstash, a requisição passa (indisponibilidade do limitador não derruba o site). O `.env.example` mantém `rateLimitPaths` vazio de propósito.
+- **2FA sem caminho de recuperação**: perder o autenticador sem código bloqueia a conta; o reset de senha não remove `user_totp_secrets`. Próxima fase: backup codes ou reset de 2FA por e-mail.
+- **Enable/disable não revogam sessões existentes**. Mitigação futura: `session.expireAllFromUserId` após mudança de fator.
+- **`'unsafe-inline'` em `script-src`**: custo consciente das 24 páginas SSG (comentário no topo de `next.config.js`); nonce exigiria renderização dinâmica.
