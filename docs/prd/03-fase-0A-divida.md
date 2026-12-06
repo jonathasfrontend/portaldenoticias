@@ -102,12 +102,14 @@ Preencher ao implementar. Evidência = comando rodado + saída, ou `arquivo:linh
 
 | Item                                           | Evidência | Status |
 | ---------------------------------------------- | --------- | ------ |
-| 1. Rate limit ativo                            |           | ⬜     |
-| 2. Turnstile rejeita token inválido            |           | ⬜     |
-| 3. CSP no header                               |           | ⬜     |
-| 4. `article:section` correto                   |           | ⬜     |
-| 5. E-mail de ativação recebido                 |           | ⬜     |
-| 6. 2FA completo (enable/verify/disable)        |           | ⬜     |
-| Global: rate limit em produção (429 observado) |           | ⬜     |
-| Global: Turnstile rejeição em produção         |           | ⬜     |
-| Global: `curl -I` mostrando CSP em produção    |           | ⬜     |
+| 1. Rate limit ativo                            | `infra/rate-limit.js:64` (`getLimit`) + `middleware.public.js:52`; com `RATE_LIMITS` apontando `POST /api/v1/status` (3 req/1 min) e Upstash real: requisições #1–3 → `405`, #4 → `429 TooManyRequestsError`; log do server `invalid_url_count=0`, `service_error_count=0`. Commit `ccc3de0`. | ✅ |
+| 2. Turnstile rejeita token inválido            | Turnstile é managed challenge de WAF (não há captcha de formulário no código); implementação é troca do par de chaves no ambiente. Hoje o `.env` usa chave de teste always-pass (valor não reproduzido); falta o par real do dashboard Cloudflare. | ⏳ |
+| 3. CSP no header                               | `next.config.js:7` (`buildContentSecurityPolicy`) + `next.config.js:122-127` (`headers()`); meta CSP removida de `pages/interface/components/Head/index.js`. Prova: `tests/unit/infra/security-headers.test.js` e `tests/integration/api/v1/contents/get.test.js` (asserções `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `base-uri 'self'`, `form-action 'self'`). Commit `47e93d9`. | ✅ |
+| 4. `article:section` correto                   | `pages/interface/components/Head/index.js:102` emite `article:section` a partir de `metadata.section`; `tests/unit/interface/components/Head/index.test.js` verde. Commit `47e93d9`. | ✅ |
+| 5. E-mail de ativação recebido                 | `tests/integration/api/v1/_use-cases/email-delivery.test.js` (2 testes): `POST /api/v1/users` entrega e-mail de ativação e o link confirma a conta; `POST /api/v1/recovery` entrega e-mail de recuperação. Assuntos observados no MailCatcher: "Ative seu cadastro no TabNews" e "Recuperação de Senha". Commit `7201073`. | ✅ |
+| 6. 2FA completo (enable/verify/disable)        | `models/user-totp.js` + rotas `pages/api/v1/users/me/totp/{enable,verify,disable}/index.public.js` + migration `infra/migrations/1764892800000_create-user-totp-secrets-table.js`; login exige código com 2FA ativo (`pages/api/v1/sessions/index.public.js:83`). Prova: unit 201 passed; integração `users/me/totp/post.test.js` + `sessions/post.test.js` verdes; eslint `--max-warnings 0`. Commit `fa9f906`. | ✅ |
+| Global: rate limit em produção (429 observado) | ⏳ pendente de deploy; prova local já feita contra Upstash real (item 1). | ⏳ |
+| Global: Turnstile rejeição em produção         | ⏳ pendente do par de chaves real (item 2). | ⏳ |
+| Global: `curl -I` mostrando CSP em produção    | ⏳ pendente de deploy; header validado localmente pelo teste de integração (item 3). | ⏳ |
+
+> Suíte completa da branch: unit 11 arquivos / 201 testes; integração 41 arquivos / 603 testes passed / 2 skipped (execução em chunks por limite de memória da máquina, `--no-file-parallelism`).
