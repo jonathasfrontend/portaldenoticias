@@ -1,4 +1,4 @@
-import { TooManyRequestsError, UnauthorizedError } from 'errors';
+import { ConflictError, TooManyRequestsError, UnauthorizedError } from 'errors';
 import userTotp from 'models/user-totp.js';
 
 const mocks = vi.hoisted(() => {
@@ -119,6 +119,25 @@ describe('user-totp', () => {
 
       expect(mocks.query).not.toHaveBeenCalled();
     });
+
+    it('não deve trocar o segredo quando o 2FA já está ativado', async () => {
+      const secret = userTotp.generateSecret();
+      const code = userTotp.generateCode({ secret });
+
+      mocks.query.mockResolvedValueOnce({ rows: [] });
+
+      const promise = userTotp.enable({
+        userId: 'user-id-enable-already-active',
+        secret,
+        code,
+        username: 'jonathas',
+      });
+
+      await expect(promise).rejects.toThrow(ConflictError);
+      await expect(promise).rejects.toMatchObject({ statusCode: 409 });
+
+      expect(mocks.query).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('isEnabled', () => {
@@ -188,6 +207,24 @@ describe('user-totp', () => {
         TooManyRequestsError,
       );
     });
+
+    it('não deve aceitar código correto depois de exceder o limite de tentativas', async () => {
+      const secret = userTotp.generateSecret();
+      const code = userTotp.generateCode({ secret });
+      const wrongCode = generateWrongCode(code);
+
+      mocks.query.mockResolvedValue({
+        rows: [{ user_id: 'user-id-lockout-correct', secret, enabled_at: new Date() }],
+      });
+
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        await expect(userTotp.verify({ userId: 'user-id-lockout-correct', code: wrongCode })).rejects.toThrow(
+          UnauthorizedError,
+        );
+      }
+
+      await expect(userTotp.verify({ userId: 'user-id-lockout-correct', code })).rejects.toThrow(TooManyRequestsError);
+    });
   });
 
   describe('disable', () => {
@@ -228,6 +265,24 @@ describe('user-totp', () => {
       await expect(userTotp.disable({ userId: 'user-id-disable-not-enabled', code: '123456' })).rejects.toThrow(
         UnauthorizedError,
       );
+    });
+
+    it('não deve aceitar código correto depois de exceder o limite de tentativas', async () => {
+      const secret = userTotp.generateSecret();
+      const code = userTotp.generateCode({ secret });
+      const wrongCode = generateWrongCode(code);
+
+      mocks.query.mockResolvedValue({
+        rows: [{ user_id: 'user-id-disable-lockout', secret, enabled_at: new Date() }],
+      });
+
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        await expect(userTotp.disable({ userId: 'user-id-disable-lockout', code: wrongCode })).rejects.toThrow(
+          UnauthorizedError,
+        );
+      }
+
+      await expect(userTotp.disable({ userId: 'user-id-disable-lockout', code })).rejects.toThrow(TooManyRequestsError);
     });
   });
 });

@@ -1,6 +1,6 @@
 import * as OTPAuth from 'otpauth';
 
-import { TooManyRequestsError, UnauthorizedError } from 'errors';
+import { ConflictError, TooManyRequestsError, UnauthorizedError } from 'errors';
 import database from 'infra/database.js';
 
 const ISSUER = 'TabNews';
@@ -71,12 +71,22 @@ async function enable({ userId, secret, code, username }) {
       INSERT INTO user_totp_secrets (user_id, secret, enabled_at)
       VALUES ($1, $2, now())
       ON CONFLICT (user_id) DO UPDATE SET secret = EXCLUDED.secret, enabled_at = now()
+      WHERE user_totp_secrets.enabled_at IS NULL
       RETURNING enabled_at;
     `,
     values: [userId, secret],
   };
 
   const results = await database.query(query);
+
+  if (results.rows.length === 0) {
+    throw new ConflictError({
+      message: `A autenticação de dois fatores já está ativada.`,
+      action: `Desative a autenticação de dois fatores antes de configurar um novo autenticador.`,
+      errorLocationCode: 'MODEL:USER_TOTP:ENABLE:ALREADY_ENABLED',
+    });
+  }
+
   clearFailedAttempts(userId);
 
   return {
@@ -96,6 +106,8 @@ async function verify({ userId, code, secret }) {
       errorLocationCode: 'MODEL:USER_TOTP:VERIFY:NOT_ENABLED',
     });
   }
+
+  assertNotRateLimited(userId);
 
   if (!isValidCode({ secret: storedSecret, code })) {
     registerFailedAttempt(userId);
@@ -122,6 +134,8 @@ async function disable({ userId, code }) {
     });
   }
 
+  assertNotRateLimited(userId);
+
   if (!isValidCode({ secret: storedSecret.secret, code })) {
     registerFailedAttempt(userId);
 
@@ -138,6 +152,27 @@ async function disable({ userId, code }) {
   });
 
   clearFailedAttempts(userId);
+}
+
+function assertNotRateLimited(userId) {
+  const previousAttempt = failedAttempts.get(userId);
+
+  if (!previousAttempt) return;
+
+  const now = Date.now();
+
+  if (now - previousAttempt.firstAttemptAt >= FAILED_ATTEMPTS_WINDOW_IN_MS) {
+    failedAttempts.delete(userId);
+    return;
+  }
+
+  if (previousAttempt.count >= MAX_FAILED_ATTEMPTS) {
+    throw new TooManyRequestsError({
+      message: `Você excedeu o limite de tentativas com código inválido.`,
+      action: `Aguarde alguns minutos antes de tentar novamente.`,
+      errorLocationCode: 'MODEL:USER_TOTP:TOO_MANY_FAILED_ATTEMPTS',
+    });
+  }
 }
 
 function registerFailedAttempt(userId) {

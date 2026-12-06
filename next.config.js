@@ -7,7 +7,8 @@
 function buildContentSecurityPolicy() {
   const isDevelopment = process.env.NODE_ENV === 'development';
   const isHttps =
-    process.env.NEXT_PUBLIC_WEBSERVER_HOST?.startsWith('https') || process.env.NEXT_PUBLIC_VERCEL_ENV === 'production';
+    process.env.NEXT_PUBLIC_VERCEL_ENV === 'production' ||
+    (process.env.NODE_ENV === 'production' && isPublicHost(process.env.NEXT_PUBLIC_WEBSERVER_HOST));
   const umamiOrigin = getOrigin(process.env.NEXT_PUBLIC_UMAMI_ENDPOINT);
 
   const directives = {
@@ -23,6 +24,7 @@ function buildContentSecurityPolicy() {
       'https://challenges.cloudflare.com',
       'https://cse.google.com',
       'https://www.google.com',
+      ...(umamiOrigin ? [umamiOrigin] : []),
     ],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
@@ -53,6 +55,19 @@ function getOrigin(url) {
   } catch {
     return null;
   }
+}
+
+function isPublicHost(host) {
+  if (!host) return false;
+
+  if (host.startsWith('https://')) return true;
+
+  const hostname = host
+    .replace(/^https?:\/\//, '')
+    .split('/')[0]
+    .split(':')[0];
+
+  return !['localhost', '127.0.0.1', '0.0.0.0', '::1'].includes(hostname);
 }
 
 module.exports = {

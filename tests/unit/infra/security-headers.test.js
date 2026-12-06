@@ -80,6 +80,16 @@ describe('Content-Security-Policy', () => {
     expect(getDirective(policy, 'img-src')).toContain('https:');
   });
 
+  it('deve permitir o script do Umami quando configurado', () => {
+    const policy = getContentSecurityPolicy({
+      NODE_ENV: 'production',
+      NEXT_PUBLIC_UMAMI_ENDPOINT: 'https://analytics.example.com',
+    });
+
+    expect(getDirective(policy, 'script-src')).toContain('https://analytics.example.com');
+    expect(getDirective(policy, 'connect-src')).toContain('https://analytics.example.com');
+  });
+
   it('deve exigir https em produção', () => {
     const productionPolicy = getContentSecurityPolicy({
       NODE_ENV: 'production',
@@ -87,6 +97,26 @@ describe('Content-Security-Policy', () => {
     });
 
     expect(getDirective(productionPolicy, 'upgrade-insecure-requests')).toBe('upgrade-insecure-requests');
+  });
+
+  it('deve exigir https em produção self-hosted com host público', () => {
+    const productionPolicy = getContentSecurityPolicy({
+      NODE_ENV: 'production',
+      NEXT_PUBLIC_VERCEL_ENV: '',
+      NEXT_PUBLIC_WEBSERVER_HOST: 'portaldenoticias.com.br',
+    });
+
+    expect(getDirective(productionPolicy, 'upgrade-insecure-requests')).toBe('upgrade-insecure-requests');
+  });
+
+  it('não deve exigir https em produção local', () => {
+    const productionPolicy = getContentSecurityPolicy({
+      NODE_ENV: 'production',
+      NEXT_PUBLIC_VERCEL_ENV: '',
+      NEXT_PUBLIC_WEBSERVER_HOST: 'localhost',
+    });
+
+    expect(getDirective(productionPolicy, 'upgrade-insecure-requests')).toBeUndefined();
   });
 
   it('não deve exigir https em desenvolvimento local', () => {

@@ -75,6 +75,40 @@ describe('POST /api/v1/users/me/totp/enable', () => {
     expect(Date.parse(responseBody.enabled_at)).not.toBeNaN();
   });
 
+  it('não deve trocar o segredo quando o 2FA já está ativado', async () => {
+    const { sessionObject } = await createActivatedUserWithSession();
+    const firstSecret = userTotp.generateSecret();
+    const firstCode = userTotp.generateCode({ secret: firstSecret });
+
+    const firstResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        cookie: `session_id=${sessionObject.token}`,
+      },
+      body: JSON.stringify({ secret: firstSecret, code: firstCode }),
+    });
+
+    expect(firstResponse.status).toBe(200);
+
+    const secondSecret = userTotp.generateSecret();
+    const secondCode = userTotp.generateCode({ secret: secondSecret });
+
+    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        cookie: `session_id=${sessionObject.token}`,
+      },
+      body: JSON.stringify({ secret: secondSecret, code: secondCode }),
+    });
+
+    const responseBody = await response.json();
+
+    expect(response.status).toBe(409);
+    expect(responseBody.name).toBe('ConflictError');
+  });
+
   it('deve rejeitar código inválido com 401', async () => {
     const { sessionObject } = await createActivatedUserWithSession();
     const secret = userTotp.generateSecret();
@@ -347,5 +381,52 @@ describe('POST /api/v1/sessions com 2FA ativo', () => {
     });
 
     expect(responseWithValidCode.status).toBe(201);
+  });
+
+  it('deve bloquear com 429 depois de 3 códigos inválidos, mesmo com código correto', async () => {
+    const { sessionObject, email } = await createActivatedUserWithSession();
+    const secret = userTotp.generateSecret();
+    const code = userTotp.generateCode({ secret });
+
+    await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        cookie: `session_id=${sessionObject.token}`,
+      },
+      body: JSON.stringify({ secret, code }),
+    });
+
+    const wrongCode = generateWrongCode(code);
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const wrongResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/sessions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          password: 'ValidPassword',
+          code: wrongCode,
+        }),
+      });
+
+      expect(wrongResponse.status).toBe(401);
+    }
+
+    const responseWithValidCode = await fetch(`${orchestrator.webserverUrl}/api/v1/sessions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email,
+        password: 'ValidPassword',
+        code: userTotp.generateCode({ secret }),
+      }),
+    });
+
+    expect(responseWithValidCode.status).toBe(429);
   });
 });

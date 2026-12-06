@@ -122,6 +122,20 @@ export class ForbiddenError extends BaseError {
   }
 }
 
+export class ConflictError extends BaseError {
+  constructor({ message, action, requestId, stack, errorLocationCode }) {
+    super({
+      name: 'ConflictError',
+      message: message || 'A operação não pode ser realizada no estado atual do recurso.',
+      action: action || 'Verifique o estado atual do recurso e tente novamente.',
+      requestId: requestId,
+      statusCode: 409,
+      stack: stack,
+      errorLocationCode: errorLocationCode,
+    });
+  }
+}
+
 export class TooManyRequestsError extends BaseError {
   constructor({ message, action, context, stack, errorLocationCode }) {
     super({
