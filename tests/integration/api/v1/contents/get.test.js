@@ -59,7 +59,16 @@ describe('GET /api/v1/contents', () => {
         'keep-alive': [expect.stringMatching(/^timeout=/)],
       };
 
-      expect([expectedHeaders, expectedHeadersAlternative]).toContainEqual(responseHeaders);
+      const { 'content-security-policy': contentSecurityPolicy, ...headersWithoutCsp } = responseHeaders;
+
+      expect([expectedHeaders, expectedHeadersAlternative]).toContainEqual(headersWithoutCsp);
+
+      expect(contentSecurityPolicy).toBeDefined();
+      expect(contentSecurityPolicy[0]).toContain("default-src 'self'");
+      expect(contentSecurityPolicy[0]).toContain("object-src 'none'");
+      expect(contentSecurityPolicy[0]).toContain("frame-ancestors 'self'");
+      expect(contentSecurityPolicy[0]).toContain("base-uri 'self'");
+      expect(contentSecurityPolicy[0]).toContain("form-action 'self'");
     });
 
     test('With no content', async () => {

@@ -99,7 +99,7 @@ describe('user-totp', () => {
       });
 
       expect(result.uri).toContain('otpauth://totp/');
-      expect(result.enabledAt).toEqual(enabledAt);
+      expect(result.enabledAt).toStrictEqual(enabledAt);
       expect(mocks.query).toHaveBeenCalledTimes(1);
       expect(mocks.query).toHaveBeenCalledWith(
         expect.objectContaining({

@@ -9,26 +9,23 @@ describe('validator - TOTP', () => {
     });
 
     it('deve rejeitar código com menos de 6 dígitos', () => {
-      expect(() => validator({ code: '12345' }, { code: 'required' })).toThrow();
+      expect(() => validator({ code: '12345' }, { code: 'required' })).toThrow(/6 dígitos/);
     });
 
     it('deve rejeitar código com mais de 6 dígitos', () => {
-      expect(() => validator({ code: '1234567' }, { code: 'required' })).toThrow();
+      expect(() => validator({ code: '1234567' }, { code: 'required' })).toThrow(/6 dígitos/);
     });
 
     it('deve rejeitar código com letras', () => {
-      expect(() => validator({ code: 'abcdef' }, { code: 'required' })).toThrow();
+      expect(() => validator({ code: 'abcdef' }, { code: 'required' })).toThrow(/6 dígitos/);
     });
 
     it('deve rejeitar código que não seja string', () => {
-      expect(() => validator({ code: 123456 }, { code: 'required' })).toThrow();
+      expect(() => validator({ code: 123456 }, { code: 'required' })).toThrow(/tipo String/);
     });
 
     it('deve aceitar código ausente quando ele é opcional', () => {
-      const cleanValues = validator(
-        { email: 'user@example.com' },
-        { email: 'required', code: 'optional' },
-      );
+      const cleanValues = validator({ email: 'user@example.com' }, { email: 'required', code: 'optional' });
 
       expect(cleanValues.code).toBeUndefined();
       expect(cleanValues.email).toBe('user@example.com');
@@ -49,11 +46,13 @@ describe('validator - TOTP', () => {
     });
 
     it('deve rejeitar segredo fraco demais', () => {
-      expect(() => validator({ secret: 'JBSWY3DP' }, { secret: 'required' })).toThrow();
+      expect(() => validator({ secret: 'JBSWY3DP' }, { secret: 'required' })).toThrow(/base32/);
     });
 
     it('deve rejeitar segredo com caracteres fora do base32', () => {
-      expect(() => validator({ secret: 'JBSWY3DP1890EHPK3PXPJBSWY3DPEHPK3PXP' }, { secret: 'required' })).toThrow();
+      expect(() => validator({ secret: 'JBSWY3DP1890EHPK3PXPJBSWY3DPEHPK3PXP' }, { secret: 'required' })).toThrow(
+        /base32/,
+      );
     });
   });
 });
