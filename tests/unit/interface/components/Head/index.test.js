@@ -46,4 +46,66 @@ describe('Head', () => {
 
     expect(container.querySelector('meta[http-equiv="Content-Security-Policy"]')).toBeNull();
   });
+
+  it('deve injetar JSON-LD "NewsArticle" em matéria', () => {
+    const { container } = render(
+      <Head
+        metadata={{
+          type: 'article',
+          title: 'Título da matéria · autor',
+          headline: 'Título da matéria',
+          author: 'autor',
+          section: 'economia',
+          url: 'https://www.tabnews.com.br/autor/titulo-da-materia',
+          image: 'https://www.tabnews.com.br/imagem.png',
+          published_time: '2026-12-01T10:00:00.000Z',
+          modified_time: '2026-12-05T14:32:00.000Z',
+        }}
+      />,
+    );
+
+    const script = container.querySelector('script[type="application/ld+json"]');
+
+    expect(script).not.toBeNull();
+
+    const jsonLd = JSON.parse(script.textContent);
+
+    expect(jsonLd).toStrictEqual(
+      expect.objectContaining({
+        '@context': 'https://schema.org',
+        '@type': 'NewsArticle',
+        headline: 'Título da matéria',
+        datePublished: '2026-12-01T10:00:00.000Z',
+        dateModified: '2026-12-05T14:32:00.000Z',
+        section: 'economia',
+        author: { '@type': 'Person', name: 'autor' },
+      }),
+    );
+  });
+
+  it('não deve injetar JSON-LD fora de matéria', () => {
+    const { container } = render(
+      <Head metadata={{ type: 'website', title: 'Página', published_time: '2026-12-01T10:00:00.000Z' }} />,
+    );
+
+    expect(container.querySelector('script[type="application/ld+json"]')).toBeNull();
+  });
+
+  it('deve escapar "<" no JSON-LD para não fechar o script', () => {
+    const { container } = render(
+      <Head
+        metadata={{
+          type: 'article',
+          title: 'Título',
+          headline: 'Título com </script> no meio',
+          published_time: '2026-12-01T10:00:00.000Z',
+        }}
+      />,
+    );
+
+    const script = container.querySelector('script[type="application/ld+json"]');
+
+    expect(script.textContent).not.toContain('</script>');
+    expect(JSON.parse(script.textContent).headline).toBe('Título com </script> no meio');
+  });
 });

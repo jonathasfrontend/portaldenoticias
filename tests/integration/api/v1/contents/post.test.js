@@ -3370,7 +3370,7 @@ describe('POST /api/v1/contents', () => {
 
         expect(responseBody).toStrictEqual({
           name: 'ValidationError',
-          message: '"type" deve possuir um dos seguintes valores: "content", "ad".',
+          message: '"type" deve possuir um dos seguintes valores: "content", "ad", "news".',
           action: 'Ajuste os dados enviados e tente novamente.',
           status_code: 400,
           error_id: responseBody.error_id,

@@ -1,5 +1,6 @@
 import { version as uuidVersion } from 'uuid';
 
+import content from 'models/content.js';
 import { relevantBody } from 'tests/constants-for-tests';
 import orchestrator from 'tests/orchestrator.js';
 
@@ -71,6 +72,51 @@ describe('GET /api/v1/contents/[username]/[slug]/root', () => {
 
       expect(uuidVersion(responseBody.error_id)).toBe(4);
       expect(uuidVersion(responseBody.request_id)).toBe(4);
+    });
+
+    test('From comment whose root was "deleted": editorial fields are redacted', async () => {
+      const defaultUser = await orchestrator.createUser();
+      const rootContent = await orchestrator.createContent({
+        owner_id: defaultUser.id,
+        title: 'Root content',
+        body: relevantBody,
+        status: 'published',
+      });
+
+      await content.update(rootContent.id, {
+        subtitle: 'Linha fina da raiz',
+        summary: 'Resumo da raiz',
+        hero_image_url: 'https://example.com/capa.jpg',
+        hero_image_alt: 'Capa da raiz',
+        caption: 'Legenda da capa',
+        credit: 'Foto / Agência',
+        kind: 'news',
+      });
+
+      const comment = await orchestrator.createContent({
+        parent_id: rootContent.id,
+        owner_id: defaultUser.id,
+        body: 'Comentário publicado.',
+        status: 'published',
+      });
+
+      await orchestrator.updateContent(rootContent.id, { status: 'deleted' });
+
+      const response = await fetch(
+        `${orchestrator.webserverUrl}/api/v1/contents/${defaultUser.username}/${comment.slug}/root`,
+      );
+      const responseBody = await response.json();
+
+      expect.soft(response.status).toBe(200);
+      expect(responseBody.subtitle).toBeUndefined();
+      expect(responseBody.summary).toBeUndefined();
+      expect(responseBody.hero_image_url).toBeUndefined();
+      expect(responseBody.hero_image_alt).toBeUndefined();
+      expect(responseBody.caption).toBeUndefined();
+      expect(responseBody.credit).toBeUndefined();
+      expect(responseBody.kind).toBeUndefined();
+      expect(responseBody.title).toBeUndefined();
+      expect(responseBody.body).toBeUndefined();
     });
 
     test('From "root" content with "published" status', async () => {

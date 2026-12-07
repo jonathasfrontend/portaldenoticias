@@ -67,6 +67,10 @@ async function waitForAllServices() {
   }
 
   async function waitForEmailService() {
+    if (!process.env.EMAIL_HTTP_HOST || !process.env.EMAIL_HTTP_PORT) {
+      console.log('> Skipping email service wait (EMAIL_HTTP_HOST or EMAIL_HTTP_PORT not set)');
+      return;
+    }
     return await retry(
       async (bail, tries) => {
         if (tries >= 25) {
