@@ -12,9 +12,11 @@ import {
   CharacterCount,
   Checkbox,
   Editor,
+  EditorialBadge,
   Flash,
   FormControl,
   Heading,
+  HeroCard,
   IconButton,
   Label,
   LabelGroup,
@@ -237,10 +239,26 @@ function ViewMode({ setComponentMode, contentObject, isPageRootOwner, viewFrame 
           )}
         </Box>
 
+        {!contentObject.parent_id && contentObject.kind && (
+          <Box sx={{ mb: 1 }}>
+            <EditorialBadge kind={contentObject.kind} />
+          </Box>
+        )}
+
         {!contentObject.parent_id && contentObject.title && (
           <Heading sx={{ overflow: 'auto', wordWrap: 'break-word' }} as="h1">
             {contentObject.title}
           </Heading>
+        )}
+
+        {!contentObject.parent_id && (
+          <HeroCard
+            imageUrl={contentObject.hero_image_url}
+            imageAlt={contentObject.hero_image_alt}
+            caption={contentObject.caption}
+            credit={contentObject.credit}
+            subtitle={contentObject.subtitle}
+          />
         )}
       </Box>
       <Box sx={{ overflow: 'hidden' }}>

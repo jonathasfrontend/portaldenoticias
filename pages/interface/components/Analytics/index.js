@@ -1,6 +1,10 @@
 import Script from 'next/script';
 
-export default function Analytics() {
+export default function Analytics({ hasConsent }) {
+  if (!hasConsent) {
+    return null;
+  }
+
   return (
     <Script
       id="umami-script"

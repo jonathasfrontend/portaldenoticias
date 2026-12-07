@@ -56,10 +56,50 @@ export function DefaultHead() {
 }
 
 export default function Head({ metadata, children }) {
-  const { type, title, description, image, url, noIndex, author, section, published_time, modified_time, canonical } =
-    metadata || {};
+  const {
+    type,
+    title,
+    description,
+    image,
+    url,
+    noIndex,
+    author,
+    section,
+    published_time,
+    modified_time,
+    canonical,
+    headline,
+    isReply,
+  } = metadata || {};
 
   const canonicalUrl = canonical?.startsWith('http') ? canonical : `${webserverHost}${canonical}`;
+
+  const articleHeadline = headline ?? title;
+
+  // Respostas (comentários) não são matérias: emitem og:type article, mas não
+  // structured data NewsArticle.
+  const jsonLd =
+    type === 'article' && articleHeadline && published_time && !isReply
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'NewsArticle',
+          headline: articleHeadline,
+          datePublished: published_time,
+          dateModified: modified_time ?? published_time,
+          ...(image ? { image: [image] } : {}),
+          ...(author ? { author: { '@type': 'Person', name: author } } : {}),
+          ...(section ? { section } : {}),
+          ...(url || canonical ? { mainEntityOfPage: url ?? canonicalUrl } : {}),
+          publisher: {
+            '@type': 'Organization',
+            name: 'TabNews',
+            logo: {
+              '@type': 'ImageObject',
+              url: `${webserverHost}/favicon-light.png`,
+            },
+          },
+        }
+      : null;
 
   return (
     <NextHead>
@@ -110,6 +150,14 @@ export default function Head({ metadata, children }) {
       {published_time && <meta property="article:published_time" content={published_time} />}
 
       {modified_time && <meta property="article:modified_time" content={modified_time} />}
+
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          key="json-ld"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        />
+      )}
 
       {children}
     </NextHead>

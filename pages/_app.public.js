@@ -1,7 +1,9 @@
 import { RevalidateProvider } from 'next-swr';
+import { useEffect, useState } from 'react';
 import { SWRConfig } from 'swr';
 import '@tabnews/ui/css';
 
+import ConsentBanner, { readAnalyticsConsent } from '@/ConsentBanner';
 import { ThemeProvider, Turnstile } from '@/TabNewsUI';
 import { Analytics, DefaultHead, UserProvider } from 'pages/interface';
 
@@ -20,6 +22,12 @@ async function SWRFetcher(resource, init) {
 const fallbackData = { body: null, headers: {} };
 
 function MyApp({ Component, pageProps }) {
+  const [analyticsConsent, setAnalyticsConsent] = useState(undefined);
+
+  useEffect(() => {
+    setAnalyticsConsent(readAnalyticsConsent());
+  }, []);
+
   return (
     <ThemeProvider>
       <Turnstile />
@@ -30,7 +38,8 @@ function MyApp({ Component, pageProps }) {
             <Component {...pageProps} />
           </RevalidateProvider>
         </SWRConfig>
-        <Analytics />
+        {analyticsConsent === null && <ConsentBanner onDecide={setAnalyticsConsent} />}
+        <Analytics hasConsent={analyticsConsent === 'accepted'} />
       </UserProvider>
     </ThemeProvider>
   );

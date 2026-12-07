@@ -3,17 +3,30 @@ import { getStaticPropsRevalidate } from 'next-swr';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { AdBanner, Box, Button, Confetti, Content, DefaultLayout, Link, TabCoinButtons, Tooltip } from '@/TabNewsUI';
+import {
+  AdBanner,
+  Box,
+  Button,
+  Confetti,
+  Content,
+  CorrectionBlock,
+  DefaultLayout,
+  Link,
+  TabCoinButtons,
+  Tooltip,
+} from '@/TabNewsUI';
 import { CommentDiscussionIcon, CommentIcon, FoldIcon, UnfoldIcon } from '@/TabNewsUI/icons';
 import { NotFoundError, ValidationError } from 'errors';
 import webserver from 'infra/webserver.js';
 import authorization from 'models/authorization.js';
 import content from 'models/content.js';
+import correction from 'models/correction.js';
 import removeMarkdown from 'models/remove-markdown.js';
+import section from 'models/section.js';
 import user from 'models/user.js';
 import { useCollapse } from 'pages/interface';
 
-export default function Post({ contentFound, rootContentFound, parentContentFound, contentMetadata }) {
+export default function Post({ contentFound, rootContentFound, parentContentFound, contentMetadata, corrections }) {
   const [childrenToShow, setChildrenToShow] = useState(108);
   const [showConfetti, setShowConfetti] = useState(false);
 
@@ -75,6 +88,14 @@ export default function Post({ contentFound, rootContentFound, parentContentFoun
             <Content key={contentFound.id} content={contentFound} mode="view" />
           </Box>
         </Box>
+
+        {!contentFound.parent_id && (
+          <CorrectionBlock
+            corrections={corrections}
+            publishedAt={contentFound.published_at}
+            updatedAt={contentFound.updated_at}
+          />
+        )}
 
         <Box sx={{ width: '100%' }}>
           <Box
@@ -398,14 +419,33 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
 
   const oneLineBody = removeMarkdown(secureContentFound.body, { maxLength: 190 });
 
+  let corrections = [];
+
+  // Apenas conteúdos raiz exibem correções (parent_id null === raiz; o `path`
+  // do banco só contém ancestrais e é vazio para raiz).
+  if (!secureContentFound.parent_id) {
+    corrections = await correction.findAllByContentId(secureContentFound.id);
+  }
+
+  const lastCorrection = corrections.at(-1);
+  const modifiedTime =
+    lastCorrection && new Date(lastCorrection.created_at) > new Date(secureContentFound.updated_at)
+      ? lastCorrection.created_at
+      : secureContentFound.updated_at;
+
+  const sectionFound = secureContentFound.section_id ? await section.findOneById(secureContentFound.section_id) : null;
+
   const contentMetadata = {
     title: `${secureContentFound.title ?? truncate(oneLineBody, 80)} · ${secureContentFound.owner_username}`,
+    headline: secureContentFound.title ?? truncate(oneLineBody, 80),
     image: `${webserver.host}/api/v1/contents/${secureContentFound.owner_username}/${secureContentFound.slug}/thumbnail`,
     url: `${webserver.host}/${secureContentFound.owner_username}/${secureContentFound.slug}`,
-    description: oneLineBody,
+    description: secureContentFound.summary ?? oneLineBody,
     published_time: secureContentFound.published_at,
-    modified_time: secureContentFound.updated_at,
+    modified_time: modifiedTime,
     author: secureContentFound.owner_username,
+    section: sectionFound?.slug,
+    isReply: Boolean(secureContentFound.parent_id),
     type: 'article',
     canonical: secureContentFound.parent_id
       ? undefined
@@ -455,6 +495,7 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
       rootContentFound: JSON.parse(JSON.stringify(secureRootContentFound)),
       parentContentFound: JSON.parse(JSON.stringify(secureParentContentFound)),
       contentMetadata: JSON.parse(JSON.stringify(contentMetadata)),
+      corrections: JSON.parse(JSON.stringify(corrections)),
     },
     revalidate: 1,
     swr: { revalidateOnFocus: false },

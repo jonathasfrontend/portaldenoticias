@@ -1,6 +1,6 @@
 import { GoToTopButton } from '@tabnews/ui';
 
-import { Box, Footer, Header } from '@/TabNewsUI';
+import { Box, Footer, Header, SectionNav } from '@/TabNewsUI';
 import { Head } from 'pages/interface';
 
 export default function DefaultLayout({ children, containerWidth = 'large', metadata }) {
@@ -8,6 +8,9 @@ export default function DefaultLayout({ children, containerWidth = 'large', meta
     <Box sx={{ minHeight: '100vh', backgroundColor: 'canvas.default' }}>
       {metadata && <Head metadata={metadata} />}
       <Header />
+      <Box sx={{ maxWidth: containerWidth, marginX: 'auto', width: '100%', px: [2, null, null, 4], pt: 3 }}>
+        <SectionNav />
+      </Box>
       <Box
         as="main"
         maxWidth={containerWidth}

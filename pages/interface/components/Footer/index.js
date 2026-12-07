@@ -50,13 +50,15 @@ export default function Footer(props) {
           }}>
           {/* Ordered alphabetically. */}
           <Link href="/contato">Contato</Link>
+          <Link href="/politica-de-correcoes">Correções</Link>
+          <Link href="/etica">Ética</Link>
+          <Link href="/expediente">Expediente</Link>
           <Link href="/faq">FAQ</Link>
           <Link href="https://github.com/filipedeschamps/tabnews.com.br">GitHub</Link>
           <Link href="/museu">Museu</Link>
+          <Link href="/privacidade">Privacidade</Link>
           <Link href="/recentes/rss">RSS</Link>
-          <Link href="https://www.tabnews.com.br/filipedeschamps/tentando-construir-um-pedaco-de-internet-mais-massa">
-            Sobre
-          </Link>
+          <Link href="/sobre">Sobre</Link>
           <Link href="/status">Status</Link>
           <Link href="/termos-de-uso">Termos de Uso</Link>
         </Box>

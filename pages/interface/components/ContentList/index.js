@@ -1,6 +1,7 @@
 import {
   AdBanner,
   Box,
+  EditorialBadge,
   EmptyState,
   Link,
   Pagination,
@@ -73,6 +74,10 @@ export default function ContentList({ ad, contentList: list, pagination, paginat
           <Box as="article">
             <Box
               sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'baseline',
+                gap: 2,
                 overflow: 'auto',
                 fontWeight: 'semibold',
                 fontSize: 2,
@@ -85,6 +90,7 @@ export default function ContentList({ ad, contentList: list, pagination, paginat
                   },
                 },
               }}>
+              {!contentObject.parent_id && <EditorialBadge kind={contentObject.kind} />}
               {contentObject.parent_id ? (
                 <Link
                   sx={{ wordWrap: 'break-word', fontStyle: 'italic', fontWeight: 'normal' }}
@@ -98,6 +104,9 @@ export default function ContentList({ ad, contentList: list, pagination, paginat
                 </Link>
               )}
             </Box>
+            {!contentObject.parent_id && contentObject.summary && (
+              <Text sx={{ mt: 1, mb: 1, color: 'fg.muted', wordBreak: 'break-word' }}>{contentObject.summary}</Text>
+            )}
             <Box
               sx={{
                 display: 'grid',

@@ -54,7 +54,7 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
     where: {
       parent_id: null,
       status: 'published',
-      type: 'content',
+      type: ['content', 'news'],
     },
     attributes: {
       exclude: ['body'],
