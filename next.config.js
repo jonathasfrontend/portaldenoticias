@@ -74,6 +74,9 @@ module.exports = {
   transpilePackages: ['@primer/react', '@tabnews/ui', '@tabnews/forms'],
   experimental: {
     scrollRestoration: true,
+    // Reduz o pico de RAM do webpack em `next dev` (~40%): obrigatório em
+    // máquinas com pouca memória livre para compilar /[username]/[slug].
+    webpackMemoryOptimizations: true,
   },
   // Workaround: https://github.com/vercel/next.js/issues/51478#issuecomment-2095745187
   pageExtensions: ['public.js', 'workaround.js'],
@@ -123,16 +126,30 @@ module.exports = {
     ];
   },
   rewrites() {
-    return [
-      {
-        source: '/recentes/rss',
-        destination: '/api/v1/contents/rss',
-      },
-      {
-        source: '/api/v1/analytics',
-        destination: `${process.env.NEXT_PUBLIC_UMAMI_ENDPOINT}/api/send`,
-      },
-    ];
+    return {
+      // `beforeFiles` para vencer o public/robots.txt estático, que não tem
+      // como declarar a URL absoluta do sitemap.
+      beforeFiles: [
+        {
+          source: '/robots.txt',
+          destination: '/api/v1/robots',
+        },
+      ],
+      afterFiles: [
+        {
+          source: '/recentes/rss',
+          destination: '/api/v1/contents/rss',
+        },
+        {
+          source: '/sitemap.xml',
+          destination: '/api/v1/sitemap',
+        },
+        {
+          source: '/api/v1/analytics',
+          destination: `${process.env.NEXT_PUBLIC_UMAMI_ENDPOINT}/api/send`,
+        },
+      ],
+    };
   },
   headers() {
     // Security Headers based on: https://nextjs.org/docs/advanced-features/security-headers

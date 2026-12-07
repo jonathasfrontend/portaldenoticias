@@ -51,7 +51,7 @@ async function getHandler(request, response) {
     where: {
       parent_id: request.query.with_children ? undefined : null,
       status: 'published',
-      type: 'content',
+      type: ['content', 'news'],
       $not_null: request.query.with_root === false ? ['parent_id'] : undefined,
     },
     attributes: {
@@ -88,7 +88,15 @@ function postValidationHandler(request, response, next) {
     body: 'required',
     status: 'optional',
     content_type: 'optional',
+    kind: 'optional',
+    hero_image_url: 'optional',
+    hero_image_alt: 'optional',
+    caption: 'optional',
+    credit: 'optional',
+    subtitle: 'optional',
+    summary: 'optional',
     source_url: 'optional',
+    section_id: 'optional',
   });
 
   request.body = cleanValues;

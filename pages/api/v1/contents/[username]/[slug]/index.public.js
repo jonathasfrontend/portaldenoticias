@@ -75,6 +75,14 @@ function patchValidationHandler(request, response, next) {
     body: 'optional',
     status: 'optional',
     source_url: 'optional',
+    section_id: 'optional',
+    kind: 'optional',
+    hero_image_url: 'optional',
+    hero_image_alt: 'optional',
+    caption: 'optional',
+    credit: 'optional',
+    subtitle: 'optional',
+    summary: 'optional',
   });
 
   request.body = cleanBodyValues;
