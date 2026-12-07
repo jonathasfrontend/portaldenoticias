@@ -238,6 +238,33 @@ const schemas = {
     });
   },
 
+  section_id: function () {
+    return Joi.object({
+      section_id: Joi.string()
+        .trim()
+        .guid({ version: 'uuidv4' })
+        .when('$required.section_id', { is: 'required', then: Joi.required(), otherwise: Joi.optional().allow(null) }),
+    });
+  },
+
+  tag_id: function () {
+    return Joi.object({
+      tag_id: Joi.string()
+        .trim()
+        .guid({ version: 'uuidv4' })
+        .when('$required.tag_id', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  content_id: function () {
+    return Joi.object({
+      content_id: Joi.string()
+        .trim()
+        .guid({ version: 'uuidv4' })
+        .when('$required.content_id', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
   slug: function () {
     return Joi.object({
       slug: Joi.string()
@@ -248,6 +275,29 @@ const schemas = {
         .custom(noTrailingHyphen)
         .pattern(/^[a-z0-9](-?[a-z0-9])*$/)
         .when('$required.slug', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  name: function () {
+    return Joi.object({
+      name: Joi.string()
+        .min(1)
+        .max(100)
+        .replace(/\u0000/gu, '')
+        .custom(trimStart)
+        .custom(trimEnd)
+        .when('$required.name', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  position: function () {
+    return Joi.object({
+      position: Joi.number()
+        .integer()
+        .min(0)
+        .max(MAX_INTEGER)
+        .default(0)
+        .when('$required.position', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
     });
   },
 
@@ -292,9 +342,94 @@ const schemas = {
     return Joi.object({
       type: Joi.string()
         .trim()
-        .valid('content', 'ad')
+        .valid('content', 'ad', 'news')
         .default('content')
         .when('$required.content_type', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  kind: function () {
+    return Joi.object({
+      kind: Joi.string()
+        .trim()
+        .valid('news', 'analysis', 'opinion', 'tutorial')
+        .when('$required.kind', { is: 'required', then: Joi.required(), otherwise: Joi.optional().allow(null) }),
+    });
+  },
+
+  hero_image_url: function () {
+    return Joi.object({
+      hero_image_url: Joi.string()
+        .trim()
+        .max(2000)
+        .uri({ scheme: ['http', 'https'] })
+        .when('$required.hero_image_url', {
+          is: 'required',
+          then: Joi.required(),
+          otherwise: Joi.optional().allow(null),
+        })
+        .messages({
+          'string.uri': `{#label} deve possuir uma URL válida e utilizando os protocolos HTTP ou HTTPS.`,
+        }),
+    });
+  },
+
+  hero_image_alt: function () {
+    return Joi.object({
+      hero_image_alt: Joi.string()
+        .trim()
+        .max(300)
+        .when('$required.hero_image_alt', {
+          is: 'required',
+          then: Joi.required(),
+          otherwise: Joi.optional().allow(null),
+        }),
+    });
+  },
+
+  caption: function () {
+    return Joi.object({
+      caption: Joi.string()
+        .trim()
+        .max(500)
+        .when('$required.caption', { is: 'required', then: Joi.required(), otherwise: Joi.optional().allow(null) }),
+    });
+  },
+
+  credit: function () {
+    return Joi.object({
+      credit: Joi.string()
+        .trim()
+        .max(300)
+        .when('$required.credit', { is: 'required', then: Joi.required(), otherwise: Joi.optional().allow(null) }),
+    });
+  },
+
+  subtitle: function () {
+    return Joi.object({
+      subtitle: Joi.string()
+        .trim()
+        .max(300)
+        .when('$required.subtitle', { is: 'required', then: Joi.required(), otherwise: Joi.optional().allow(null) }),
+    });
+  },
+
+  summary: function () {
+    return Joi.object({
+      summary: Joi.string()
+        .trim()
+        .max(500)
+        .when('$required.summary', { is: 'required', then: Joi.required(), otherwise: Joi.optional().allow(null) }),
+    });
+  },
+
+  text: function () {
+    return Joi.object({
+      text: Joi.string()
+        .trim()
+        .min(1)
+        .max(2000)
+        .when('$required.text', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
     });
   },
 
@@ -456,6 +591,8 @@ const schemas = {
       'owner_id',
       'username',
       'owner_username',
+      'section_id',
+      'tag_id',
       '$not_null',
       'attributes',
     ]) {
@@ -545,11 +682,19 @@ const schemas = {
       'id',
       'owner_id',
       'parent_id',
+      'section_id',
       'slug',
       'title',
       'body',
       'status',
       'content_type',
+      'kind',
+      'hero_image_url',
+      'hero_image_alt',
+      'caption',
+      'credit',
+      'subtitle',
+      'summary',
       'source_url',
       'created_at',
       'updated_at',

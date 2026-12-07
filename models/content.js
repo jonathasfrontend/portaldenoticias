@@ -7,6 +7,7 @@ import database from 'infra/database.js';
 import balance from 'models/balance.js';
 import pagination from 'models/pagination.js';
 import prestige from 'models/prestige';
+import section from 'models/section.js';
 import user from 'models/user.js';
 import validator from 'models/validator.js';
 import queries from 'queries/rankingQueries';
@@ -103,11 +104,19 @@ async function findAll(values = {}, options = {}) {
         contents.id,
         contents.owner_id,
         contents.parent_id,
+        contents.section_id,
         contents.slug,
         contents.title,
         ${!values.attributes?.exclude?.includes('body') ? 'contents.body,' : ''}
         contents.status,
         contents.type,
+        contents.kind,
+        contents.hero_image_url,
+        contents.hero_image_alt,
+        contents.caption,
+        contents.credit,
+        contents.subtitle,
+        contents.summary,
         contents.source_url,
         contents.created_at,
         contents.updated_at,
@@ -168,6 +177,15 @@ async function findAll(values = {}, options = {}) {
         }
 
         globalIndex += 1;
+
+        if (columnName === 'tag_id') {
+          return `EXISTS (
+            SELECT 1
+            FROM content_tags
+            WHERE content_tags.content_id = contents.id
+              AND content_tags.tag_id = $${globalIndex}
+          )`;
+        }
 
         if (Array.isArray(columnValue)) {
           return `contents.${columnName}  = ANY ($${globalIndex})`;
@@ -259,6 +277,8 @@ async function create(postedContent, options = {}) {
   populateStatus(postedContent);
   const validContent = validateCreateSchema(postedContent);
 
+  throwIfHeroImageHasNoAlt(validContent);
+  await throwIfSectionDoesNotExist(validContent);
   checkRootContentTitle(validContent);
 
   populatePublishedAtValue(null, validContent);
@@ -310,8 +330,8 @@ async function create(postedContent, options = {}) {
         ),
         inserted_content as (
           INSERT INTO
-            contents (id, parent_id, owner_id, slug, title, body, status, source_url, published_at, type, path)
-            SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, parent.child_path
+            contents (id, parent_id, owner_id, slug, title, body, status, source_url, published_at, type, section_id, kind, hero_image_url, hero_image_alt, caption, credit, subtitle, summary, path)
+            SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, parent.child_path
             FROM parent
             RETURNING *
         )
@@ -319,11 +339,19 @@ async function create(postedContent, options = {}) {
         inserted_content.id,
         inserted_content.owner_id,
         inserted_content.parent_id,
+        inserted_content.section_id,
         inserted_content.slug,
         inserted_content.title,
         inserted_content.body,
         inserted_content.status,
         inserted_content.type,
+        inserted_content.kind,
+        inserted_content.hero_image_url,
+        inserted_content.hero_image_alt,
+        inserted_content.caption,
+        inserted_content.credit,
+        inserted_content.subtitle,
+        inserted_content.summary,
         inserted_content.source_url,
         inserted_content.created_at,
         inserted_content.updated_at,
@@ -350,6 +378,14 @@ async function create(postedContent, options = {}) {
         content.source_url,
         content.published_at,
         content.type,
+        content.section_id,
+        content.kind,
+        content.hero_image_url,
+        content.hero_image_alt,
+        content.caption,
+        content.credit,
+        content.subtitle,
+        content.summary,
       ],
     };
 
@@ -436,7 +472,15 @@ function validateCreateSchema(content) {
     body: 'required',
     status: 'required',
     content_type: 'optional',
+    kind: 'optional',
+    hero_image_url: 'optional',
+    hero_image_alt: 'optional',
+    caption: 'optional',
+    credit: 'optional',
+    subtitle: 'optional',
+    summary: 'optional',
     source_url: 'optional',
+    section_id: 'optional',
   });
 
   if (cleanValues.status === 'deleted' || cleanValues.status === 'firewall') {
@@ -459,6 +503,37 @@ function checkRootContentTitle(content) {
       errorLocationCode: 'MODEL:CONTENT:CHECK_ROOT_CONTENT_TITLE:MISSING_TITLE',
       statusCode: 400,
       key: 'title',
+    });
+  }
+}
+
+function throwIfHeroImageHasNoAlt(content) {
+  if (content.hero_image_url && !content.hero_image_alt) {
+    throw new ValidationError({
+      message: `"hero_image_alt" é um campo obrigatório quando "hero_image_url" é informado.`,
+      stack: new Error().stack,
+      errorLocationCode: 'MODEL:CONTENT:THROW_IF_HERO_IMAGE_HAS_NO_ALT:MISSING_ALT',
+      statusCode: 400,
+      key: 'hero_image_alt',
+    });
+  }
+}
+
+async function throwIfSectionDoesNotExist(content) {
+  if (!content.section_id) {
+    return;
+  }
+
+  const sectionFound = await section.findOneById(content.section_id);
+
+  if (!sectionFound) {
+    throw new ValidationError({
+      message: `"section_id" não aponta para uma editoria existente.`,
+      action: `Utilize um "section_id" que aponte para uma editoria existente.`,
+      stack: new Error().stack,
+      errorLocationCode: 'MODEL:CONTENT:CHECK_IF_SECTION_ID_EXISTS:NOT_FOUND',
+      statusCode: 400,
+      key: 'section_id',
     });
   }
 }
@@ -547,8 +622,8 @@ async function creditOrDebitTabCoins(oldContent, newContent, options = {}) {
       });
     }
 
-    // We should not credit TabCoins to the user if the "type" is not "content".
-    if (newContent.type !== 'content') {
+    // We should not credit TabCoins to the user if the "type" is not editorial "content".
+    if (!['content', 'news'].includes(newContent.type)) {
       userEarnings = 0;
     }
 
@@ -605,7 +680,7 @@ async function creditOrDebitTabCoins(oldContent, newContent, options = {}) {
 }
 
 async function updateTabCashBalance(oldContent, newContent, options = {}) {
-  if (newContent.type === 'content') {
+  if (['content', 'news'].includes(newContent.type)) {
     return;
   }
 
@@ -666,6 +741,8 @@ async function update(contentId, postedContent, options = {}) {
 
   const newContent = { ...oldContent, ...validPostedContent };
 
+  throwIfHeroImageHasNoAlt(newContent);
+  await throwIfSectionDoesNotExist(newContent);
   throwIfContentIsAlreadyDeleted(oldContent);
   throwIfContentPublishedIsChangedToDraft(oldContent, newContent);
   checkRootContentTitle(newContent);
@@ -709,7 +786,15 @@ async function update(contentId, postedContent, options = {}) {
             source_url = $6,
             published_at = $7,
             updated_at = (now() at time zone 'utc'),
-            deleted_at = $8
+            deleted_at = $8,
+            section_id = $9,
+            kind = $10,
+            hero_image_url = $11,
+            hero_image_alt = $12,
+            caption = $13,
+            credit = $14,
+            subtitle = $15,
+            summary = $16
           WHERE
             id = $1
           RETURNING *
@@ -718,11 +803,19 @@ async function update(contentId, postedContent, options = {}) {
         updated_content.id,
         updated_content.owner_id,
         updated_content.parent_id,
+        updated_content.section_id,
         updated_content.slug,
         updated_content.title,
         updated_content.body,
         updated_content.status,
         updated_content.type,
+        updated_content.kind,
+        updated_content.hero_image_url,
+        updated_content.hero_image_alt,
+        updated_content.caption,
+        updated_content.credit,
+        updated_content.subtitle,
+        updated_content.summary,
         updated_content.source_url,
         updated_content.created_at,
         updated_content.updated_at,
@@ -744,6 +837,14 @@ async function update(contentId, postedContent, options = {}) {
         content.source_url,
         content.published_at,
         content.deleted_at,
+        content.section_id,
+        content.kind,
+        content.hero_image_url,
+        content.hero_image_alt,
+        content.caption,
+        content.credit,
+        content.subtitle,
+        content.summary,
       ],
     };
     try {
@@ -845,6 +946,14 @@ function validateUpdateSchema(content) {
     body: 'optional',
     status: 'optional',
     source_url: 'optional',
+    section_id: 'optional',
+    kind: 'optional',
+    hero_image_url: 'optional',
+    hero_image_alt: 'optional',
+    caption: 'optional',
+    credit: 'optional',
+    subtitle: 'optional',
+    summary: 'optional',
   });
 
   if (cleanValues.status === 'firewall') {

@@ -79,7 +79,15 @@ function filterInput(user, feature, input, target) {
       body: input.body,
       status: input.status,
       type: input.type,
+      kind: input.kind,
+      hero_image_url: input.hero_image_url,
+      hero_image_alt: input.hero_image_alt,
+      caption: input.caption,
+      credit: input.credit,
+      subtitle: input.subtitle,
+      summary: input.summary,
       source_url: input.source_url,
+      section_id: input.section_id,
     };
   }
 
@@ -101,7 +109,15 @@ function filterInput(user, feature, input, target) {
       title: input.title,
       body: input.body,
       status: input.status,
+      kind: input.kind,
+      hero_image_url: input.hero_image_url,
+      hero_image_alt: input.hero_image_alt,
+      caption: input.caption,
+      credit: input.credit,
+      subtitle: input.subtitle,
+      summary: input.summary,
       source_url: input.source_url,
+      section_id: input.section_id,
     };
   }
 
@@ -204,11 +220,21 @@ function filterOutput(user, feature, output) {
       delete clonedOutput.tabcoins;
       delete clonedOutput.tabcoins_credit;
       delete clonedOutput.tabcoins_debit;
+      delete clonedOutput.subtitle;
+      delete clonedOutput.summary;
+      delete clonedOutput.hero_image_url;
+      delete clonedOutput.hero_image_alt;
+      delete clonedOutput.caption;
+      delete clonedOutput.credit;
+      delete clonedOutput.section_id;
+      delete clonedOutput.kind;
     }
 
     filteredOutputValues = validator(clonedOutput, {
       content: 'required',
     });
+
+    removeEmptyEditorialFieldsRecursively(filteredOutputValues);
   }
 
   if (feature === 'read:firewall' && can(user, feature)) {
@@ -216,6 +242,7 @@ function filterOutput(user, feature, output) {
       firewall_event: 'required',
     });
     filteredOutputValues.events.forEach((event) => delete event.originator_ip);
+    filteredOutputValues.affected?.contents?.forEach(removeEmptyEditorialFields);
   }
 
   if (feature === 'read:content:tabcoins') {
@@ -228,9 +255,12 @@ function filterOutput(user, feature, output) {
 
   if (feature === 'read:content:list') {
     filteredOutputValues = output.map((content) => {
-      return validator(content, {
+      const filteredContent = validator(content, {
         content: 'required',
       });
+
+      removeEmptyEditorialFieldsRecursively(filteredContent);
+      return filteredContent;
     });
   }
 
@@ -274,6 +304,39 @@ function filterOutput(user, feature, output) {
 
   // Force the clean up of "undefined" values
   return JSON.parse(JSON.stringify(filteredOutputValues));
+}
+
+function removeEmptyEditorialFields(contentObject) {
+  for (const field of [
+    'section_id',
+    'section_slug',
+    'section_name',
+    'kind',
+    'hero_image_url',
+    'hero_image_alt',
+    'caption',
+    'credit',
+    'subtitle',
+    'summary',
+  ]) {
+    if (contentObject[field] === null || contentObject[field] === undefined) {
+      delete contentObject[field];
+    }
+  }
+
+  return contentObject;
+}
+
+// Árvores (findTree/children) aninham nós em `children`; o ruling da fase 0B
+// (campos editoriais só quando não-nulos) vale para cada nó da árvore.
+function removeEmptyEditorialFieldsRecursively(contentObject) {
+  removeEmptyEditorialFields(contentObject);
+
+  if (Array.isArray(contentObject.children)) {
+    contentObject.children.forEach(removeEmptyEditorialFieldsRecursively);
+  }
+
+  return contentObject;
 }
 
 function validateUser(user) {
