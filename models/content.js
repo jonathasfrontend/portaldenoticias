@@ -4,9 +4,11 @@ import slug from 'slug';
 
 import { ForbiddenError, UnprocessableEntityError, ValidationError } from 'errors';
 import database from 'infra/database.js';
+import authorization from 'models/authorization.js';
 import balance from 'models/balance.js';
 import pagination from 'models/pagination.js';
 import prestige from 'models/prestige';
+import revision from 'models/revision.js';
 import section from 'models/section.js';
 import user from 'models/user.js';
 import validator from 'models/validator.js';
@@ -122,6 +124,9 @@ async function findAll(values = {}, options = {}) {
         contents.updated_at,
         contents.published_at,
         contents.deleted_at,
+        contents.scheduled_at,
+        contents.is_breaking,
+        contents.editorial_priority,
         contents.path,
         users.username as owner_username,
         content_window.total_rows,
@@ -280,6 +285,8 @@ async function create(postedContent, options = {}) {
   throwIfHeroImageHasNoAlt(validContent);
   await throwIfSectionDoesNotExist(validContent);
   checkRootContentTitle(validContent);
+  throwIfBreakingContentIsNotNews(validContent);
+  throwIfScheduledAtIsMissing(validContent);
 
   populatePublishedAtValue(null, validContent);
 
@@ -330,8 +337,8 @@ async function create(postedContent, options = {}) {
         ),
         inserted_content as (
           INSERT INTO
-            contents (id, parent_id, owner_id, slug, title, body, status, source_url, published_at, type, section_id, kind, hero_image_url, hero_image_alt, caption, credit, subtitle, summary, path)
-            SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, parent.child_path
+            contents (id, parent_id, owner_id, slug, title, body, status, source_url, published_at, type, section_id, kind, hero_image_url, hero_image_alt, caption, credit, subtitle, summary, scheduled_at, is_breaking, editorial_priority, path)
+            SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, parent.child_path
             FROM parent
             RETURNING *
         )
@@ -357,6 +364,9 @@ async function create(postedContent, options = {}) {
         inserted_content.updated_at,
         inserted_content.published_at,
         inserted_content.deleted_at,
+        inserted_content.scheduled_at,
+        inserted_content.is_breaking,
+        inserted_content.editorial_priority,
         inserted_content.path,
         users.username as owner_username,
         parent.owner_id as parent_owner_id
@@ -386,6 +396,9 @@ async function create(postedContent, options = {}) {
         content.credit,
         content.subtitle,
         content.summary,
+        content.scheduled_at,
+        content.is_breaking,
+        content.editorial_priority,
       ],
     };
 
@@ -481,6 +494,9 @@ function validateCreateSchema(content) {
     summary: 'optional',
     source_url: 'optional',
     section_id: 'optional',
+    scheduled_at: 'optional',
+    is_breaking: 'optional',
+    editorial_priority: 'optional',
   });
 
   if (cleanValues.status === 'deleted' || cleanValues.status === 'firewall') {
@@ -515,6 +531,30 @@ function throwIfHeroImageHasNoAlt(content) {
       errorLocationCode: 'MODEL:CONTENT:THROW_IF_HERO_IMAGE_HAS_NO_ALT:MISSING_ALT',
       statusCode: 400,
       key: 'hero_image_alt',
+    });
+  }
+}
+
+function throwIfBreakingContentIsNotNews(content) {
+  if (content.is_breaking && content.type !== 'news') {
+    throw new ValidationError({
+      message: `Apenas conteúdos do tipo "news" podem ser marcados como plantão.`,
+      stack: new Error().stack,
+      errorLocationCode: 'MODEL:CONTENT:THROW_IF_BREAKING_CONTENT_IS_NOT_NEWS:INVALID_TYPE',
+      statusCode: 422,
+      key: 'is_breaking',
+    });
+  }
+}
+
+function throwIfScheduledAtIsMissing(content) {
+  if (content.status === 'scheduled' && !content.scheduled_at) {
+    throw new ValidationError({
+      message: `"scheduled_at" é obrigatório quando o status é "scheduled".`,
+      stack: new Error().stack,
+      errorLocationCode: 'MODEL:CONTENT:THROW_IF_SCHEDULED_AT_IS_MISSING:MISSING_SCHEDULED_AT',
+      statusCode: 422,
+      key: 'scheduled_at',
     });
   }
 }
@@ -558,6 +598,13 @@ function populatePublishedAtValue(oldContent, newContent) {
 async function creditOrDebitTabCoins(oldContent, newContent, options = {}) {
   let contentEarnings = 0;
   let userEarnings = 0;
+
+  // Conteúdo editorial (`type = 'news'`) não participa da economia de TabCoins:
+  // não recebe crédito inicial de conteúdo nem de autor. Sem isso, 40 matérias
+  // por dia dominariam o ranking "Relevantes" (queries/rankingQueries.js).
+  if (newContent.type === 'news') {
+    return;
+  }
 
   // We should not credit or debit if the content has never been published before
   // and is not published now, example: "draft" -> "deleted"
@@ -745,10 +792,18 @@ async function update(contentId, postedContent, options = {}) {
   await throwIfSectionDoesNotExist(newContent);
   throwIfContentIsAlreadyDeleted(oldContent);
   throwIfContentPublishedIsChangedToDraft(oldContent, newContent);
+  throwIfBreakingContentIsNotNews(newContent);
+  throwIfScheduledAtIsMissing(newContent);
   checkRootContentTitle(newContent);
 
   populatePublishedAtValue(oldContent, newContent);
   populateDeletedAtValue(newContent);
+
+  if (options.editorId && oldContent.body !== newContent.body) {
+    await revision.create(newContent.id, options.editorId, oldContent.body, {
+      transaction: options.transaction,
+    });
+  }
 
   const updatedContent = await runUpdateQuery(newContent, options);
 
@@ -794,7 +849,10 @@ async function update(contentId, postedContent, options = {}) {
             caption = $13,
             credit = $14,
             subtitle = $15,
-            summary = $16
+            summary = $16,
+            scheduled_at = $17,
+            is_breaking = $18,
+            editorial_priority = $19
           WHERE
             id = $1
           RETURNING *
@@ -821,6 +879,9 @@ async function update(contentId, postedContent, options = {}) {
         updated_content.updated_at,
         updated_content.published_at,
         updated_content.deleted_at,
+        updated_content.scheduled_at,
+        updated_content.is_breaking,
+        updated_content.editorial_priority,
         updated_content.path,
         users.username as owner_username
       FROM
@@ -845,6 +906,9 @@ async function update(contentId, postedContent, options = {}) {
         content.credit,
         content.subtitle,
         content.summary,
+        content.scheduled_at,
+        content.is_breaking,
+        content.editorial_priority,
       ],
     };
     try {
@@ -954,6 +1018,9 @@ function validateUpdateSchema(content) {
     credit: 'optional',
     subtitle: 'optional',
     summary: 'optional',
+    scheduled_at: 'optional',
+    is_breaking: 'optional',
+    editorial_priority: 'optional',
   });
 
   if (cleanValues.status === 'firewall') {
@@ -1202,8 +1269,197 @@ function getContentScore(contentObject) {
   return finalScore;
 }
 
+const EDITORIAL_STATUS_TRANSITIONS = {
+  draft: ['in_review', 'scheduled', 'published', 'deleted'],
+  in_review: ['draft', 'scheduled', 'published', 'deleted'],
+  scheduled: ['in_review', 'published', 'deleted'],
+  published: ['corrected', 'deleted'],
+  corrected: ['published', 'deleted'],
+};
+
+// O fluxo editorial (`type = 'news'`) exige revisão antes da publicação.
+// Conteúdo comunitário (`type = 'content'`) mantém o fluxo atual.
+function validateStatusTransition(oldContent, newContent, user) {
+  const oldStatus = oldContent.status;
+  const newStatus = newContent.status;
+
+  if (!newStatus || oldStatus === newStatus || newContent.type !== 'news' || newStatus === 'deleted') {
+    return;
+  }
+
+  // Usuários sem vínculo editorial mantêm o fluxo comunitário atual: podem
+  // seguir publicando `news` sem passar pelo workflow. O fluxo rígido vale
+  // para a redação (quem possui `create:content:news`).
+  if (!user || !authorization.can(user, 'create:content:news')) {
+    return;
+  }
+
+  const allowedStatuses = EDITORIAL_STATUS_TRANSITIONS[oldStatus] ?? [];
+
+  if (!allowedStatuses.includes(newStatus)) {
+    throw new UnprocessableEntityError({
+      message: `A transição de status "${oldStatus}" para "${newStatus}" não é permitida para notícias.`,
+      action: 'Utilize o fluxo rascunho → revisão → agendado → publicado.',
+      stack: new Error().stack,
+      errorLocationCode: 'MODEL:CONTENT:VALIDATE_STATUS_TRANSITION:INVALID_TRANSITION',
+      key: 'status',
+    });
+  }
+
+  if (user && !authorization.can(user, 'publish:content')) {
+    const isAuthorSendingToReview = oldStatus === 'draft' && newStatus === 'in_review' && user.id === oldContent.owner_id;
+    // `editor` tem `review:content` (mas não `publish:content`) e é quem
+    // aprova a matéria que o repórter enviou para revisão.
+    const isEditorApproving =
+      authorization.can(user, 'review:content') &&
+      oldStatus === 'in_review' &&
+      (newStatus === 'published' || newStatus === 'scheduled');
+
+    if (!isAuthorSendingToReview && !isEditorApproving) {
+      throw new UnprocessableEntityError({
+        message: `Você não possui permissão para mover a notícia de "${oldStatus}" para "${newStatus}".`,
+        action: 'Solicite a revisão de um editor antes de publicar.',
+        stack: new Error().stack,
+        errorLocationCode: 'MODEL:CONTENT:VALIDATE_STATUS_TRANSITION:MISSING_PUBLISH_FEATURE',
+        key: 'status',
+      });
+    }
+  }
+}
+
+async function findBreaking() {
+  const query = {
+    text: `
+      SELECT
+        contents.id,
+        contents.owner_id,
+        contents.section_id,
+        contents.slug,
+        contents.title,
+        contents.status,
+        contents.type,
+        contents.kind,
+        contents.hero_image_url,
+        contents.hero_image_alt,
+        contents.caption,
+        contents.credit,
+        contents.subtitle,
+        contents.summary,
+        contents.source_url,
+        contents.is_breaking,
+        contents.editorial_priority,
+        contents.created_at,
+        contents.updated_at,
+        contents.published_at,
+        contents.deleted_at,
+        users.username as owner_username
+      FROM
+        contents
+      INNER JOIN
+        users ON users.id = contents.owner_id
+      WHERE
+        contents.status = 'published'
+        AND contents.is_breaking = true
+      ORDER BY
+        contents.published_at DESC
+      LIMIT 1
+      ;`,
+  };
+
+  const results = await database.query(query);
+  return results.rows[0] ?? null;
+}
+
+async function findEditorialQueue(statuses = ['draft', 'in_review', 'scheduled']) {
+  const query = {
+    text: `
+      SELECT
+        contents.id,
+        contents.owner_id,
+        contents.section_id,
+        contents.slug,
+        contents.title,
+        contents.status,
+        contents.type,
+        contents.kind,
+        contents.hero_image_url,
+        contents.hero_image_alt,
+        contents.caption,
+        contents.credit,
+        contents.subtitle,
+        contents.summary,
+        contents.source_url,
+        contents.is_breaking,
+        contents.scheduled_at,
+        contents.editorial_priority,
+        contents.created_at,
+        contents.updated_at,
+        contents.published_at,
+        contents.deleted_at,
+        users.username as owner_username
+      FROM
+        contents
+      INNER JOIN
+        users ON users.id = contents.owner_id
+      WHERE
+        contents.status = ANY($1)
+        AND contents.type = 'news'
+      ORDER BY
+        contents.updated_at DESC
+      LIMIT 100
+      ;`,
+    values: [statuses],
+  };
+
+  const results = await database.query(query);
+  return results.rows;
+}
+
+async function publishScheduled(options = {}) {
+  const dueQuery = {
+    text: `
+      SELECT
+        id
+      FROM
+        contents
+      WHERE
+        status = 'scheduled'
+        AND scheduled_at <= now()
+      ORDER BY
+        scheduled_at ASC
+      LIMIT 50
+      ;`,
+  };
+
+  const dueResults = await database.query(dueQuery, options);
+  const publishedContentIds = [];
+
+  for (const dueContent of dueResults.rows) {
+    const oldContent = await findOne({
+      where: {
+        id: dueContent.id,
+      },
+    });
+
+    const publishedContent = await update(
+      oldContent.id,
+      {
+        status: 'published',
+      },
+      {
+        oldContent,
+      },
+    );
+
+    publishedContentIds.push(publishedContent.id);
+  }
+
+  return publishedContentIds;
+}
+
 export default Object.freeze({
   findAll,
+  findBreaking,
   findOne,
   findTree,
   findWithStrategy,
@@ -1212,4 +1468,7 @@ export default Object.freeze({
   confirmFirewallStatus,
   undoFirewallStatus,
   creditOrDebitTabCoins,
+  findEditorialQueue,
+  publishScheduled,
+  validateStatusTransition,
 });

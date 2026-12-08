@@ -1,35 +1,81 @@
 import { getStaticPropsRevalidate } from 'next-swr';
 
-import { ContentList, DefaultLayout } from '@/TabNewsUI';
-import { FaTree } from '@/TabNewsUI/icons';
-import ad from 'models/advertisement';
-import authorization from 'models/authorization.js';
+import { Box, ContentList, DefaultLayout, HeroCard } from '@/TabNewsUI';
 import content from 'models/content.js';
-import user from 'models/user.js';
-import validator from 'models/validator.js';
+import homeSlot from 'models/home-slot.js';
 
-export default function Home({ adFound, contentListFound, pagination }) {
+export default function Home({ breakingContent, heroContent, highlights, ranking }) {
+  const hasBreaking = !!breakingContent?.id;
+  const showHero = !!heroContent?.id;
+
   return (
     <DefaultLayout>
-      <ContentList
-        ad={adFound}
-        contentList={contentListFound}
-        pagination={pagination}
-        paginationBasePath="/pagina"
-        emptyStateProps={{
-          title: 'Nenhum conteúdo encontrado',
-          description: 'Quando eu cheguei era tudo mato...',
-          icon: FaTree,
-        }}
-      />
+      {hasBreaking && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', px: 3, py: 3 }}>
+          <span role="status" aria-live="polite">
+            Plantão: {breakingContent.title}
+          </span>
+        </Box>
+      )}
+
+      <Box sx={{ maxWidth: 'max-content', marginX: 'auto', px: 3, py: 2, mb: 3 }}>
+        {showHero && heroContent && (
+          <HeroCard
+            imageUrl={heroContent.hero_image_url}
+            imageAlt={heroContent.hero_image_alt}
+            caption={heroContent.caption}
+            credit={heroContent.credit}
+            subtitle={heroContent.subtitle}
+          />
+        )}
+      </Box>
+
+      <Box sx={{ maxWidth: 'max-content', marginX: 'auto', px: 3 }}>
+        <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: ['1fr', '1fr 1fr', '1fr 1fr 1fr'], mb: 3 }}>
+          {highlights.map((slot) => (
+            <ContentList key={slot.slot_key} contentList={[slot.content]} hidePagination />
+          ))}
+        </Box>
+
+        <ContentList
+          contentList={ranking}
+          hidePagination
+          emptyStateProps={{
+            title: 'Nenhum conteúdo publicado ainda',
+            description: 'Quando eu cheguei era tudo mato...',
+          }}
+        />
+      </Box>
     </DefaultLayout>
   );
 }
 
 export const getStaticProps = getStaticPropsRevalidate(async () => {
-  const userTryingToGet = user.createAnonymous();
+  const breakingContent = await content.findBreaking();
 
-  const params = validator({}, { per_page: 'optional' });
+  const slots = await homeSlot.findAll();
+  const hero = slots.find((s) => s.slot_key === 'hero');
+
+  const slotContentIds = new Set(slots.map((s) => s.content.id));
+
+  const highlightsRaw = slots.filter(
+    (s) => s.slot_key !== 'hero' && (!s.expires_at || new Date(s.expires_at) >= new Date()),
+  );
+
+  const highlights = highlightsRaw.map((s) => ({
+    slot_key: s.slot_key,
+    content: {
+      id: s.content.id,
+      owner_username: s.content.owner_username,
+      slug: s.content.slug,
+      title: s.content.title,
+      summary: s.content.summary,
+      published_at: s.content.published_at,
+      kind: s.content.kind,
+      hero_image_url: s.content.hero_image_url,
+      hero_image_alt: s.content.hero_image_alt,
+    },
+  }));
 
   const results = await content.findWithStrategy({
     strategy: 'relevant',
@@ -41,21 +87,17 @@ export const getStaticProps = getStaticPropsRevalidate(async () => {
       exclude: ['body'],
     },
     page: 1,
-    per_page: params.per_page,
+    per_page: 12,
   });
 
-  const contentListFound = results.rows;
-
-  const secureContentValues = authorization.filterOutput(userTryingToGet, 'read:content:list', contentListFound);
-
-  const adsFound = await ad.getRandom(1);
-  const secureAdValues = authorization.filterOutput(userTryingToGet, 'read:ad:list', adsFound);
+  const ranking = results.rows.filter((c) => !slotContentIds.has(c.id)).slice(0, 6);
 
   return {
     props: {
-      adFound: secureAdValues[0] ?? null,
-      contentListFound: secureContentValues,
-      pagination: results.pagination,
+      breakingContent: breakingContent ?? null,
+      heroContent: hero ?? null,
+      highlights,
+      ranking: ranking,
     },
     revalidate: 10,
   };

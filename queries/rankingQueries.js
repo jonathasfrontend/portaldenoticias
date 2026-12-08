@@ -189,4 +189,5 @@ const rankedContent = `
 
 export default Object.freeze({
   rankedContent,
+  getRelevant: (contentList) => contentList,
 });
