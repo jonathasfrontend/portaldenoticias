@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
+import { useRef, useState } from 'react';
 
-import { ActionList, Box, Button, Heading, IconButton, Overlay, Spinner } from '@/TabNewsUI';
+import { Box, Button, Heading, IconButton, Overlay, TextButton } from '@/TabNewsUI';
 import { SearchIcon, XCircleFillIcon } from '@/TabNewsUI/icons';
-
-const searchURL = process.env.NEXT_PUBLIC_SEARCH_URL + process.env.NEXT_PUBLIC_SEARCH_ID;
 
 export default function useSearchBox() {
   const [isOpen, setIsOpen] = useState(false);
@@ -67,44 +66,46 @@ export default function useSearchBox() {
 
   function SearchBarMenuItem(props) {
     return (
-      <ActionList.Item onSelect={onClickSearchButton} {...props}>
-        <ActionList.LeadingVisual>
-          <SearchIcon />
-        </ActionList.LeadingVisual>
-        Pesquisar
-      </ActionList.Item>
+      <Box as="li" role="none" sx={{ listStyle: 'none' }}>
+        <Button variant="invisible" onClick={onClickSearchButton} sx={{ width: '100%', justifyContent: 'flex-start' }} {...props}>
+          <SearchIcon /> Pesquisar
+        </Button>
+      </Box>
     );
   }
 
   function SearchBoxOverlay() {
-    const [isLoading, setIsLoading] = useState(true);
+    const router = useRouter();
     const inputRef = useRef(null);
-    const suggestionsRef = useRef(null);
-
-    const onInputRender = (input) => {
-      setIsLoading(false);
-      input.focus();
-      inputRef.current = input;
-    };
-
-    const onSuggestionsRender = (suggestionsBox) => {
-      suggestionsRef.current = suggestionsBox;
-    };
+    const [query, setQuery] = useState('');
 
     const handleClose = () => {
       setIsOpen(false);
-      clearGoogleBox();
+      setQuery('');
     };
+
+    function handleSubmit(event) {
+      event.preventDefault();
+
+      const trimmedQuery = query.trim();
+
+      if (!trimmedQuery) {
+        inputRef.current?.focus();
+        return;
+      }
+
+      handleClose();
+      router.push(`/busca?q=${encodeURIComponent(trimmedQuery)}`);
+    }
 
     if (!isOpen) return null;
 
     return (
       <Overlay
         returnFocusRef={buttonRef}
-        ignoreClickRefs={[suggestionsRef, buttonRef]}
         onEscape={handleClose}
         onClickOutside={handleClose}
-        aria-labelledby="Pesquisar com o Google"
+        aria-label="Buscar no TabNews"
         top={32}
         left={'50vw'}
         anchorSide="inside-center"
@@ -113,49 +114,36 @@ export default function useSearchBox() {
           position: 'relative',
           flexDirection: 'column',
           width: '90vw',
-          maxWidth: '900px',
-          maxHeight: ['95vh', '90vh'],
+          maxWidth: '620px',
           mx: '1px',
           overflow: 'hidden',
           borderStyle: 'solid',
           borderWidth: '1px',
           borderColor: 'border.default',
-          backgroundColor: '#FFF',
+          backgroundColor: 'canvas.overlay',
           transform: 'translateX(-50%)',
         }}>
-        <Box sx={isLoading ? { height: '138px' } : { overflowY: 'auto', minHeight: '138px' }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', p: '13px', pb: '0' }}>
-            <Heading sx={{ flex: 1, textAlign: 'center', fontSize: 3, color: '#444444' }}>
-              Pesquisar com o Google
-            </Heading>
-            <IconButton icon={XCircleFillIcon} variant="invisible" onClick={handleClose} />
-          </Box>
-
-          <GoogleBox onInputRender={onInputRender} onSuggestionsRender={onSuggestionsRender} />
-
-          <Box sx={{ display: 'flex', justifyContent: 'center', height: '26px', pt: '20px' }}>
-            {isLoading && <Spinner size="medium" />}
-          </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 3, pb: 2 }}>
+          <Heading sx={{ fontSize: 2, color: 'fg.default' }}>Buscar no TabNews</Heading>
+          <IconButton icon={XCircleFillIcon} variant="invisible" aria-label="Fechar busca" onClick={handleClose} />
         </Box>
 
-        <style jsx global>{`
-          .gsc-input-box {
-            border-radius: 6px !important;
-          }
-          .gsc-search-button-v2 {
-            border-radius: 6px !important;
-            cursor: pointer;
-            padding: 8px !important;
-            background-color: #21262d !important;
-          }
-          .gsc-input {
-            color-scheme: light !important;
-          }
-          .gssb_c {
-            color: #444444;
-            left: max(calc(5vw + 16px), calc(50vw - 434px)) !important;
-          }
-        `}</style>
+        <Box as="form" onSubmit={handleSubmit} sx={{ display: 'flex', gap: 2, p: 3, pt: 0 }}>
+          <TextInput
+            ref={inputRef}
+            autoFocus
+            type="search"
+            name="q"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Título, autor ou editoria"
+            aria-label="Termo de busca"
+            sx={{ flex: 1 }}
+          />
+          <Button type="submit" variant="primary" leadingVisual={SearchIcon}>
+            Buscar
+          </Button>
+        </Box>
       </Overlay>
     );
   }
@@ -166,107 +154,5 @@ export default function useSearchBox() {
     SearchBarMenuItem,
     SearchBoxOverlay,
     SearchIconButton,
-  };
-}
-
-function GoogleBox({ onInputRender = () => {}, onSuggestionsRender = () => {} } = {}) {
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.src = searchURL;
-    document.head.append(script);
-
-    const waitInputBox = waitForElm('.gsc-input-box');
-    const waitSuggestionBox = waitForElm('.gssb_c');
-    const waitAboveResultsBox = waitForElm('.gsc-above-wrapper-area');
-
-    (async () => {
-      const inputBox = await waitInputBox.start();
-      const input = inputBox.querySelector('input');
-      onInputRender(input);
-
-      const suggestionBox = await waitSuggestionBox.start();
-      onSuggestionsRender(suggestionBox);
-    })();
-
-    (async () => {
-      const aboveResultsBox = await waitAboveResultsBox.start();
-      aboveResultsBox.style.display = 'block';
-    })();
-
-    return () => {
-      waitInputBox.cancel();
-      waitSuggestionBox.cancel();
-      waitAboveResultsBox.cancel();
-    };
-  }, [onInputRender, onSuggestionsRender]);
-
-  return <div className="gcse-search" data-linktarget="_self"></div>;
-}
-
-function clearGoogleBox() {
-  Array.from(document.getElementsByTagName('script')).forEach((elm) => {
-    if (elm.src?.includes('google.com/')) {
-      elm.remove();
-    }
-  });
-
-  Array.from(document.getElementsByTagName('link')).forEach((elm) => {
-    if (elm.href?.includes('google.com/')) {
-      elm.remove();
-    }
-  });
-
-  Array.from(document.getElementsByTagName('style')).forEach((elm) => {
-    if (
-      elm.href?.includes('google.com/') ||
-      elm.textContent?.includes('.gsc-refinementsGradient') ||
-      elm.textContent?.includes('.gsc-completion-container')
-    ) {
-      elm.remove();
-    }
-  });
-
-  document.querySelectorAll('.gssb_c').forEach((elm) => elm.remove());
-
-  let elm = document.getElementById('private_ratings');
-
-  while (elm) {
-    elm.parentElement?.remove();
-    elm = document.getElementById('private_ratings');
-  }
-}
-
-function waitForElm(selector) {
-  let observer;
-
-  const start = () => {
-    return new Promise((resolve) => {
-      if (document.querySelector(selector)) {
-        return resolve(document.querySelector(selector));
-      }
-
-      observer = new MutationObserver(() => {
-        if (document.querySelector(selector)) {
-          resolve(document.querySelector(selector));
-          observer.disconnect();
-        }
-      });
-
-      observer.observe(document.body, {
-        childList: true,
-        subtree: true,
-      });
-    });
-  };
-
-  const cancel = () => {
-    if (observer) {
-      observer.disconnect();
-    }
-  };
-
-  return {
-    cancel,
-    start,
   };
 }

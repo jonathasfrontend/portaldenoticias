@@ -5,8 +5,9 @@ export { default as Confetti } from '@/Confetti';
 export { default as Content } from '@/Content';
 export { default as ContentList } from '@/ContentList';
 export { default as CorrectionBlock } from '@/CorrectionBlock';
-export { EditorialBadge, EditorialPanel } from '@/EditorialBadge';
-export { HeroCard } from '@/HeroCard';
+export { default as EditorialBadge } from '@/EditorialBadge';
+export { default as EditorialPanel } from '@/EditorialPanel';
+export { default as HeroCard } from '@/HeroCard';
 export { default as DefaultLayout } from '@/DefaultLayout';
 export { default as EmptyState } from '@/EmptyState';
 export { default as Footer } from '@/Footer';
@@ -37,10 +38,8 @@ export {
   ActionMenu,
   AnchoredOverlay,
   AutoThemeProvider,
-  BreakingBar,
   Box,
   Button,
-  ButtonWithLoader,
   BranchName,
   Checkbox,
   CounterLabel,
@@ -48,14 +47,11 @@ export {
   FormControl,
   Heading,
   IconButton,
-  LiveBlogFeed,
   Label,
   LabelGroup,
   NavList,
-  NewsletterForm,
   Overlay,
   SegmentedControl,
-  SearchResults,
   Spinner,
   TabNav,
   Text,
@@ -66,8 +62,10 @@ export {
   useTheme,
 } from '@tabnews/ui';
 
-export { Header as PrimerHeader, Link as PrimerLink } from '@tabnews/ui/primer';
+export { default as BreakingBar } from '@/BreakingBar';
+export { default as LiveBlogFeed } from '@/LiveBlogFeed';
+export { default as NewsletterForm } from '@/NewsletterForm';
+export { default as SearchResults } from '@/SearchResults';
 
-// Components from TabNewsUI (non-Primer)
-export { BreakingBar, LiveBlogFeed, NewsletterForm, SearchResults } from '@/TabNewsUI';
+export { Header as PrimerHeader, Link as PrimerLink } from '@tabnews/ui/primer';
 
