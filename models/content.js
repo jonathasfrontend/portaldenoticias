@@ -282,6 +282,11 @@ async function create(postedContent, options = {}) {
   populateStatus(postedContent);
   const validContent = validateCreateSchema(postedContent);
 
+  // is_breaking é NOT NULL no banco; sem default aqui, o INSERT explícito
+  // com null viola a constraint para usuários sem a feature publish:content.
+  validContent.is_breaking = validContent.is_breaking ?? false;
+  validContent.editorial_priority = validContent.editorial_priority ?? 0;
+
   throwIfHeroImageHasNoAlt(validContent);
   await throwIfSectionDoesNotExist(validContent);
   checkRootContentTitle(validContent);
@@ -788,6 +793,8 @@ async function update(contentId, postedContent, options = {}) {
 
   const newContent = { ...oldContent, ...validPostedContent };
 
+  validateStatusTransition(oldContent, newContent, options.user);
+
   throwIfHeroImageHasNoAlt(newContent);
   await throwIfSectionDoesNotExist(newContent);
   throwIfContentIsAlreadyDeleted(oldContent);
@@ -1269,10 +1276,13 @@ function getContentScore(contentObject) {
   return finalScore;
 }
 
+// Fidelidade ao TRD da Fase 1 (`05-fase-1-redacao.md` item 2):
+// `draft→in_review` = autor; `in_review→published|scheduled` = editor;
+// `scheduled→published` = relógio. Nenhuma transição pula a revisão.
 const EDITORIAL_STATUS_TRANSITIONS = {
-  draft: ['in_review', 'scheduled', 'published', 'deleted'],
+  draft: ['in_review', 'deleted'],
   in_review: ['draft', 'scheduled', 'published', 'deleted'],
-  scheduled: ['in_review', 'published', 'deleted'],
+  scheduled: ['published', 'deleted'],
   published: ['corrected', 'deleted'],
   corrected: ['published', 'deleted'],
 };
@@ -1307,7 +1317,8 @@ function validateStatusTransition(oldContent, newContent, user) {
   }
 
   if (user && !authorization.can(user, 'publish:content')) {
-    const isAuthorSendingToReview = oldStatus === 'draft' && newStatus === 'in_review' && user.id === oldContent.owner_id;
+    const isAuthorSendingToReview =
+      oldStatus === 'draft' && newStatus === 'in_review' && user.id === oldContent.owner_id;
     // `editor` tem `review:content` (mas não `publish:content`) e é quem
     // aprova a matéria que o repórter enviou para revisão.
     const isEditorApproving =

@@ -83,6 +83,9 @@ function patchValidationHandler(request, response, next) {
     credit: 'optional',
     subtitle: 'optional',
     summary: 'optional',
+    scheduled_at: 'optional',
+    is_breaking: 'optional',
+    editorial_priority: 'optional',
   });
 
   request.body = cleanBodyValues;
@@ -98,7 +101,7 @@ async function patchHandler(request, response) {
     where: {
       owner_username: request.query.username,
       slug: request.query.slug,
-      status: ['draft', 'published'],
+      status: ['draft', 'in_review', 'scheduled', 'published', 'corrected'],
     },
   });
 
@@ -145,6 +148,8 @@ async function patchHandler(request, response) {
     contentToBeUpdated,
   );
 
+  content.validateStatusTransition(contentToBeUpdated, filteredBodyValues, userTryingToPatch);
+
   const transaction = await database.transaction();
 
   try {
@@ -166,6 +171,8 @@ async function patchHandler(request, response) {
 
     const updatedContent = await content.update(contentToBeUpdated.id, filteredBodyValues, {
       oldContent: contentToBeUpdated,
+      editorId: userTryingToPatch.id,
+      user: userTryingToPatch,
       eventId: currentEvent.id,
       transaction: transaction,
     });

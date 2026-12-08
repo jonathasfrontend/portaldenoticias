@@ -333,7 +333,7 @@ const schemas = {
     return Joi.object({
       status: Joi.string()
         .trim()
-        .valid('draft', 'published', 'deleted', 'firewall')
+        .valid('draft', 'in_review', 'scheduled', 'published', 'corrected', 'deleted', 'firewall')
         .when('$required.status', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
     });
   },
@@ -706,6 +706,9 @@ const schemas = {
       'tabcoins_credit',
       'tabcoins_debit',
       'tabcash',
+      'is_breaking',
+      'scheduled_at',
+      'editorial_priority',
     ]) {
       const keyValidationFunction = schemas[key];
       contentSchema = contentSchema.concat(keyValidationFunction());
@@ -999,6 +1002,162 @@ const schemas = {
         .when('$required.ban_type', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
     });
   },
+
+  role: function () {
+    return Joi.object({
+      role: Joi.string()
+        .trim()
+        .valid('reporter', 'editor', 'chief_editor', 'admin')
+        .when('$required.role', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  role_action: function () {
+    return Joi.object({
+      role_action: Joi.string()
+        .trim()
+        .valid('grant', 'revoke')
+        .default('grant')
+        .when('$required.role_action', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  scheduled_at: function () {
+    return Joi.object({
+      scheduled_at: Joi.date()
+        .iso()
+        .allow(null)
+        .when('$required.scheduled_at', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  is_breaking: function () {
+    return Joi.object({
+      is_breaking: Joi.boolean()
+        .truthy('true', '1')
+        .falsy('false', '0')
+        .when('$required.is_breaking', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  editorial_priority: function () {
+    return Joi.object({
+      editorial_priority: Joi.number()
+        .integer()
+        .min(0)
+        .max(MAX_INTEGER)
+        .allow(null)
+        .when('$required.editorial_priority', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  slot_key: function () {
+    return Joi.object({
+      slot_key: Joi.string()
+        .trim()
+        .max(50)
+        .pattern(/^[a-z0-9](_?[a-z0-9])*$/)
+        .when('$required.slot_key', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  token: function () {
+    return Joi.object({
+      token: Joi.string()
+        .trim()
+        .guid({ version: 'uuidv4' })
+        .when('$required.token', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  turnstile_token: function () {
+    return Joi.object({
+      turnstile_token: Joi.string()
+        .trim()
+        .max(2048)
+        .allow('', null)
+        .when('$required.turnstile_token', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  push_url: function () {
+    return Joi.object({
+      push_url: Joi.string()
+        .trim()
+        .max(2000)
+        .pattern(/^(https?:\/\/|\/)/)
+        .when('$required.push_url', { is: 'required', then: Joi.required(), otherwise: Joi.optional().allow(null) })
+        .messages({
+          'string.pattern.base': `{#label} deve começar com "/" ou utilizar os protocolos HTTP ou HTTPS.`,
+        }),
+    });
+  },
+
+  frequency: function () {
+    return Joi.object({
+      frequency: Joi.string()
+        .trim()
+        .valid('daily', 'weekly')
+        .default('daily')
+        .when('$required.frequency', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  endpoint: function () {
+    return Joi.object({
+      endpoint: Joi.string()
+        .trim()
+        .max(2000)
+        .uri({ scheme: ['http', 'https'] })
+        .when('$required.endpoint', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  p256dh: function () {
+    return Joi.object({
+      p256dh: Joi.string()
+        .trim()
+        .max(500)
+        .when('$required.p256dh', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  push_auth: function () {
+    return Joi.object({
+      push_auth: Joi.string()
+        .trim()
+        .max(500)
+        .when('$required.push_auth', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  user_agent: function () {
+    return Joi.object({
+      user_agent: Joi.string()
+        .trim()
+        .max(500)
+        .allow(null)
+        .when('$required.user_agent', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  q: function () {
+    return Joi.object({
+      q: Joi.string()
+        .trim()
+        .max(200)
+        .when('$required.q', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  section: function () {
+    return Joi.object({
+      section: Joi.string()
+        .trim()
+        .max(160)
+        .when('$required.section', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
 };
 
 const noTrailingHyphen = (value) => {
@@ -1067,6 +1226,7 @@ const reservedUsernames = [
   'banners',
   'beta',
   'blog',
+  'busca',
   'cadastrar',
   'cadastro',
   'carrinho',
@@ -1158,6 +1318,7 @@ const reservedUsernames = [
   'notification',
   'notifications',
   'ontem',
+  'painel',
   'pagina',
   'password',
   'patrocinada',
