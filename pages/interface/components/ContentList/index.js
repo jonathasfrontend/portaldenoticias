@@ -13,7 +13,7 @@ import {
 import { CommentIcon } from '@/TabNewsUI/icons';
 
 export default function ContentList({ ad, contentList: list, pagination, paginationBasePath, emptyStateProps }) {
-  const listNumberStart = pagination.perPage * (pagination.currentPage - 1) + 1;
+  const listNumberStart = pagination ? pagination.perPage * (pagination.currentPage - 1) + 1 : 1;
 
   return (
     <>
@@ -43,7 +43,7 @@ export default function ContentList({ ad, contentList: list, pagination, paginat
         <EmptyState title="Nenhum conteúdo encontrado" {...emptyStateProps} />
       )}
 
-      {list.length > 0 ? <Pagination {...pagination} basePath={paginationBasePath} /> : null}
+      {list.length > 0 && pagination ? <Pagination {...pagination} basePath={paginationBasePath} /> : null}
     </>
   );
 

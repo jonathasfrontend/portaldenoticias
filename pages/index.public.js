@@ -33,13 +33,12 @@ export default function Home({ breakingContent, heroContent, highlights, ranking
       <Box sx={{ maxWidth: 'max-content', marginX: 'auto', px: 3 }}>
         <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: ['1fr', '1fr 1fr', '1fr 1fr 1fr'], mb: 3 }}>
           {highlights.map((slot) => (
-            <ContentList key={slot.slot_key} contentList={[slot.content]} hidePagination />
+            <ContentList key={slot.slot_key} contentList={[slot.content]} />
           ))}
         </Box>
 
         <ContentList
           contentList={ranking}
-          hidePagination
           emptyStateProps={{
             title: 'Nenhum conteúdo publicado ainda',
             description: 'Quando eu cheguei era tudo mato...',
@@ -94,10 +93,10 @@ export const getStaticProps = getStaticPropsRevalidate(async () => {
 
   return {
     props: {
-      breakingContent: breakingContent ?? null,
-      heroContent: hero ?? null,
+      breakingContent: breakingContent ? JSON.parse(JSON.stringify(breakingContent)) : null,
+      heroContent: hero ? JSON.parse(JSON.stringify(hero)) : null,
       highlights,
-      ranking: ranking,
+      ranking: JSON.parse(JSON.stringify(ranking)),
     },
     revalidate: 10,
   };
