@@ -24,6 +24,7 @@ export default createRouter()
     authentication.injectAnonymousOrUser,
     postValidationHandler,
     authorization.canRequest('create:content'),
+    newsValidationHandler,
     firewallValidationHandler,
     postHandler,
   )
@@ -97,11 +98,24 @@ function postValidationHandler(request, response, next) {
     summary: 'optional',
     source_url: 'optional',
     section_id: 'optional',
+    scheduled_at: 'optional',
+    is_breaking: 'optional',
+    editorial_priority: 'optional',
   });
 
   request.body = cleanValues;
 
   return next();
+}
+
+function newsValidationHandler(request, response, next) {
+  if (request.body.type !== 'news') {
+    return next();
+  }
+
+  // `type = 'news'` é conteúdo da redação: quem não tem o papel editorial
+  // continua criando apenas conteúdo comunitário (`type = 'content'`).
+  return authorization.canRequest('create:content:news')(request, response, next);
 }
 
 function firewallValidationHandler(request, response, next) {
@@ -142,6 +156,12 @@ async function postHandler(request, response) {
 
   secureInputValues.owner_id = userTryingToCreate.id;
   secureInputValues.id = uuidV4();
+
+  content.validateStatusTransition(
+    { status: 'draft', type: secureInputValues.type, owner_id: userTryingToCreate.id },
+    secureInputValues,
+    userTryingToCreate,
+  );
 
   const transaction = await database.transaction();
 

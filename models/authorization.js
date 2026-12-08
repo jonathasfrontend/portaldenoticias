@@ -88,6 +88,13 @@ function filterInput(user, feature, input, target) {
       summary: input.summary,
       source_url: input.source_url,
       section_id: input.section_id,
+      ...(can(user, 'publish:content')
+        ? {
+            scheduled_at: input.scheduled_at,
+            is_breaking: input.is_breaking,
+            editorial_priority: input.editorial_priority,
+          }
+        : {}),
     };
   }
 
@@ -118,6 +125,13 @@ function filterInput(user, feature, input, target) {
       summary: input.summary,
       source_url: input.source_url,
       section_id: input.section_id,
+      ...(can(user, 'publish:content')
+        ? {
+            scheduled_at: input.scheduled_at,
+            is_breaking: input.is_breaking,
+            editorial_priority: input.editorial_priority,
+          }
+        : {}),
     };
   }
 
@@ -228,6 +242,9 @@ function filterOutput(user, feature, output) {
       delete clonedOutput.credit;
       delete clonedOutput.section_id;
       delete clonedOutput.kind;
+      delete clonedOutput.is_breaking;
+      delete clonedOutput.scheduled_at;
+      delete clonedOutput.editorial_priority;
     }
 
     filteredOutputValues = validator(clonedOutput, {

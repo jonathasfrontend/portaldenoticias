@@ -10,7 +10,7 @@ beforeAll(async () => {
 describe('Campos editoriais do conteúdo', () => {
   test('cria conteúdo com type "news"', async () => {
     const requestBuilder = new RequestBuilder('/api/v1/contents');
-    await requestBuilder.buildUser();
+    await requestBuilder.buildUser({ with: ['create:content:news', 'publish:content'] });
 
     const { response, responseBody } = await requestBuilder.post({
       title: 'Notícia publicada pelo portal',

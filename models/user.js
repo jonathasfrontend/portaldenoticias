@@ -515,6 +515,26 @@ async function removeFeatures(userId, features, options = {}) {
   return lastUpdatedUser;
 }
 
+async function setFeatures(userId, features, options = {}) {
+  const query = {
+    text: `
+      UPDATE
+        users
+      SET
+        features = $1,
+        updated_at = (now() at time zone 'utc')
+      WHERE
+        id = $2
+      RETURNING
+        *
+    ;`,
+    values: [features, userId],
+  };
+
+  const results = await database.query(query, options);
+  return results.rows[0];
+}
+
 async function addFeatures(userId, features, options = {}) {
   const where = { id: userId };
   const firstWhereArgumentIndex = 2;
@@ -591,6 +611,7 @@ export default Object.freeze({
   update,
   removeFeatures,
   addFeatures,
+  setFeatures,
   createAnonymous,
   updateRewardedAt,
 });

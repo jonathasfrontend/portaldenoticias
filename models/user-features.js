@@ -31,6 +31,13 @@ const availableFeatures = new Set([
   'read:content:list',
   'read:content:tabcoins',
 
+  // EDITORIAL
+  'create:content:news',
+  'review:content',
+  'publish:content',
+  'manage:sections',
+  'manage:roles',
+
   // MODERATION
   'read:user:list',
   'read:votes:others',

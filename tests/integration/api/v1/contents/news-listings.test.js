@@ -16,7 +16,7 @@ describe('type: news nas listagens públicas', () => {
     // dropAllTables e serviria HTML stale de outra rodada de testes.
     const uniqueSuffix = Math.random().toString(36).slice(2, 8);
     const requestBuilder = new RequestBuilder('/api/v1/contents');
-    const user = await requestBuilder.buildUser();
+    const user = await requestBuilder.buildUser({ with: ['create:content:news', 'publish:content'] });
 
     const economia = await section.create({ slug: `economia-${uniqueSuffix}`, name: 'Economia', position: 1 });
     const contexto = await tag.create({ slug: `contexto-${uniqueSuffix}`, name: 'Contexto' });

@@ -38,7 +38,8 @@
     "slug": "11.0.0",
     "snakeize": "0.1.0",
     "swr": "2.3.3",
-    "vis-network": "9.1.10"
+    "vis-network": "9.1.10",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@commitlint/cli": "19.8.1",

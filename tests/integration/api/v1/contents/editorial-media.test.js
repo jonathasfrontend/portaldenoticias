@@ -118,7 +118,7 @@ describe('Campos editoriais de mídia e resumo', () => {
 
   test('matéria exibe capa, legenda, crédito, subtítulo e selo na página', async () => {
     const requestBuilder = new RequestBuilder('/api/v1/contents');
-    const user = await requestBuilder.buildUser();
+    const user = await requestBuilder.buildUser({ with: ['create:content:news', 'publish:content'] });
 
     const { response: createResponse, responseBody: created } = await requestBuilder.post({
       title: 'Matéria com capa renderizada',
