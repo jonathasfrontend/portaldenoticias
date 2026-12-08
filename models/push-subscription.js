@@ -1,0 +1,164 @@
+import webpush from 'web-push';
+
+import database from 'infra/database.js';
+import validator from 'models/validator.js';
+
+let vapidConfigured = false;
+
+function configureVapid() {
+  if (vapidConfigured) return true;
+
+  const publicKey = process.env.VAPID_PUBLIC_KEY || process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  const subject = process.env.VAPID_SUBJECT || 'mailto:contato@tabnews.com.br';
+
+  if (!publicKey || !privateKey) {
+    return false;
+  }
+
+  webpush.setVapidDetails(subject, publicKey, privateKey);
+  vapidConfigured = true;
+  return true;
+}
+
+async function createOrUpdate(postedSubscription, userAgent, options = {}) {
+  const cleanValues = validator(
+    {
+      id: postedSubscription?.user_id,
+      endpoint: postedSubscription?.endpoint,
+      p256dh: postedSubscription?.keys?.p256dh ?? postedSubscription?.p256dh,
+      push_auth: postedSubscription?.keys?.auth ?? postedSubscription?.auth,
+      user_agent: userAgent ?? null,
+    },
+    {
+      id: 'required',
+      endpoint: 'required',
+      p256dh: 'required',
+      push_auth: 'required',
+      user_agent: 'optional',
+    },
+  );
+
+  const query = {
+    text: `
+      INSERT INTO push_subscriptions
+        (user_id, endpoint, p256dh, auth, user_agent)
+      VALUES
+        ($1, $2, $3, $4, $5)
+      ON CONFLICT
+        (endpoint)
+      DO UPDATE SET
+        user_id = EXCLUDED.user_id,
+        p256dh = EXCLUDED.p256dh,
+        auth = EXCLUDED.auth,
+        user_agent = EXCLUDED.user_agent
+      RETURNING
+        id,
+        endpoint,
+        created_at
+      ;`,
+    values: [cleanValues.id, cleanValues.endpoint, cleanValues.p256dh, cleanValues.push_auth, cleanValues.user_agent],
+  };
+
+  const results = await database.query(query, options);
+  return results.rows[0];
+}
+
+async function removeByEndpoint(userId, endpoint, options = {}) {
+  const cleanValues = validator(
+    { id: userId, endpoint },
+    {
+      id: 'required',
+      endpoint: 'required',
+    },
+  );
+
+  const query = {
+    text: `
+      DELETE FROM push_subscriptions
+      WHERE
+        user_id = $1
+        AND endpoint = $2
+      RETURNING
+        endpoint
+      ;`,
+    values: [cleanValues.id, cleanValues.endpoint],
+  };
+
+  const results = await database.query(query, options);
+  return results.rows[0];
+}
+
+async function findAll(options = {}) {
+  const query = {
+    text: `
+      SELECT
+        id,
+        user_id,
+        endpoint,
+        p256dh,
+        auth
+      FROM
+        push_subscriptions
+      ;`,
+  };
+
+  const results = await database.query(query, options);
+  return results.rows;
+}
+
+async function sendToAll(payload, options = {}) {
+  if (!configureVapid()) {
+    return { sent: 0, failed: 0, skipped: 'vapid-not-configured' };
+  }
+
+  const subscriptionsFound = await findAll(options);
+
+  let sent = 0;
+  let failed = 0;
+
+  for (const subscription of subscriptionsFound) {
+    try {
+      await webpush.sendNotification(
+        {
+          endpoint: subscription.endpoint,
+          keys: {
+            p256dh: subscription.p256dh,
+            auth: subscription.auth,
+          },
+        },
+        JSON.stringify(payload),
+      );
+
+      sent++;
+    } catch (error) {
+      failed++;
+
+      if (error.statusCode === 404 || error.statusCode === 410) {
+        await removeExpiredSubscription(subscription.endpoint, options);
+      }
+    }
+  }
+
+  return { sent, failed };
+}
+
+async function removeExpiredSubscription(endpoint, options = {}) {
+  const query = {
+    text: `
+      DELETE FROM push_subscriptions
+      WHERE
+        endpoint = $1
+      ;`,
+    values: [endpoint],
+  };
+
+  await database.query(query, options);
+}
+
+export default Object.freeze({
+  createOrUpdate,
+  removeByEndpoint,
+  findAll,
+  sendToAll,
+});
