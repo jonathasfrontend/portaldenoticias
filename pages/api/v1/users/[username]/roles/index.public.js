@@ -12,13 +12,24 @@ export default createRouter()
   .use(controller.injectRequestMetadata)
   .use(controller.logRequest)
   .use(cacheControl.noCache)
-  .patch(authentication.injectUser, patchValidationHandler, authorization.canRequest('manage:roles'), patchHandler)
+  .patch(
+    authentication.injectAnonymousOrUser,
+    patchValidationHandler,
+    authorization.canRequest('manage:roles'),
+    patchHandler,
+  )
   .handler(controller.handlerOptions);
 
 function patchValidationHandler(request, response, next) {
+  const cleanQueryValues = validator(request.query, {
+    username: 'required',
+  });
+
+  request.query = cleanQueryValues;
+
   const cleanBodyValues = validator(request.body, {
     role: 'required',
-    action: 'required',
+    role_action: 'required',
   });
 
   request.body = cleanBodyValues;
@@ -28,7 +39,7 @@ function patchValidationHandler(request, response, next) {
 
 async function patchHandler(request, response) {
   const { username } = request.query;
-  const { role: roleName, action } = request.body;
+  const { role: roleName, role_action: action } = request.body;
 
   const targetUser = await user.findOneByUsername(username);
 
@@ -41,19 +52,10 @@ async function patchHandler(request, response) {
     });
   }
 
-  let result;
-  if (action === 'grant') {
-    result = await role.grant(targetUser.id, roleName);
-  } else if (action === 'revoke') {
-    result = await role.revoke(targetUser.id, roleName);
-  } else {
-    return response.status(400).json({
-      status_code: 400,
-      name: 'ValidationError',
-      message: 'Ação inválida.',
-      action: 'Use "grant" ou "revoke".',
-    });
-  }
+  const result =
+    action === 'grant'
+      ? await role.grant(targetUser.id, roleName)
+      : await role.revoke(targetUser.id, roleName);
 
   return response.status(200).json(result);
 }

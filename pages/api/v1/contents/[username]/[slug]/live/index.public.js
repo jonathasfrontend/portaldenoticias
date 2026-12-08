@@ -14,7 +14,12 @@ export default createRouter()
   .use(controller.logRequest)
   .use(cacheControl.noCache)
   .get(getValidationHandler, getHandler)
-  .post(authentication.injectUser, postValidationHandler, authorization.canRequest('review:content'), postHandler)
+  .post(
+    authentication.injectAnonymousOrUser,
+    postValidationHandler,
+    authorization.canRequest('review:content'),
+    postHandler,
+  )
   .handler(controller.handlerOptions);
 
 function getValidationHandler(request, response, next) {
@@ -56,6 +61,13 @@ async function getHandler(request, response) {
 }
 
 function postValidationHandler(request, response, next) {
+  const cleanQueryValues = validator(request.query, {
+    username: 'required',
+    slug: 'required',
+  });
+
+  request.query = cleanQueryValues;
+
   const cleanBodyValues = validator(request.body, {
     body: 'required',
   });
