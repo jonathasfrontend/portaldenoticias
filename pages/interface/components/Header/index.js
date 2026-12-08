@@ -10,6 +10,7 @@ import {
   NavItem,
   NavList,
   PrimerHeader,
+  PushSubscribe,
   TabCashCount,
   TabCoinCount,
   ThemeSelector,
@@ -135,6 +136,10 @@ export default function HeaderComponent() {
               fontWeight: 'bold',
             }}>
             <TabCashCount amount={user.tabcash} sx={{ color: 'fg.onEmphasis', pr: 1 }} />
+          </PrimerHeader.Item>
+
+          <PrimerHeader.Item sx={{ mr: 2 }}>
+            <PushSubscribe user={user} />
           </PrimerHeader.Item>
 
           <PrimerHeader.Item sx={{ mr: 0 }}>
