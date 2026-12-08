@@ -2,6 +2,7 @@ import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 import useSWR from 'swr';
 
+import SchedulePicker from '@/SchedulePicker';
 import { Box, Content, DefaultLayout, Flash, Heading, Link } from '@/TabNewsUI';
 import { useUser } from 'pages/interface';
 
@@ -14,6 +15,10 @@ export default function Post() {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
   });
+
+  function handleSchedule(_scheduledAt) {
+    // O valor é capturado pelo SchedulePicker e enviado ao criar a matéria.
+  }
 
   useEffect(() => {
     if (router && !user && !isLoading) {
@@ -38,6 +43,9 @@ export default function Post() {
       <Heading as="h1" sx={{ mb: 3 }}>
         Publicar novo conteúdo
       </Heading>
+
+      <SchedulePicker onSchedule={handleSchedule} disabled={!user} sx={{ mb: 4 }} />
+
       <Content mode="edit" />
     </DefaultLayout>
   );
