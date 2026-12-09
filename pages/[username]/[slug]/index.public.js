@@ -12,6 +12,7 @@ import {
   CorrectionBlock,
   DefaultLayout,
   Link,
+  RelatedContent,
   TabCoinButtons,
   Tooltip,
 } from '@/TabNewsUI';
@@ -24,9 +25,17 @@ import correction from 'models/correction.js';
 import removeMarkdown from 'models/remove-markdown.js';
 import section from 'models/section.js';
 import user from 'models/user.js';
+import relatedQueries from 'queries/relatedQueries.js';
 import { useCollapse } from 'pages/interface';
 
-export default function Post({ contentFound, rootContentFound, parentContentFound, contentMetadata, corrections }) {
+export default function Post({
+  contentFound,
+  rootContentFound,
+  parentContentFound,
+  contentMetadata,
+  corrections,
+  relatedContent,
+}) {
   const [childrenToShow, setChildrenToShow] = useState(108);
   const [showConfetti, setShowConfetti] = useState(false);
 
@@ -96,6 +105,8 @@ export default function Post({ contentFound, rootContentFound, parentContentFoun
             updatedAt={contentFound.updated_at}
           />
         )}
+
+        {!contentFound.parent_id && <RelatedContent related={relatedContent} />}
 
         <Box sx={{ width: '100%' }}>
           <Box
@@ -435,6 +446,13 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
 
   const sectionFound = secureContentFound.section_id ? await section.findOneById(secureContentFound.section_id) : null;
 
+  let relatedContent = [];
+
+  if (!secureContentFound.parent_id && secureContentFound.status === 'published') {
+    const relatedFound = await relatedQueries.findRelated(secureContentFound.id);
+    relatedContent = authorization.filterOutput(userTryingToGet, 'read:content:list', relatedFound);
+  }
+
   const contentMetadata = {
     title: `${secureContentFound.title ?? truncate(oneLineBody, 80)} · ${secureContentFound.owner_username}`,
     headline: secureContentFound.title ?? truncate(oneLineBody, 80),
@@ -496,6 +514,7 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
       parentContentFound: JSON.parse(JSON.stringify(secureParentContentFound)),
       contentMetadata: JSON.parse(JSON.stringify(contentMetadata)),
       corrections: JSON.parse(JSON.stringify(corrections)),
+      relatedContent: JSON.parse(JSON.stringify(relatedContent)),
     },
     revalidate: 1,
     swr: { revalidateOnFocus: false },

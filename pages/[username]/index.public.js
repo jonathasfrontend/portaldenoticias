@@ -12,6 +12,7 @@ import {
   DefaultLayout,
   Editor,
   Flash,
+  FollowButton,
   FormControl,
   IconButton,
   Label,
@@ -94,6 +95,12 @@ function UserProfile({ userFound, onUpdate }) {
           userFound={userFound}
         />
       </UserHeader>
+
+      {!isAuthenticatedUser && (
+        <Box sx={{ width: '100%', mb: 3 }}>
+          <FollowButton targetType="user" targetId={userFound.id} targetName={userFound.username} />
+        </Box>
+      )}
 
       <Box
         sx={{

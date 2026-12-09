@@ -8,10 +8,10 @@ import content from 'models/content.js';
 import user from 'models/user.js';
 import validator from 'models/validator.js';
 
-export default function Home({ adFound, contentListFound, pagination }) {
+export default function Home({ adsFound, contentListFound, pagination }) {
   return (
     <DefaultLayout metadata={{ title: `Página ${pagination.currentPage} · Relevantes` }}>
-      <ContentList ad={adFound} contentList={contentListFound} pagination={pagination} paginationBasePath="/pagina" />
+      <ContentList ads={adsFound} contentList={contentListFound} pagination={pagination} paginationBasePath="/pagina" />
     </DefaultLayout>
   );
 }
@@ -65,12 +65,12 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
 
   const secureContentValues = authorization.filterOutput(userTryingToGet, 'read:content:list', contentListFound);
 
-  const adsFound = await ad.getRandom(1);
+  const adsFound = await ad.getRandom(3);
   const secureAdValues = authorization.filterOutput(userTryingToGet, 'read:ad:list', adsFound);
 
   return {
     props: {
-      adFound: secureAdValues[0] ?? null,
+      adsFound: secureAdValues,
       contentListFound: secureContentValues,
       pagination: results.pagination,
     },

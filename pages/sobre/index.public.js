@@ -14,6 +14,14 @@ Publicamos notícias, análises, opiniões e tutoriais sobre tecnologia, com ide
 - **Privacidade:** coletamos o mínimo necessário para operar e proteger o serviço. Analytics só roda com consentimento.
 - **Participação:** qualquer pessoa pode publicar, comentar e qualificar conteúdos.
 
+## Política de anúncios
+
+Anúncios são identificados com o rótulo **Publicidade** em qualquer posição do site e nunca entram no ranking orgânico de conteúdos. Os espaços publicitários são limitados a um anúncio a cada cinco itens nas listagens, e a linha editorial permanece independente dos anunciantes.
+
+## Assinatura
+
+Análises marcadas como exclusivas para assinantes exibem um trecho inicial aberto; o texto completo fica disponível para quem possui assinatura ativa. Motores de busca e leitores sem JavaScript recebem a matéria completa, preservando o acesso à informação.
+
 ## Contato
 
 Dúvidas, sugestões e relatos de erro podem ser enviados pela página de [contato](/contato).`;

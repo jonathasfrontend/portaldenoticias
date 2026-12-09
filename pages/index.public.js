@@ -1,6 +1,6 @@
 import { getStaticPropsRevalidate } from 'next-swr';
 
-import { Box, ContentList, DefaultLayout, HeroCard } from '@/TabNewsUI';
+import { AdBanner, Box, ContentList, DefaultLayout, HeroCard } from '@/TabNewsUI';
 import content from 'models/content.js';
 import homeSlot from 'models/home-slot.js';
 
@@ -32,9 +32,24 @@ export default function Home({ breakingContent, heroContent, highlights, ranking
 
       <Box sx={{ maxWidth: 'max-content', marginX: 'auto', px: 3 }}>
         <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: ['1fr', '1fr 1fr', '1fr 1fr 1fr'], mb: 3 }}>
-          {highlights.map((slot) => (
-            <ContentList key={slot.slot_key} contentList={[slot.content]} />
-          ))}
+          {highlights.map((slot) =>
+            slot.slot_key.startsWith('ad_') ? (
+              <Box
+                key={slot.slot_key}
+                sx={{
+                  display: 'grid',
+                  p: 3,
+                  borderWidth: 1,
+                  borderStyle: 'solid',
+                  borderColor: 'border.default',
+                  borderRadius: '6px',
+                }}>
+                <AdBanner ad={slot.content} />
+              </Box>
+            ) : (
+              <ContentList key={slot.slot_key} contentList={[slot.content]} />
+            ),
+          )}
         </Box>
 
         <ContentList
@@ -69,6 +84,8 @@ export const getStaticProps = getStaticPropsRevalidate(async () => {
       slug: s.content.slug,
       title: s.content.title,
       summary: s.content.summary,
+      source_url: s.content.source_url,
+      type: s.content.type,
       published_at: s.content.published_at,
       kind: s.content.kind,
       hero_image_url: s.content.hero_image_url,
@@ -94,8 +111,8 @@ export const getStaticProps = getStaticPropsRevalidate(async () => {
   return {
     props: {
       breakingContent: breakingContent ? JSON.parse(JSON.stringify(breakingContent)) : null,
-      heroContent: hero ? JSON.parse(JSON.stringify(hero)) : null,
-      highlights,
+      heroContent: hero ? JSON.parse(JSON.stringify(hero.content)) : null,
+      highlights: JSON.parse(JSON.stringify(highlights)),
       ranking: JSON.parse(JSON.stringify(ranking)),
     },
     revalidate: 10,
