@@ -198,6 +198,15 @@ export default function HeaderComponent() {
                       Meus conteúdos
                     </NavItem>
 
+                    <NavItem href="/feed">
+                      <NavList.LeadingVisual>
+                        <ListUnorderedIcon />
+                      </NavList.LeadingVisual>
+                      Meu feed
+                    </NavItem>
+
+                    <NavItem href="/assinatura">Assinatura</NavItem>
+
                     <NavItem href="/perfil">
                       <NavList.LeadingVisual>
                         <GearIcon />

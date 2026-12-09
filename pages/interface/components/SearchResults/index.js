@@ -22,7 +22,7 @@ export default function SearchResults({ query, contents, pagination, isLoading }
   return (
     <Box aria-live="polite" sx={{ width: '100%' }}>
       <Text as="p" sx={{ mb: 3, color: 'fg.muted' }}>
-        {pagination.totalRows} resultado{pagination.totalRows === 1 ? '' : 's'} para "{query}"
+        {pagination.totalRows} resultado{pagination.totalRows === 1 ? '' : 's'} para “{query}”
       </Text>
 
       {contents.length === 0 ? (

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 
-import { Box, Button, Flash, Heading, TabNav, Text } from '@/TabNewsUI';
+import { Box, Button, Flash, Heading, Link, TabNav, Text } from '@/TabNewsUI';
 import { createErrorMessage } from 'pages/interface';
 import { useUser } from 'pages/interface';
 
@@ -40,10 +40,10 @@ export default function EditorialPanel() {
   const canPublish = user?.features?.includes('publish:content');
   const canReview = user?.features?.includes('review:content');
 
-  async function handleAction(contentId, status) {
+  async function handleAction(contentObject, status) {
     setMessage(null);
 
-    const response = await fetch(`/api/v1/contents/${content.owner_username}/${content.slug}`, {
+    const response = await fetch(`/api/v1/contents/${contentObject.owner_username}/${contentObject.slug}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
@@ -89,6 +89,11 @@ export default function EditorialPanel() {
       <Heading as="h1" sx={{ width: '100%', mb: 3 }}>
         Painel Editorial
       </Heading>
+
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mb: 3 }}>
+        <Link href="/painel/metricas">Métricas editoriais</Link>
+        <Link href="/painel/anuncios">Gerenciar anúncios</Link>
+      </Box>
 
       {message && <Flash variant={message.variant} sx={{ mb: 3 }}>{message.text}</Flash>}
 
@@ -136,16 +141,16 @@ export default function EditorialPanel() {
               <Box sx={{ display: 'flex', gap: 2 }}>
                 {activeTab === 'in_review' && canReview && (
                   <>
-                    <Button variant="primary" size="small" onClick={() => handleAction(content.id, 'published')}>
+                    <Button variant="primary" size="small" onClick={() => handleAction(content, 'published')}>
                       Aprovar
                     </Button>
-                    <Button variant="default" size="small" onClick={() => handleAction(content.id, 'draft')}>
+                    <Button variant="default" size="small" onClick={() => handleAction(content, 'draft')}>
                       Devolver
                     </Button>
                   </>
                 )}
                 {activeTab === 'scheduled' && canPublish && (
-                  <Button variant="primary" size="small" onClick={() => handleAction(content.id, 'published')}>
+                  <Button variant="primary" size="small" onClick={() => handleAction(content, 'published')}>
                     Publicar agora
                   </Button>
                 )}

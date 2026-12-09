@@ -22,12 +22,13 @@ import {
   LabelGroup,
   Link,
   PastTime,
+  PaywallGate,
   ReadTime,
   Text,
   TextInput,
   Tooltip,
   useConfirm,
-  Viewer,
+  VideoEmbed,
 } from '@/TabNewsUI';
 import { KebabHorizontalIcon, LinkIcon, PencilIcon, ShareIcon, TrashIcon } from '@/TabNewsUI/icons';
 import webserver from 'infra/webserver';
@@ -262,7 +263,14 @@ function ViewMode({ setComponentMode, contentObject, isPageRootOwner, viewFrame 
         )}
       </Box>
       <Box sx={{ overflow: 'hidden' }}>
-        <Viewer value={contentObject.body} clobberPrefix={`${contentObject.owner_username}-content-`} />
+        {!contentObject.parent_id && contentObject.embed_url && (
+          <VideoEmbed src={contentObject.embed_url} title={contentObject.title} />
+        )}
+        <PaywallGate
+          body={contentObject.body}
+          clobberPrefix={`${contentObject.owner_username}-content-`}
+          isPremium={!contentObject.parent_id && contentObject.kind === 'analysis' && contentObject.status === 'published'}
+        />
       </Box>
       {contentObject.source_url && (
         <Box>
@@ -290,6 +298,8 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
     title: contentObject?.title || '',
     body: contentObject?.body || '',
     source_url: contentObject?.source_url || '',
+    embed_url: contentObject?.embed_url || '',
+    variant: contentObject?.variant || '',
     isSponsoredContent: contentObject?.type === 'ad',
   });
   const [titlePlaceholder, setTitlePlaceholder] = useState('');
@@ -377,6 +387,14 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
 
       if (sourceUrl || contentObject?.source_url) {
         requestBody.source_url = sourceUrl || null;
+      }
+
+      if (newData.embed_url || contentObject?.embed_url) {
+        requestBody.embed_url = newData.embed_url || null;
+      }
+
+      if (newData.variant || contentObject?.variant) {
+        requestBody.variant = newData.variant || null;
       }
 
       if (contentObject?.parent_id) {
@@ -581,6 +599,54 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
               />
 
               {errorObject?.key === 'source_url' && (
+                <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+              )}
+            </FormControl>
+          )}
+
+          {!contentObject?.parent_id && (
+            <FormControl id="variant">
+              <FormControl.Label>Título alternativo (teste A/B)</FormControl.Label>
+              <TextInput
+                contrast
+                sx={{ px: 2, '&:focus-within': { backgroundColor: 'canvas.default' } }}
+                onChange={handleChange}
+                onKeyDown={onKeyDown}
+                name="variant"
+                size="large"
+                autoCorrect="off"
+                autoCapitalize="sentences"
+                spellCheck={false}
+                placeholder="Variação opcional do título para o teste A/B"
+                block={true}
+                value={newData.variant}
+              />
+
+              {errorObject?.key === 'variant' && (
+                <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+              )}
+            </FormControl>
+          )}
+
+          {!contentObject?.parent_id && (
+            <FormControl id="embed_url">
+              <FormControl.Label>Vídeo ou podcast (URL)</FormControl.Label>
+              <TextInput
+                contrast
+                sx={{ px: 2, '&:focus-within': { backgroundColor: 'canvas.default' } }}
+                onChange={handleChange}
+                onKeyDown={onKeyDown}
+                name="embed_url"
+                size="large"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                placeholder="https://www.youtube.com/watch?v=..."
+                block={true}
+                value={newData.embed_url}
+              />
+
+              {errorObject?.key === 'embed_url' && (
                 <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
               )}
             </FormControl>

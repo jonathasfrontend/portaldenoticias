@@ -1,7 +1,7 @@
 import { useRouter } from 'next/router';
 import { useRef, useState } from 'react';
 
-import { Box, Button, Heading, IconButton, Overlay, TextButton } from '@/TabNewsUI';
+import { Box, Button, Heading, IconButton, Overlay, TextInput } from '@/TabNewsUI';
 import { SearchIcon, XCircleFillIcon } from '@/TabNewsUI/icons';
 
 export default function useSearchBox() {

@@ -53,6 +53,9 @@ export default function AdBanner({ ad: newAd, isLoading, ...props }) {
       </Box>
 
       <Text sx={{ whiteSpace: 'nowrap', overflow: 'hidden', fontSize: 0, color: 'neutral.emphasis' }}>
+        <Text as="span" sx={{ color: 'success.fg', fontWeight: 'semibold', mr: 1 }}>
+          Publicidade
+        </Text>
         Contribuindo com{' '}
         <Tooltip text={`Autor: ${ad.owner_username}`} direction="nw" sx={{ position: 'absolute', display: 'grid' }}>
           <Link
