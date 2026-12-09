@@ -109,14 +109,24 @@ Ordem: 1 → 2 (relacionados leva follow como sinal); 3–4 independentes; 5 dep
 
 ## Auditoria
 
-| Item                                        | Evidência | Status |
-| ------------------------------------------- | --------- | ------ |
-| 1. Follow + feed personalizado              |           | ⬜     |
-| 2. "Leia também" com fallback               |           | ⬜     |
-| 3. Embed de vídeo seguro                    |           | ⬜     |
-| 4. Slots de anúncio com rótulo              |           | ⬜     |
-| 5. Paywall com webhook idempotente          |           | ⬜     |
-| 6. Métricas por editoria/autor              |           | ⬜     |
-| 7. A/B desligável por flag                  |           | ⬜     |
-| Global: usuário segue editoria e vê no feed |           | ⬜     |
-| Global: paywall não bloqueia Googlebot      |           | ⬜     |
+| Item                                        | Evidência                                                                                                                                                                                                        | Status |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1. Follow + feed personalizado              | `infra/migrations/1766000000008_create-follows.js`, `models/follow.js`, `models/feed.js`, `pages/api/v1/follows/index.public.js`, `pages/api/v1/feed/index.public.js`, `pages/feed/index.public.js`, FollowButton | ✅     |
+| 2. "Leia também" com fallback               | `queries/relatedQueries.js` (mesma seção > tags > score, fallback "mais lidos"), `pages/[username]/[slug]/index.public.js`, `pages/interface/components/RelatedContent/index.js`                                  | ✅     |
+| 3. Embed de vídeo seguro                    | `models/embed.js:parseEmbed`, `models/validator.js` (`embed_url`), `pages/interface/components/VideoEmbed/index.js` (iframe responsivo + `<audio>`)                                                              | ✅     |
+| 4. Slots de anúncio com rótulo              | `models/advertisement.js` (SQL parametrizado, `type='ad'` fora do ranking), `ContentList` frequência 1:5 + rótulo "Publicidade", `pages/painel/anuncios/index.public.js` (reusa home-slots com `ad_`)            | ✅     |
+| 5. Paywall com webhook idempotente          | `infra/migrations/1766000000009_create-entitlements.js` (`UNIQUE (provider, provider_ref)`), `models/entitlement.js:grant`, `models/billing.js:processWebhook`, `pages/api/v1/billing/*`, `PaywallGate`          | ✅     |
+| 6. Métricas por editoria/autor              | `models/editorial-analytics.js` (degrada `available:false` sem Umami), `pages/api/v1/analytics/editorial/index.public.js` (gate papel editorial), `pages/painel/metricas/index.public.js`                        | ✅     |
+| 7. A/B desligável por flag                  | `models/title-variant.js` (MD5 determinístico), `pages/api/v1/configuration/index.public.js` (`AB_TITLE_PERCENT`), `ContentList:ContentTitleLink` (troca pós-mount, clique rastreado)                            | ✅     |
+| Global: usuário segue editoria e vê no feed | E2E local: follow editoria/autor → `GET /api/v1/feed` retorna matéria publicada na editoria seguida; duplicado 409; anônimo 401                                                                                  | ✅     |
+| Global: paywall não bloqueia Googlebot      | E2E local: SSR da matéria contém o corpo completo (PaywallGate trunca só client-side após 3 parágrafos); `metadata`/`og:title` permanecem no título controle                                                     | ✅     |
+
+### Decisões e observações da implementação
+
+- **Gateway de pagamento real** é decisão de negócio (Mercado Pago/Pagar.me/Stripe), fora do PRD: implementado com provider `dev` simulado atrás da abstração `models/billing.js` (`BILLING_PROVIDER`); trocar provider = preencher os métodos de checkout/webhook. O webhook exige `BILLING_WEBHOOK_SECRET` e HMAC `sha256` no header `x-tabnews-signature`.
+- **Paywall é client-side de propósito**: o HTML SSR mantém a matéria inteira para Googlebot/SEO (`PaywallGate` corta por parágrafos após o mount). Quem paga é `kind === 'analysis'` publicado na raiz — sem coluna nova de paywall.
+- **Gate do painel de métricas**: features de papel editorial (`review:content`, `publish:content`, `manage:sections`). `create:content:news` NÃO dá acesso — é feature de qualquer usuário que submete notícia (reporter recebe 403).
+- **Correção estrutural no webhook (`bodyParser: false`)**: o compose do next-connect (`Router.exec`) só awaita o primeiro handler da cadeia; chamar `next()` dentro do listener `'end'` rodava o handler fora da chain — erro de assinatura virava `unhandledRejection` e a requisição nunca respondia. O corpo agora é lido com promise async (`pages/api/v1/billing/webhook/index.public.js:readRawBody`), devolvendo 401/422 normal pelo `onError`.
+- **Limpeza de lint herdada**: `ContentList` (componentes aninhados em render), `EditorialPanel` (`handleAction` usava `content` indefinido), `SearchBox` (`TextButton`/`TextInput` inexistentes no barrel), `SearchResults` (aspas não escapadas) — todos corrigidos, `next lint` sem erros.
+- **Validação executada**: `next build` 47/47 páginas (com `NEXT_BUILD_CPUS=1` para máquinas de 8 GB), `next lint` 0 erros, E2E local 34/34 (`RESULT 34/34 passed`) cobrindo os 7 itens + globais, `node docs/prd/verify.mjs` ALL PASS.
+- **Pendências externas**: migrations do Neon precisam de confirmação explícita antes de rodar em produção; chaves Turnstile/SMTP reais seguem herdadas da Fase 0B.
