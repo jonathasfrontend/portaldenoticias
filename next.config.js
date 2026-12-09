@@ -77,6 +77,10 @@ module.exports = {
     // Reduz o pico de RAM do webpack em `next dev` (~40%): obrigatório em
     // máquinas com pouca memória livre para compilar /[username]/[slug].
     webpackMemoryOptimizations: true,
+    // Em máquinas de 8 GB, a geração estática com 4 workers estoura o commit
+    // do Windows. `NEXT_BUILD_CPUS=1` serializa a coleta/geração sem afetar
+    // o resultado.
+    ...(process.env.NEXT_BUILD_CPUS ? { cpus: Number(process.env.NEXT_BUILD_CPUS) } : {}),
   },
   // Workaround: https://github.com/vercel/next.js/issues/51478#issuecomment-2095745187
   pageExtensions: ['public.js', 'workaround.js'],
