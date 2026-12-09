@@ -65,6 +65,76 @@ function createUmamiService() {
     }
   }
 
+  async function getMetrics({ startAt, endAt, type = 'path', limit = 50, attempt = 1 }) {
+    const url = new URL(`${apiEndpoint}/websites/${websiteId}/metrics`);
+    url.searchParams.append('startAt', startAt);
+    url.searchParams.append('endAt', endAt);
+    url.searchParams.append('type', type);
+    url.searchParams.append('limit', limit);
+
+    try {
+      const response = await fetch(url, {
+        headers: await getHeaders(),
+      });
+
+      if (response.ok) {
+        return await response.json();
+      }
+
+      throw new Error(`Failed to fetch metrics from Umami API: ${response.statusText}`);
+    } catch (error) {
+      const errorObject = new ServiceError({
+        message: error.message || 'Failed to fetch metrics from Umami API',
+        errorLocationCode: 'INFRA:ANALYTICS:GET_METRICS',
+      });
+
+      logger.error(snakeize(errorObject));
+
+      if (attempt < apiKeys.length) {
+        return await getMetrics({ startAt, endAt, type, limit, attempt: attempt + 1 });
+      }
+
+      throw errorObject;
+    }
+  }
+
+  async function getPageviews({ startAt, endAt, unit = 'day', url: pageUrl, attempt = 1 }) {
+    const url = new URL(`${apiEndpoint}/websites/${websiteId}/pageviews`);
+    url.searchParams.append('startAt', startAt);
+    url.searchParams.append('endAt', endAt);
+    url.searchParams.append('unit', unit);
+
+    if (pageUrl) {
+      url.searchParams.append('url', pageUrl);
+    }
+
+    try {
+      const response = await fetch(url, {
+        headers: await getHeaders(),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        return data.pageviews ?? [];
+      }
+
+      throw new Error(`Failed to fetch pageviews from Umami API: ${response.statusText}`);
+    } catch (error) {
+      const errorObject = new ServiceError({
+        message: error.message || 'Failed to fetch pageviews from Umami API',
+        errorLocationCode: 'INFRA:ANALYTICS:GET_PAGEVIEWS',
+      });
+
+      logger.error(snakeize(errorObject));
+
+      if (attempt < apiKeys.length) {
+        return await getPageviews({ startAt, endAt, unit, url: pageUrl, attempt: attempt + 1 });
+      }
+
+      throw errorObject;
+    }
+  }
+
   async function getHeaders() {
     if (apiKeys.length) {
       const apiKey = apiKeys[cache.currentKeyIndex];
@@ -103,6 +173,8 @@ function createUmamiService() {
 
   return Object.freeze({
     getStatsByPath,
+    getMetrics,
+    getPageviews,
   });
 }
 

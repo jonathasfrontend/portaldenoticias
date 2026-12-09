@@ -709,6 +709,8 @@ const schemas = {
       'is_breaking',
       'scheduled_at',
       'editorial_priority',
+      'embed_url',
+      'variant',
     ]) {
       const keyValidationFunction = schemas[key];
       contentSchema = contentSchema.concat(keyValidationFunction());
@@ -1156,6 +1158,122 @@ const schemas = {
         .trim()
         .max(160)
         .when('$required.section', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  author: function () {
+    return Joi.object({
+      author: Joi.string()
+        .trim()
+        .max(64)
+        .when('$required.author', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  target_type: function () {
+    return Joi.object({
+      target_type: Joi.string()
+        .trim()
+        .valid('section', 'user')
+        .when('$required.target_type', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  user_id: function () {
+    return Joi.object({
+      user_id: Joi.string()
+        .trim()
+        .guid({ version: 'uuidv4' })
+        .when('$required.user_id', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  target_id: function () {
+    return Joi.object({
+      target_id: Joi.string()
+        .trim()
+        .guid({ version: 'uuidv4' })
+        .when('$required.target_id', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  plan: function () {
+    return Joi.object({
+      plan: Joi.string()
+        .trim()
+        .valid('monthly', 'annual')
+        .when('$required.plan', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  provider: function () {
+    return Joi.object({
+      provider: Joi.string()
+        .trim()
+        .max(40)
+        .default('dev')
+        .when('$required.provider', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  provider_ref: function () {
+    return Joi.object({
+      provider_ref: Joi.string()
+        .trim()
+        .max(255)
+        .when('$required.provider_ref', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  variant: function () {
+    return Joi.object({
+      variant: Joi.string()
+        .trim()
+        .max(255)
+        .replace(/\u0000/gu, '')
+        .allow(null)
+        .when('$required.variant', { is: 'required', then: Joi.required(), otherwise: Joi.optional().allow(null) }),
+    });
+  },
+
+  embed_url: function () {
+    return Joi.object({
+      embed_url: Joi.string()
+        .trim()
+        .max(2000)
+        .uri({ scheme: ['http', 'https'] })
+        .allow(null)
+        .when('$required.embed_url', { is: 'required', then: Joi.required(), otherwise: Joi.optional().allow(null) })
+        .messages({
+          'string.uriCustomScheme': `{#label} deve possuir uma URL válida e utilizando os protocolos HTTP ou HTTPS.`,
+          'string.uri': `{#label} deve possuir uma URL válida e utilizando os protocolos HTTP ou HTTPS.`,
+        }),
+    });
+  },
+
+  range: function () {
+    return Joi.object({
+      range: Joi.number()
+        .integer()
+        .valid(7, 30)
+        .default(7)
+        .when('$required.range', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  billing_webhook: function () {
+    return Joi.object({
+      billing_webhook: Joi.object({
+        event_type: Joi.string()
+          .trim()
+          .valid('subscription.paid', 'subscription.refunded', 'subscription.canceled')
+          .required(),
+        provider: Joi.string().trim().max(40).required(),
+        provider_ref: Joi.string().trim().max(255).required(),
+        user_id: Joi.string().trim().guid({ version: 'uuidv4' }).required(),
+        plan: Joi.string().trim().valid('monthly', 'annual').required(),
+        expires_at: Joi.date().iso().allow(null),
+      }).required(),
     });
   },
 };

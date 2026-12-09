@@ -42,6 +42,11 @@ async function seedDevelopmentUsers() {
     'read:user:list',
     'read:firewall',
     'review:firewall',
+    'create:content:news',
+    'review:content',
+    'publish:content',
+    'manage:sections',
+    'manage:roles',
   ]);
   await insertUser('user', 'user@user.com', '$2a$04$v0hvAu/y6pJ17LzeCfcKG.rDStO9x5ficm2HTLZIfeDBG8oR/uQXi', [
     'create:session',
@@ -52,6 +57,8 @@ async function seedDevelopmentUsers() {
     'update:content',
     'update:user',
   ]);
+
+  await insertRole('admin', 'admin');
 
   console.log('------------------------------');
   console.log('> You can now Login to TabNews using the following credentials:');
@@ -73,6 +80,19 @@ async function seedDevelopmentUsers() {
         throw error;
       }
     }
+  }
+
+  async function insertRole(username, role) {
+    const query = {
+      text: `
+        INSERT INTO roles (user_id, role)
+        SELECT id, $2 FROM users WHERE username = $1
+        ON CONFLICT (user_id, role) DO NOTHING;
+      `,
+      values: [username, role],
+    };
+
+    await client.query(query);
   }
 }
 

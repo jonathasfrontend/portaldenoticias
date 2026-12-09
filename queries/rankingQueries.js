@@ -187,7 +187,24 @@ const rankedContent = `
             published_at DESC;
 `;
 
+// Fórmula de score compartilhada entre o ranking global e usos que precisam
+// do mesmo desempate (ex.: "Leia também"). Recebe o alias da tabela `contents`
+// para poder ser embutida em qualquer consulta.
+function getScoreExpression(alias = 'contents') {
+  return `(
+    3 * COALESCE((SELECT total_balance FROM get_content_balance_credit_debit(${alias}.id)), 0)
+    + (
+      SELECT COUNT(DISTINCT participants.owner_id)
+      FROM contents AS participants
+      WHERE participants.path @> ARRAY[${alias}.id]
+        AND participants.owner_id != ${alias}.owner_id
+        AND participants.status = 'published'
+    )
+  )`;
+}
+
 export default Object.freeze({
   rankedContent,
   getRelevant: (contentList) => contentList,
+  getScoreExpression,
 });

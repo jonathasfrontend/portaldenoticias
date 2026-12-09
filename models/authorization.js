@@ -88,6 +88,8 @@ function filterInput(user, feature, input, target) {
       summary: input.summary,
       source_url: input.source_url,
       section_id: input.section_id,
+      embed_url: input.embed_url,
+      variant: input.variant,
       ...(can(user, 'publish:content')
         ? {
             scheduled_at: input.scheduled_at,
@@ -125,6 +127,8 @@ function filterInput(user, feature, input, target) {
       summary: input.summary,
       source_url: input.source_url,
       section_id: input.section_id,
+      embed_url: input.embed_url,
+      variant: input.variant,
       ...(can(user, 'publish:content')
         ? {
             scheduled_at: input.scheduled_at,
@@ -245,6 +249,8 @@ function filterOutput(user, feature, output) {
       delete clonedOutput.is_breaking;
       delete clonedOutput.scheduled_at;
       delete clonedOutput.editorial_priority;
+      delete clonedOutput.embed_url;
+      delete clonedOutput.variant;
     }
 
     filteredOutputValues = validator(clonedOutput, {
@@ -335,6 +341,8 @@ function removeEmptyEditorialFields(contentObject) {
     'credit',
     'subtitle',
     'summary',
+    'embed_url',
+    'variant',
   ]) {
     if (contentObject[field] === null || contentObject[field] === undefined) {
       delete contentObject[field];

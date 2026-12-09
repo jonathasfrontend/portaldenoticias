@@ -127,6 +127,8 @@ async function findAll(values = {}, options = {}) {
         contents.scheduled_at,
         contents.is_breaking,
         contents.editorial_priority,
+        contents.embed_url,
+        contents.variant,
         contents.path,
         users.username as owner_username,
         content_window.total_rows,
@@ -342,8 +344,8 @@ async function create(postedContent, options = {}) {
         ),
         inserted_content as (
           INSERT INTO
-            contents (id, parent_id, owner_id, slug, title, body, status, source_url, published_at, type, section_id, kind, hero_image_url, hero_image_alt, caption, credit, subtitle, summary, scheduled_at, is_breaking, editorial_priority, path)
-            SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, parent.child_path
+            contents (id, parent_id, owner_id, slug, title, body, status, source_url, published_at, type, section_id, kind, hero_image_url, hero_image_alt, caption, credit, subtitle, summary, scheduled_at, is_breaking, editorial_priority, embed_url, variant, path)
+            SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, parent.child_path
             FROM parent
             RETURNING *
         )
@@ -372,6 +374,8 @@ async function create(postedContent, options = {}) {
         inserted_content.scheduled_at,
         inserted_content.is_breaking,
         inserted_content.editorial_priority,
+        inserted_content.embed_url,
+        inserted_content.variant,
         inserted_content.path,
         users.username as owner_username,
         parent.owner_id as parent_owner_id
@@ -404,6 +408,8 @@ async function create(postedContent, options = {}) {
         content.scheduled_at,
         content.is_breaking,
         content.editorial_priority,
+        content.embed_url,
+        content.variant,
       ],
     };
 
@@ -502,6 +508,8 @@ function validateCreateSchema(content) {
     scheduled_at: 'optional',
     is_breaking: 'optional',
     editorial_priority: 'optional',
+    embed_url: 'optional',
+    variant: 'optional',
   });
 
   if (cleanValues.status === 'deleted' || cleanValues.status === 'firewall') {
@@ -859,7 +867,9 @@ async function update(contentId, postedContent, options = {}) {
             summary = $16,
             scheduled_at = $17,
             is_breaking = $18,
-            editorial_priority = $19
+            editorial_priority = $19,
+            embed_url = $20,
+            variant = $21
           WHERE
             id = $1
           RETURNING *
@@ -889,6 +899,8 @@ async function update(contentId, postedContent, options = {}) {
         updated_content.scheduled_at,
         updated_content.is_breaking,
         updated_content.editorial_priority,
+        updated_content.embed_url,
+        updated_content.variant,
         updated_content.path,
         users.username as owner_username
       FROM
@@ -916,6 +928,8 @@ async function update(contentId, postedContent, options = {}) {
         content.scheduled_at,
         content.is_breaking,
         content.editorial_priority,
+        content.embed_url,
+        content.variant,
       ],
     };
     try {
@@ -1028,6 +1042,8 @@ function validateUpdateSchema(content) {
     scheduled_at: 'optional',
     is_breaking: 'optional',
     editorial_priority: 'optional',
+    embed_url: 'optional',
+    variant: 'optional',
   });
 
   if (cleanValues.status === 'firewall') {
@@ -1403,6 +1419,8 @@ async function findEditorialQueue(statuses = ['draft', 'in_review', 'scheduled']
         contents.is_breaking,
         contents.scheduled_at,
         contents.editorial_priority,
+        contents.embed_url,
+        contents.variant,
         contents.created_at,
         contents.updated_at,
         contents.published_at,
