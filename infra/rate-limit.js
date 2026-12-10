@@ -62,6 +62,9 @@ async function check(request) {
 }
 
 function getLimit(method, path, ip) {
+  // Limites conferidos contra `docs/prd/01-arquitetura.md` §2 (Fase 3, Item 5).
+  // Continuam inertes até `RATE_LIMITS` trazer `rateLimitPaths` (Fase 0A,
+  // known-issue) — o valor de cada rota abaixo é a referência da revisão.
   const defaultLimits = {
     // Known-issue (Fase 0A do PRD): sem `rateLimitPaths` preenchido, NENHUMA rota
     // é limitada — o `return` abaixo acontece antes de qualquer verificação.

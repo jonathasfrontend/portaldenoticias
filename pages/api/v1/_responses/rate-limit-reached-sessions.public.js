@@ -4,12 +4,14 @@ import snakeize from 'snakeize';
 
 import { ForbiddenError, TooManyRequestsError, UnauthorizedError } from 'errors';
 import logger from 'infra/logger.js';
+import cacheControl from 'models/cache-control';
 import controller from 'models/controller.js';
 import ip from 'models/ip.js';
 import validator from 'models/validator.js';
 
 export default createRouter()
   .use(controller.injectRequestMetadata)
+  .use(cacheControl.noCache)
   .use(logRequest)
   .get(getValidationHandler, getHandler)
   .post(postValidationHandler, postHandler)

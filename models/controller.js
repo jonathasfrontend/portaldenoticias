@@ -1,6 +1,7 @@
 import { truncate } from '@tabnews/helpers';
 import { waitUntil } from '@vercel/functions';
 import { randomUUID as uuidV4 } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 import snakeize from 'snakeize';
 
 import {
@@ -14,6 +15,7 @@ import {
   UnprocessableEntityError,
   ValidationError,
 } from 'errors';
+import { recordResponse } from 'infra/error-rate-monitor.js';
 import logger from 'infra/logger.js';
 import webserver from 'infra/webserver.js';
 import ip from 'models/ip.js';
@@ -24,6 +26,12 @@ function injectRequestMetadata(request, response, next) {
     requestId: request.headers['x-vercel-id'] || uuidV4(),
     clientIp: ip.extractFromRequest(request),
   };
+
+  // `requestId` volta ao cliente para correlação direta com o log (Fase 3,
+  // Item 5). O body de erro 5xx já carrega o mesmo valor.
+  if (response?.setHeader && !response.headersSent) {
+    response.setHeader('X-Request-Id', request.context.requestId);
+  }
 
   if (next) {
     return next();
@@ -100,25 +108,47 @@ function errorResponse(response, statusCode, publicErrorObject) {
 }
 
 function logRequest(request, response, next) {
-  const { headers, body, context } = request;
-
-  const log = {
-    headers: clearHeaders(headers),
-    body: clearBody(body),
-    context: clearContext(context),
-  };
-
-  logger.info(log);
+  const startedAt = performance.now();
 
   let resolve;
   const flushPromise = new Promise((res) => (resolve = res));
 
   waitUntil(flushPromise);
 
-  response.on('close', async () => {
-    await logger.flush();
-    resolve();
-  });
+  let logged = false;
+
+  function logCompletion() {
+    if (logged) {
+      return;
+    }
+
+    logged = true;
+
+    logger.info(
+      snakeize({
+        message: 'Requisição concluída.',
+        request_id: request.context?.requestId,
+        method: request.method,
+        route: request.url,
+        status_code: response.statusCode,
+        duration_ms: Math.round(performance.now() - startedAt),
+        headers: clearHeaders(request.headers),
+        body: clearBody(request.body),
+        context: clearContext(request.context),
+      }),
+    );
+
+    // Observabilidade do Item 5: toda resposta alimenta a janela de 5xx.
+    recordResponse(response.statusCode).catch(() => {});
+  }
+
+  function flush() {
+    logCompletion();
+    Promise.resolve(logger.flush?.()).then(resolve, resolve);
+  }
+
+  response.on('finish', flush);
+  response.on('close', flush);
 
   return next();
 }
