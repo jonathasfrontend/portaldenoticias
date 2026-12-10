@@ -638,6 +638,74 @@ const schemas = {
     });
   },
 
+  // Fase 3, Item 3 — ingestão de fontes externas.
+  url: function () {
+    return Joi.object({
+      url: Joi.string()
+        .trim()
+        .max(2000)
+        .uri({ scheme: ['http', 'https'] })
+        .when('$required.url', { is: 'required', then: Joi.required(), otherwise: Joi.optional() })
+        .messages({
+          'string.uriCustomScheme': `{#label} deve possuir uma URL válida e utilizando os protocolos HTTP ou HTTPS.`,
+          'string.uri': `{#label} deve possuir uma URL válida e utilizando os protocolos HTTP ou HTTPS.`,
+        }),
+    });
+  },
+
+  license: function () {
+    return Joi.object({
+      license: Joi.string()
+        .trim()
+        .max(100)
+        .when('$required.license', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  enabled: function () {
+    return Joi.object({
+      enabled: Joi.boolean().when('$required.enabled', {
+        is: 'required',
+        then: Joi.required(),
+        otherwise: Joi.optional(),
+      }),
+    });
+  },
+
+  source_feed_id: function () {
+    return Joi.object({
+      source_feed_id: Joi.string().trim().guid({ version: 'uuidv4' }).when('$required.source_feed_id', {
+        is: 'required',
+        then: Joi.required(),
+        otherwise: Joi.optional(),
+      }),
+    });
+  },
+
+  hash: function () {
+    return Joi.object({
+      hash: Joi.string()
+        .trim()
+        .pattern(/^[a-f0-9]{64}$/)
+        .when('$required.hash', { is: 'required', then: Joi.required(), otherwise: Joi.optional() })
+        .messages({ 'string.pattern.base': '{#label} deve ser um hash SHA-256 em hexadecimal.' }),
+    });
+  },
+
+  external_id: function () {
+    return Joi.object({
+      external_id: Joi.string()
+        .trim()
+        .max(255)
+        .allow(null)
+        .when('$required.external_id', {
+          is: 'required',
+          then: Joi.required(),
+          otherwise: Joi.optional().allow(null),
+        }),
+    });
+  },
+
   $not_null: function () {
     return Joi.object({
       $not_null: Joi.array().optional().items(Joi.string().valid('parent_id')),
