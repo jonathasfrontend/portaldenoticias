@@ -25,6 +25,7 @@
     "otpauth": "9.6.0",
     "parse-link-header": "2.0.0",
     "pg": "8.15.6",
+    "pg-boss": "^10.4.2",
     "react": "18.3.1",
     "react-confetti": "6.4.0",
     "react-content-loader": "7.0.2",
@@ -48,6 +49,7 @@
     "@tabnews/config": "0.6.0",
     "@testing-library/dom": "10.4.0",
     "@testing-library/react": "16.3.0",
+    "axe-core": "^4.14.1",
     "concurrently": "9.1.2",
     "cz-conventional-changelog": "3.3.0",
     "dotenv": "16.5.0",
@@ -62,6 +64,7 @@
   "scripts": {
     "dev": "npm run services:seed && npm run next && npm run services:stop",
     "next": "next dev",
+    "worker": "node --import ./infra/worker-register.mjs infra/worker.js",
     "build": "next build",
     "build:local": "npm run services:seed && next build",
     "start": "next start",

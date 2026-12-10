@@ -1,7 +1,8 @@
 import { ForbiddenError } from 'errors';
 
-// Rotas de job são chamadas por um cron externo (ADR-4: sem fila).
-// Quando `CRON_SECRET` está configurada, o header `x-cron-secret` é exigido.
+// Rotas HTTP de job (Fase 3): o agendamento recorrente agora vive no worker
+// `pg-boss` (`jobs/index.js` + `infra/worker.js`). Estas rotas permanecem como
+// gatilho manual/fallback (ADR-4) e continuam protegidas por `CRON_SECRET`.
 export function assertCronSecret(request) {
   const secret = process.env.CRON_SECRET;
 
