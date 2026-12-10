@@ -1,4 +1,4 @@
-import webpush from 'web-push';
+import { sendNotification as webpushSendNotification, setVapidDetails as webpushSetVapidDetails } from 'web-push';
 
 import database from 'infra/database.js';
 import validator from 'models/validator.js';
@@ -16,7 +16,7 @@ function configureVapid() {
     return false;
   }
 
-  webpush.setVapidDetails(subject, publicKey, privateKey);
+  webpushSetVapidDetails(subject, publicKey, privateKey);
   vapidConfigured = true;
   return true;
 }
@@ -27,7 +27,7 @@ async function createOrUpdate(postedSubscription, userAgent, options = {}) {
       id: postedSubscription?.user_id,
       endpoint: postedSubscription?.endpoint,
       p256dh: postedSubscription?.keys?.p256dh ?? postedSubscription?.p256dh,
-      push_auth: postedSubscription?.keys?.auth ?? postedSubscription?.auth,
+      push_auth: postedSubscription?.keys?.auth ?? postedSubscription?.push_auth ?? postedSubscription?.auth,
       user_agent: userAgent ?? null,
     },
     {
@@ -119,7 +119,7 @@ async function sendToAll(payload, options = {}) {
 
   for (const subscription of subscriptionsFound) {
     try {
-      await webpush.sendNotification(
+      await webpushSendNotification(
         {
           endpoint: subscription.endpoint,
           keys: {
