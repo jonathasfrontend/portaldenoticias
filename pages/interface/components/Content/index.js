@@ -269,7 +269,9 @@ function ViewMode({ setComponentMode, contentObject, isPageRootOwner, viewFrame 
         <PaywallGate
           body={contentObject.body}
           clobberPrefix={`${contentObject.owner_username}-content-`}
-          isPremium={!contentObject.parent_id && contentObject.kind === 'analysis' && contentObject.status === 'published'}
+          isPremium={
+            !contentObject.parent_id && contentObject.kind === 'analysis' && contentObject.status === 'published'
+          }
         />
       </Box>
       {contentObject.source_url && (
@@ -756,7 +758,7 @@ function CompactMode({ contentObject, rootContent, setComponentMode }) {
         text={`Compartilhar ${isRootContent ? 'publicação' : 'comentário'}`}
         direction="n"
         sx={{ position: 'absolute' }}>
-        <Button onClick={handleShare}>
+        <Button onClick={handleShare} aria-label={`Compartilhar ${isRootContent ? 'publicação' : 'comentário'}`}>
           {isLinkCopied ? <Text sx={{ color: 'fg.muted' }}>Link copiado!</Text> : <ShareIcon size={16} />}
         </Button>
       </Tooltip>

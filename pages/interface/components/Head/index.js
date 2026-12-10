@@ -47,10 +47,13 @@ export function DefaultHead() {
       <meta property="twitter:image" content={image} key="twitter:image" />
 
       <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <meta name="theme-color" content="#000000" />
       <link rel="icon" href={favicon} type="image/png" />
-      <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      <link rel="manifest" href="/manifest.json" />
       <meta name="mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
+      <meta name="apple-mobile-web-app-title" content="TabNews" />
     </NextHead>
   );
 }

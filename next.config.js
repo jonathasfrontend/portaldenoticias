@@ -198,6 +198,17 @@ module.exports = {
         headers: securityHeaders,
       },
 
+      // Service worker e manifest: `sw.js` precisa revalidar a cada deploy
+      // para a versão nova do shell entrar sem prender o usuário no cache.
+      {
+        source: '/sw.js',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }],
+      },
+      {
+        source: '/manifest.json',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600' }],
+      },
+
       // ENABLES CORS
       {
         source: '/api/:path*',

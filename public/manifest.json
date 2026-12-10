@@ -1,17 +1,29 @@
 {
+  "id": "/",
   "name": "TabNews",
   "short_name": "TabNews",
+  "description": "Conteúdos com valor concreto para quem trabalha com tecnologia.",
+  "lang": "pt-BR",
+  "dir": "ltr",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "categories": ["news"],
   "icons": [
     {
-      "sizes": "57x57",
-      "src": "/apple-touch-icon.png"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/favicon-mobile.png",
+      "src": "/icon-512.png",
+      "sizes": "512x512",
       "type": "image/png",
-      "sizes": "512x512"
+      "purpose": "any"
     }
   ]
 }

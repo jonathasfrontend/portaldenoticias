@@ -28,6 +28,16 @@ function MyApp({ Component, pageProps }) {
     setAnalyticsConsent(readAnalyticsConsent());
   }, []);
 
+  // PWA (Fase 3, Item 6): registra o service worker único (`public/sw.js`)
+  // para todos os visitantes; o push da Fase 1 reaproveita o mesmo registro.
+  // Em desenvolvimento o registro fica desligado para não cachear HMR.
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') return;
+    if (!('serviceWorker' in navigator)) return;
+
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  }, []);
+
   return (
     <ThemeProvider>
       <Turnstile />
