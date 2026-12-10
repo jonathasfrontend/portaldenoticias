@@ -25,11 +25,17 @@ function noCache(_, res, next) {
   if (next) return next();
 }
 
-function swrMaxAge(maxAge = 10) {
+function swrMaxAge(maxAge = 10, staleWhileRevalidate = 60) {
   if (!Number.isInteger(maxAge)) throw new TypeError('maxAge must be an integer.');
+  if (!Number.isInteger(staleWhileRevalidate)) {
+    throw new TypeError('staleWhileRevalidate must be an integer.');
+  }
 
   return (_, res, next) => {
-    setCacheControl(res, `public, s-maxage=${maxAge.toString()}, stale-while-revalidate`);
+    setCacheControl(
+      res,
+      `public, s-maxage=${maxAge.toString()}, stale-while-revalidate=${staleWhileRevalidate.toString()}`,
+    );
     if (next) return next();
   };
 }

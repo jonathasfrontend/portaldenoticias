@@ -37,12 +37,12 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
   if (!pageFound) {
     return {
       notFound: true,
-      revalidate: 1,
+      revalidate: 60,
     };
   }
 
   return {
     props: pageFound,
-    revalidate: 1,
+    revalidate: 60,
   };
 });

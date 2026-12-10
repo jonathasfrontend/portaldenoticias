@@ -115,6 +115,6 @@ export const getStaticProps = getStaticPropsRevalidate(async () => {
       highlights: JSON.parse(JSON.stringify(highlights)),
       ranking: JSON.parse(JSON.stringify(ranking)),
     },
-    revalidate: 10,
+    revalidate: 60,
   };
 });

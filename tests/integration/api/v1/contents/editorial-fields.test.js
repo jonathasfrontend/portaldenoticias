@@ -1,5 +1,5 @@
-import RequestBuilder from 'tests/request-builder';
 import orchestrator from 'tests/orchestrator.js';
+import RequestBuilder from 'tests/request-builder';
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();

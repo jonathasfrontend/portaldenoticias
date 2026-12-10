@@ -1,6 +1,7 @@
 import { createRouter } from 'next-connect';
 
 import { ForbiddenError, NotFoundError, ValidationError } from 'errors';
+import { revalidateContentPaths } from 'infra/revalidation.js';
 import authentication from 'models/authentication.js';
 import authorization from 'models/authorization.js';
 import cacheControl from 'models/cache-control';
@@ -113,6 +114,12 @@ async function postHandler(request, response) {
   }
 
   const createdCorrection = await correction.create(contentToBeCorrected.id, userTryingToPost.id, request.body);
+
+  // Correção em matéria publicada altera o bloco visível na página: revalida
+  // agora em vez de esperar o ISR de 300s.
+  if (contentToBeCorrected.status === 'published') {
+    await revalidateContentPaths(response, contentToBeCorrected);
+  }
 
   return response.status(201).json(createdCorrection);
 }

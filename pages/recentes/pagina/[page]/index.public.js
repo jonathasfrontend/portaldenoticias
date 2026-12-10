@@ -88,6 +88,6 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
       contentListFound: secureContentValues,
       pagination: results.pagination,
     },
-    revalidate: 1,
+    revalidate: 60,
   };
 });

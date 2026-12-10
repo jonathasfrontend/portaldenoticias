@@ -3,6 +3,7 @@ import { randomUUID as uuidV4 } from 'node:crypto';
 
 import { ForbiddenError } from 'errors';
 import database from 'infra/database.js';
+import { revalidateContentPaths } from 'infra/revalidation.js';
 import authentication from 'models/authentication.js';
 import authorization from 'models/authorization.js';
 import cacheControl from 'models/cache-control';
@@ -191,6 +192,12 @@ async function postHandler(request, response) {
 
     await transaction.query('COMMIT');
     await transaction.release();
+
+    // Publicação direta (editor publica já em `published`) entra na CDN sem
+    // esperar o ISR — mesmo hook do PATCH em `[username]/[slug]`.
+    if (!createdContent.parent_id && createdContent.status === 'published') {
+      await revalidateContentPaths(response, createdContent);
+    }
 
     const secureOutputValues = authorization.filterOutput(userTryingToCreate, 'read:content', createdContent);
     const sendStream = !!insecureInputValues.parent_id && request.headers.accept?.includes('application/x-ndjson');

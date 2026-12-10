@@ -77,6 +77,6 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
 
     // TODO: instead of `revalidate`, understand how to use this:
     // https://nextjs.org/docs/basic-features/data-fetching/incremental-static-regeneration#using-on-demand-revalidation
-    revalidate: 10,
+    revalidate: 60,
   };
 });

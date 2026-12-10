@@ -25,8 +25,8 @@ import correction from 'models/correction.js';
 import removeMarkdown from 'models/remove-markdown.js';
 import section from 'models/section.js';
 import user from 'models/user.js';
-import relatedQueries from 'queries/relatedQueries.js';
 import { useCollapse } from 'pages/interface';
+import relatedQueries from 'queries/relatedQueries.js';
 
 export default function Post({
   contentFound,
@@ -516,7 +516,7 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
       corrections: JSON.parse(JSON.stringify(corrections)),
       relatedContent: JSON.parse(JSON.stringify(relatedContent)),
     },
-    revalidate: 1,
+    revalidate: 300,
     swr: { revalidateOnFocus: false },
   };
 });

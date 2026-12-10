@@ -349,6 +349,12 @@ function removeEmptyEditorialFields(contentObject) {
     }
   }
 
+  // Campos da fase 1 só aparecem quando divergem do padrão: conteúdo comum
+  // não é plantão, não tem prioridade editorial e não está agendado.
+  if (!contentObject.is_breaking) delete contentObject.is_breaking;
+  if (!contentObject.editorial_priority) delete contentObject.editorial_priority;
+  if (!contentObject.scheduled_at) delete contentObject.scheduled_at;
+
   return contentObject;
 }
 

@@ -2,6 +2,7 @@ import { createRouter } from 'next-connect';
 
 import { ForbiddenError, NotFoundError } from 'errors';
 import database from 'infra/database.js';
+import { revalidateContentPaths } from 'infra/revalidation.js';
 import authentication from 'models/authentication.js';
 import authorization from 'models/authorization.js';
 import cacheControl from 'models/cache-control';
@@ -181,6 +182,12 @@ async function patchHandler(request, response) {
 
     await transaction.query('COMMIT');
     await transaction.release();
+
+    // Revalidação on-demand (Item 2 da Fase 3): publicação/correção aparece
+    // na CDN sem esperar o `revalidate: 300` da página da matéria.
+    if (!updatedContent.parent_id && updatedContent.status === 'published') {
+      await revalidateContentPaths(response, updatedContent);
+    }
 
     const secureOutputValues = authorization.filterOutput(userTryingToPatch, 'read:content', updatedContent);
 
