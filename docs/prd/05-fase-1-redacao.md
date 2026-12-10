@@ -182,16 +182,16 @@ Ordem: 1 → 2 → 3 (papel → workflow → capa; cada uma depende da anterior)
 
 ## Auditoria
 
-| Item                                                             | Evidência                                                               | Status |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------- | ------ |
-| 1. RBAC + `/painel`                                              | `models/role.js:1`, `pages/interface/components/EditorialPanel/index.js`| ✅     |
-| 2. Workflow completo com transições validadas                    | `models/content.js:validateStatusTransition`, `findBreaking:1371`       | ✅     |
-| 3. Slots de capa funcionando                                     | `models/home-slot.js`, `pages/api/v1/home-slots/index.public.js`, `pages/index.public.js` | ✅     |
-| 4. Breaking bar acessível                                        | `pages/interface/components/BreakingBar/index.js`, `pages/index.public.js:20` | ✅     |
-| 5. Live blog com polling                                         | `pages/interface/components/LiveBlogFeed/index.js`, `pages/api/v1/contents/[username]/[slug]/live/index.public.js` | ✅     |
+| Item                                                             | Evidência                                                                                                               | Status |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1. RBAC + `/painel`                                              | `models/role.js:1`, `pages/interface/components/EditorialPanel/index.js`                                                | ✅     |
+| 2. Workflow completo com transições validadas                    | `models/content.js:validateStatusTransition`, `findBreaking:1371`                                                       | ✅     |
+| 3. Slots de capa funcionando                                     | `models/home-slot.js`, `pages/api/v1/home-slots/index.public.js`, `pages/index.public.js`                               | ✅     |
+| 4. Breaking bar acessível                                        | `pages/interface/components/BreakingBar/index.js`, `pages/index.public.js:20`                                           | ✅     |
+| 5. Live blog com polling                                         | `pages/interface/components/LiveBlogFeed/index.js`, `pages/api/v1/contents/[username]/[slug]/live/index.public.js`      | ✅     |
 | 6. Newsletter opt-in/out                                         | `pages/newsletter/confirmar/index.public.js`, `pages/newsletter/descadastrar/index.public.js`, `models/subscription.js` | ✅     |
-| 7. Push recebido                                                 | `public/sw.js`, `pages/interface/components/PushSubscribe/index.js`, `pages/api/v1/push/subscriptions/index.public.js` | ✅     |
-| 8. Busca local com acento                                        | `pages/api/v1/search/index.public.js`, `pages/busca/index.public.js`    | ✅     |
-| Global: notícia da redação não entra em "Relevantes" por TabCoin | `models/content.js` (gate type='news'), `queries/rankingQueries.js:intocado` | ✅     |
-| Global: agendada publica sozinha no horário                      | `models/content.js:publishScheduled`, `pages/api/v1/jobs/publish-scheduled/index.public.js` | ✅     |
-| Global: busca devolve resultado local, não do `tabnews.com.br`   | `pages/api/v1/search/index.public.js` (consulta local tsvector/pg_trgm) | ✅     |
+| 7. Push recebido                                                 | `public/sw.js`, `pages/interface/components/PushSubscribe/index.js`, `pages/api/v1/push/subscriptions/index.public.js`  | ✅     |
+| 8. Busca local com acento                                        | `pages/api/v1/search/index.public.js`, `pages/busca/index.public.js`                                                    | ✅     |
+| Global: notícia da redação não entra em "Relevantes" por TabCoin | `models/content.js` (gate type='news'), `queries/rankingQueries.js:intocado`                                            | ✅     |
+| Global: agendada publica sozinha no horário                      | `models/content.js:publishScheduled`, `pages/api/v1/jobs/publish-scheduled/index.public.js`                             | ✅     |
+| Global: busca devolve resultado local, não do `tabnews.com.br`   | `pages/api/v1/search/index.public.js` (consulta local tsvector/pg_trgm)                                                 | ✅     |
