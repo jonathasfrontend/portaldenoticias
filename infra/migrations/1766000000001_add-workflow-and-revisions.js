@@ -58,7 +58,11 @@ exports.down = (pgm) => {
   pgm.dropTable('revisions');
 
   pgm.dropConstraint('contents', 'contents_status_check');
-  pgm.addConstraint('contents', 'contents_status_check', `CHECK (status IN ('draft', 'published', 'deleted', 'firewall'))`);
+  pgm.addConstraint(
+    'contents',
+    'contents_status_check',
+    `CHECK (status IN ('draft', 'published', 'deleted', 'firewall'))`,
+  );
 
   pgm.dropColumns('contents', ['scheduled_at']);
 };

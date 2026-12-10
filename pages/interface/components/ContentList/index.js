@@ -105,96 +105,96 @@ function TabCoinsText({ count }) {
 }
 
 function RenderItem({ contentObject, abTitlePercent, children: adsAfterItem }) {
-      return (
-        <>
+  return (
+    <>
+      <Box
+        as="li"
+        sx={{
+          display: 'contents',
+          ':before': {
+            content: 'counter(list-item) "."',
+            counterIncrement: 'list-item',
+            fontWeight: 'semibold',
+            width: 'min-content',
+            marginLeft: 'auto',
+          },
+        }}>
+        <Box as="article">
           <Box
-            as="li"
             sx={{
-              display: 'contents',
-              ':before': {
-                content: 'counter(list-item) "."',
-                counterIncrement: 'list-item',
-                fontWeight: 'semibold',
-                width: 'min-content',
-                marginLeft: 'auto',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'baseline',
+              gap: 2,
+              overflow: 'auto',
+              fontWeight: 'semibold',
+              fontSize: 2,
+              '> a': {
+                ':link': {
+                  color: 'fg.default',
+                },
+                ':visited': {
+                  color: 'fg.subtle',
+                },
               },
             }}>
-            <Box as="article">
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'baseline',
-                  gap: 2,
-                  overflow: 'auto',
-                  fontWeight: 'semibold',
-                  fontSize: 2,
-                  '> a': {
-                    ':link': {
-                      color: 'fg.default',
-                    },
-                    ':visited': {
-                      color: 'fg.subtle',
-                    },
-                  },
-                }}>
-                {!contentObject.parent_id && <EditorialBadge kind={contentObject.kind} />}
-                {contentObject.parent_id ? (
-                  <Link
-                    sx={{ wordWrap: 'break-word', fontStyle: 'italic', fontWeight: 'normal' }}
-                    href={`/${contentObject.owner_username}/${contentObject.slug}`}>
-                    <CommentIcon verticalAlign="middle" size="small" />
-                    {` "${contentObject.body}"`}
-                  </Link>
-                ) : (
-                  <ContentTitleLink contentObject={contentObject} abTitlePercent={abTitlePercent} />
-                )}
-              </Box>
-              {!contentObject.parent_id && contentObject.summary && (
-                <Text sx={{ mt: 1, mb: 1, color: 'fg.muted', wordBreak: 'break-word' }}>{contentObject.summary}</Text>
-              )}
-              <Box
-                sx={{
-                  display: 'grid',
-                  gap: 1,
-                  gridTemplateColumns:
-                    'max-content max-content max-content max-content minmax(20px, max-content) max-content max-content',
-                  fontSize: 0,
-                  whiteSpace: 'nowrap',
-                  color: 'neutral.emphasis',
-                }}>
-                {contentObject.type === 'ad' ? (
-                  <Text sx={{ color: 'success.fg' }}>Publicidade</Text>
-                ) : (
-                  <TabCoinBalanceTooltip
-                    direction="ne"
-                    credit={contentObject.tabcoins_credit}
-                    debit={contentObject.tabcoins_debit}>
-                    <TabCoinsText count={contentObject.tabcoins} />
-                  </TabCoinBalanceTooltip>
-                )}
-                {' · '}
-                <Text>
-                  <ChildrenDeepCountText count={contentObject.children_deep_count} />
-                </Text>
-                {' · '}
-                <Tooltip text={`Autor: ${contentObject.owner_username}`}>
-                  <Text as="address" sx={{ fontStyle: 'normal', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    <Link sx={{ color: 'neutral.emphasis' }} href={`/${contentObject.owner_username}`}>
-                      {contentObject.owner_username}
-                    </Link>
-                  </Text>
-                </Tooltip>
-                {' · '}
-                <Text>
-                  <PastTime direction="nw" date={contentObject.published_at} />
-                </Text>
-              </Box>
-            </Box>
+            {!contentObject.parent_id && <EditorialBadge kind={contentObject.kind} />}
+            {contentObject.parent_id ? (
+              <Link
+                sx={{ wordWrap: 'break-word', fontStyle: 'italic', fontWeight: 'normal' }}
+                href={`/${contentObject.owner_username}/${contentObject.slug}`}>
+                <CommentIcon verticalAlign="middle" size="small" />
+                {` "${contentObject.body}"`}
+              </Link>
+            ) : (
+              <ContentTitleLink contentObject={contentObject} abTitlePercent={abTitlePercent} />
+            )}
           </Box>
-          {adsAfterItem}
-        </>
-      );
+          {!contentObject.parent_id && contentObject.summary && (
+            <Text sx={{ mt: 1, mb: 1, color: 'fg.muted', wordBreak: 'break-word' }}>{contentObject.summary}</Text>
+          )}
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 1,
+              gridTemplateColumns:
+                'max-content max-content max-content max-content minmax(20px, max-content) max-content max-content',
+              fontSize: 0,
+              whiteSpace: 'nowrap',
+              color: 'neutral.emphasis',
+            }}>
+            {contentObject.type === 'ad' ? (
+              <Text sx={{ color: 'success.fg' }}>Publicidade</Text>
+            ) : (
+              <TabCoinBalanceTooltip
+                direction="ne"
+                credit={contentObject.tabcoins_credit}
+                debit={contentObject.tabcoins_debit}>
+                <TabCoinsText count={contentObject.tabcoins} />
+              </TabCoinBalanceTooltip>
+            )}
+            {' · '}
+            <Text>
+              <ChildrenDeepCountText count={contentObject.children_deep_count} />
+            </Text>
+            {' · '}
+            <Tooltip text={`Autor: ${contentObject.owner_username}`}>
+              <Text as="address" sx={{ fontStyle: 'normal', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <Link sx={{ color: 'neutral.emphasis' }} href={`/${contentObject.owner_username}`}>
+                  {contentObject.owner_username}
+                </Link>
+              </Text>
+            </Tooltip>
+            {' · '}
+            <Text>
+              <PastTime direction="nw" date={contentObject.published_at} />
+            </Text>
+          </Box>
+        </Box>
+      </Box>
+      {adsAfterItem}
+    </>
+  );
 }
 
 function ContentTitleLink({ contentObject, abTitlePercent }) {
@@ -234,7 +234,10 @@ function ContentTitleLink({ contentObject, abTitlePercent }) {
   }
 
   return (
-    <Link sx={{ wordWrap: 'break-word' }} href={`/${contentObject.owner_username}/${contentObject.slug}`} onClick={handleClick}>
+    <Link
+      sx={{ wordWrap: 'break-word' }}
+      href={`/${contentObject.owner_username}/${contentObject.slug}`}
+      onClick={handleClick}>
       {title}
     </Link>
   );

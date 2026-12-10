@@ -17,7 +17,11 @@ describe('title-variant model', () => {
     });
 
     it('é determinístico: mesma entrada, mesmo bucket', () => {
-      const input = { contentId: '617d4996-63b1-4370-ba7c-0f03c651c80a', userAgent: 'Mozilla/5.0 Windows', percent: 50 };
+      const input = {
+        contentId: '617d4996-63b1-4370-ba7c-0f03c651c80a',
+        userAgent: 'Mozilla/5.0 Windows',
+        percent: 50,
+      };
       const first = titleVariant.pickVariant(input);
 
       for (let i = 0; i < 10; i++) {
@@ -55,7 +59,7 @@ describe('title-variant model', () => {
         percent: 100,
       });
 
-      expect(result).toEqual({ title: 'Título controle', variant: 'A' });
+      expect(result).toStrictEqual({ title: 'Título controle', variant: 'A' });
     });
 
     it('retorna variante quando o bucket cai no teste', () => {
@@ -67,7 +71,7 @@ describe('title-variant model', () => {
         percent: 100,
       });
 
-      expect(result).toEqual({ title: 'Variante', variant: 'B' });
+      expect(result).toStrictEqual({ title: 'Variante', variant: 'B' });
     });
   });
 

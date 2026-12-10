@@ -53,9 +53,7 @@ async function patchHandler(request, response) {
   }
 
   const result =
-    action === 'grant'
-      ? await role.grant(targetUser.id, roleName)
-      : await role.revoke(targetUser.id, roleName);
+    action === 'grant' ? await role.grant(targetUser.id, roleName) : await role.revoke(targetUser.id, roleName);
 
   return response.status(200).json(result);
 }

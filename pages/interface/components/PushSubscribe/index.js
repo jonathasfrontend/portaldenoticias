@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Box, ButtonWithLoader, Text } from '@/TabNewsUI';
 
@@ -107,7 +107,15 @@ export default function PushSubscribe({ user }) {
   return (
     <Box
       as="section"
-      sx={{ mt: 4, p: 4, borderWidth: 1, borderStyle: 'solid', borderColor: 'border.default', borderRadius: '6px', width: '100%' }}>
+      sx={{
+        mt: 4,
+        p: 4,
+        borderWidth: 1,
+        borderStyle: 'solid',
+        borderColor: 'border.default',
+        borderRadius: '6px',
+        width: '100%',
+      }}>
       <Text as="p" sx={{ mb: 3, color: 'fg.muted', fontSize: 0 }}>
         Receba notificações de novas notícias e plantões no seu navegador.
       </Text>
@@ -118,8 +126,7 @@ export default function PushSubscribe({ user }) {
           variant="danger"
           isLoading={isLoading}
           disabled={isLoading}
-          onClick={unsubscribe}
-        >
+          onClick={unsubscribe}>
           Cancelar notificações
         </ButtonWithLoader>
       ) : (
@@ -128,8 +135,7 @@ export default function PushSubscribe({ user }) {
           variant="primary"
           isLoading={isLoading}
           disabled={isLoading}
-          onClick={subscribe}
-        >
+          onClick={subscribe}>
           Ativar notificações
         </ButtonWithLoader>
       )}

@@ -31,9 +31,7 @@ export default function FollowButton({ targetType, targetId, targetName, ...prop
       .then((follows) => {
         if (isCancelled) return;
 
-        setIsFollowing(
-          follows.some((follow) => follow.target_type === targetType && follow.target_id === targetId),
-        );
+        setIsFollowing(follows.some((follow) => follow.target_type === targetType && follow.target_id === targetId));
       })
       .catch(() => {
         if (!isCancelled) setIsFollowing(false);

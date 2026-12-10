@@ -1,14 +1,6 @@
 import { useState } from 'react';
 
-import {
-  Box,
-  ButtonWithLoader,
-  Flash,
-  FormControl,
-  Heading,
-  Text,
-  TextInput,
-} from '@/TabNewsUI';
+import { Box, ButtonWithLoader, Flash, FormControl, Heading, Text, TextInput } from '@/TabNewsUI';
 import { createErrorMessage } from 'pages/interface';
 
 export default function NewsletterForm() {

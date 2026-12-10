@@ -175,11 +175,7 @@ export default function AnunciosPage() {
 
           <FormControl id="expires_at">
             <FormControl.Label>Expira em (opcional)</FormControl.Label>
-            <TextInput
-              type="date"
-              value={expiresAt}
-              onChange={(event) => setExpiresAt(event.target.value)}
-            />
+            <TextInput type="date" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} />
           </FormControl>
 
           <Box>

@@ -67,7 +67,11 @@ export default function useSearchBox() {
   function SearchBarMenuItem(props) {
     return (
       <Box as="li" role="none" sx={{ listStyle: 'none' }}>
-        <Button variant="invisible" onClick={onClickSearchButton} sx={{ width: '100%', justifyContent: 'flex-start' }} {...props}>
+        <Button
+          variant="invisible"
+          onClick={onClickSearchButton}
+          sx={{ width: '100%', justifyContent: 'flex-start' }}
+          {...props}>
           <SearchIcon /> Pesquisar
         </Button>
       </Box>

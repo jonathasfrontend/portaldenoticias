@@ -52,10 +52,7 @@ function deleteValidationHandler(request, response, next) {
 }
 
 async function deleteHandler(request, response) {
-  const removedSubscription = await pushSubscription.removeByEndpoint(
-    request.context.user.id,
-    request.body.endpoint,
-  );
+  const removedSubscription = await pushSubscription.removeByEndpoint(request.context.user.id, request.body.endpoint);
 
   return response.status(200).json(removedSubscription ?? { endpoint: request.body.endpoint });
 }

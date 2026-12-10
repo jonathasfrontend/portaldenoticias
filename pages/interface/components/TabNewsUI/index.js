@@ -72,4 +72,3 @@ export { default as NewsletterForm } from '@/NewsletterForm';
 export { default as SearchResults } from '@/SearchResults';
 
 export { Header as PrimerHeader, Link as PrimerLink } from '@tabnews/ui/primer';
-

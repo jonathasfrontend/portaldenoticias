@@ -20,7 +20,10 @@ describe('SectionNav', () => {
     const links = screen.getAllByRole('link');
 
     expect(links.map((link) => link.textContent)).toStrictEqual(['Economia', 'Tecnologia']);
-    expect(links.map((link) => link.getAttribute('href'))).toStrictEqual(['/editoria/economia', '/editoria/tecnologia']);
+    expect(links.map((link) => link.getAttribute('href'))).toStrictEqual([
+      '/editoria/economia',
+      '/editoria/tecnologia',
+    ]);
   });
 
   it('não renderiza nada sem editorias', () => {

@@ -1,8 +1,8 @@
 import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 
-import { Flash, Heading } from '@/TabNewsUI';
 import editorialPanel from '@/EditorialPanel';
+import { Heading } from '@/TabNewsUI';
 import { useUser } from 'pages/interface';
 
 export default function PainelPage() {
@@ -23,7 +23,9 @@ export default function PainelPage() {
     return null;
   }
 
-  const hasEditorialFeature = user.features.some((f) => ['create:content:news', 'review:content', 'publish:content'].includes(f));
+  const hasEditorialFeature = user.features.some((f) =>
+    ['create:content:news', 'review:content', 'publish:content'].includes(f),
+  );
   if (!hasEditorialFeature) {
     router.replace('/');
     return null;

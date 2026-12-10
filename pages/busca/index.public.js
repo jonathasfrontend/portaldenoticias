@@ -2,8 +2,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { Box, Button, DefaultLayout, FormControl, Heading, TextInput } from '@/TabNewsUI';
-import { SearchResults } from '@/TabNewsUI';
+import { Box, Button, DefaultLayout, FormControl, Heading, SearchResults, TextInput } from '@/TabNewsUI';
 import { SearchIcon } from '@/TabNewsUI/icons';
 
 export default function SearchPage() {
@@ -69,12 +68,7 @@ export default function SearchPage() {
         </Button>
       </Box>
 
-      <SearchResults
-        query={query}
-        contents={results}
-        pagination={pagination}
-        isLoading={Boolean(query) && isLoading}
-      />
+      <SearchResults query={query} contents={results} pagination={pagination} isLoading={Boolean(query) && isLoading} />
     </DefaultLayout>
   );
 }

@@ -1,10 +1,10 @@
+import { Select } from '@tabnews/ui';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
 import { BarChart } from '@/Charts';
 import { Box, Button, DefaultLayout, Flash, FormControl, Heading, Link, Text, TextInput } from '@/TabNewsUI';
-import { Select } from '@tabnews/ui';
 import { useUser } from 'pages/interface';
 
 const EDITORIAL_FEATURES = ['create:content:news', 'review:content', 'publish:content'];
@@ -125,7 +125,12 @@ export default function MetricasPage() {
                 borderColor: 'border.default',
                 borderRadius: '6px',
               }}>
-              <BarChart title={`Visualizações por dia (${metrics.range} dias)`} data={metrics.series} yDataKey="views" name="Visualizações" />
+              <BarChart
+                title={`Visualizações por dia (${metrics.range} dias)`}
+                data={metrics.series}
+                yDataKey="views"
+                name="Visualizações"
+              />
             </Box>
 
             <Heading as="h2" sx={{ fontSize: 2, mb: 2 }}>

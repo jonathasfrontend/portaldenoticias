@@ -1,6 +1,7 @@
+import { truncate } from '@tabnews/helpers';
+
 import { Box, Heading, Label, Link, PastTime, Text } from '@/TabNewsUI';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/TabNewsUI/icons';
-import { truncate } from '@tabnews/helpers';
 
 export default function SearchResults({ query, contents, pagination, isLoading }) {
   if (isLoading) {
@@ -47,7 +48,15 @@ export default function SearchResults({ query, contents, pagination, isLoading }
                 {highlight(truncate(stripMarkdown(content.summary ?? content.body ?? ''), 180), query)}
               </Text>
 
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center', fontSize: 0, color: 'fg.muted' }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 2,
+                  alignItems: 'center',
+                  fontSize: 0,
+                  color: 'fg.muted',
+                }}>
                 <Label>{content.owner_username}</Label>
                 <PastTime date={content.published_at} />
               </Box>

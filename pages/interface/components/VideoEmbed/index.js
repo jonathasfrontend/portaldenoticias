@@ -10,10 +10,7 @@ export default function VideoEmbed({ src, title, ...props }) {
 
   if (parsedEmbed.kind === 'audio') {
     return (
-      <Box
-        as="figure"
-        sx={{ width: '100%', maxWidth: '100%', mt: 2, mb: 3, display: 'grid', gap: 1 }}
-        {...props}>
+      <Box as="figure" sx={{ width: '100%', maxWidth: '100%', mt: 2, mb: 3, display: 'grid', gap: 1 }} {...props}>
         <audio controls preload="metadata" src={parsedEmbed.src} style={{ width: '100%', maxWidth: '100%' }}>
           <track kind="captions" />
         </audio>
@@ -27,10 +24,7 @@ export default function VideoEmbed({ src, title, ...props }) {
   }
 
   return (
-    <Box
-      as="figure"
-      sx={{ width: '100%', maxWidth: '100%', mt: 2, mb: 3, display: 'grid', gap: 1 }}
-      {...props}>
+    <Box as="figure" sx={{ width: '100%', maxWidth: '100%', mt: 2, mb: 3, display: 'grid', gap: 1 }} {...props}>
       <Box sx={{ position: 'relative', width: '100%', maxWidth: '100%', paddingBottom: '56.25%' }}>
         <Box
           as="iframe"

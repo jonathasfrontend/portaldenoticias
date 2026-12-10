@@ -12,7 +12,7 @@ export default createRouter()
   .get(cacheControl.swrMaxAge(60), getHandler)
   .handler(controller.handlerOptions);
 
-async function getHandler(request, response) {
+function getHandler(request, response) {
   return response.status(200).json({
     ab_title_percent: titleVariant.getPercent(),
   });

@@ -5,7 +5,7 @@ describe('embed model', () => {
     it('parseia YouTube watch em iframe', () => {
       const parsed = embed.parseEmbed('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
 
-      expect(parsed).toEqual({
+      expect(parsed).toStrictEqual({
         kind: 'iframe',
         provider: 'youtube',
         src: 'https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0',
@@ -22,7 +22,7 @@ describe('embed model', () => {
     it('parseia Vimeo em iframe', () => {
       const parsed = embed.parseEmbed('https://vimeo.com/123456789');
 
-      expect(parsed).toEqual({
+      expect(parsed).toStrictEqual({
         kind: 'iframe',
         provider: 'vimeo',
         src: 'https://player.vimeo.com/video/123456789',

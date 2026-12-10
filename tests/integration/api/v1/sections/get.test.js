@@ -1,6 +1,6 @@
+import section from 'models/section.js';
 import orchestrator from 'tests/orchestrator.js';
 import RequestBuilder from 'tests/request-builder';
-import section from 'models/section.js';
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();

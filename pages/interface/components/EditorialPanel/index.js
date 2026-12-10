@@ -2,12 +2,9 @@ import { useState } from 'react';
 import useSWR from 'swr';
 
 import { Box, Button, Flash, Heading, Link, TabNav, Text } from '@/TabNewsUI';
-import { createErrorMessage } from 'pages/interface';
-import { useUser } from 'pages/interface';
+import { createErrorMessage, useUser } from 'pages/interface';
 
 // Abas: Revisão, Agendadas, Publicadas
-const STATUS_FILTERS = ['in_review', 'scheduled', 'published'];
-
 const QUEUE_LABELS = {
   in_review: 'Revisão',
   scheduled: 'Agendadas',
@@ -15,7 +12,11 @@ const QUEUE_LABELS = {
 };
 
 export default function EditorialPanel() {
-  const { data: queue, isLoading, mutate } = useSWR('/api/v1/editorial/contents', {
+  const {
+    data: queue,
+    isLoading,
+    mutate,
+  } = useSWR('/api/v1/editorial/contents', {
     refreshInterval: 60_000,
     revalidateOnFocus: false,
   });
@@ -68,15 +69,15 @@ export default function EditorialPanel() {
     return <Flash variant="warning">Faça login para acessar o painel editorial.</Flash>;
   }
 
-  const hasEditorialFeature = user.features.some((f) => ['create:content:news', 'review:content', 'publish:content'].includes(f));
+  const hasEditorialFeature = user.features.some((f) =>
+    ['create:content:news', 'review:content', 'publish:content'].includes(f),
+  );
   if (!hasEditorialFeature) {
     return <Flash variant="danger">Você não possui permissão para acessar o painel editorial.</Flash>;
   }
 
   const hasContent =
-    contentsByStatus.in_review.length ||
-    contentsByStatus.scheduled.length ||
-    contentsByStatus.published.length;
+    contentsByStatus.in_review.length || contentsByStatus.scheduled.length || contentsByStatus.published.length;
 
   const queueCounts = {
     in_review: contentsByStatus.in_review.length,
@@ -95,7 +96,11 @@ export default function EditorialPanel() {
         <Link href="/painel/anuncios">Gerenciar anúncios</Link>
       </Box>
 
-      {message && <Flash variant={message.variant} sx={{ mb: 3 }}>{message.text}</Flash>}
+      {message && (
+        <Flash variant={message.variant} sx={{ mb: 3 }}>
+          {message.text}
+        </Flash>
+      )}
 
       <TabNav variant="segmented" selected={activeTab} onSelect={setActiveTab}>
         <TabNav.Item value="in_review">Revisão ({queueCounts.in_review})</TabNav.Item>
@@ -106,7 +111,8 @@ export default function EditorialPanel() {
       {isLoading ? (
         <Text sx={{ mt: 3 }}>Carregando fila de revisão...</Text>
       ) : !hasContent ? (
-        <Box sx={{ mt: 3, p: 3, borderStyle: 'solid', borderWidth: 1, borderColor: 'border.muted', borderRadius: '6px' }}>
+        <Box
+          sx={{ mt: 3, p: 3, borderStyle: 'solid', borderWidth: 1, borderColor: 'border.muted', borderRadius: '6px' }}>
           <Text>Nenhum conteúdo na fila de {QUEUE_LABELS[activeTab]} no momento.</Text>
         </Box>
       ) : (
@@ -157,8 +163,7 @@ export default function EditorialPanel() {
                 <Box
                   as="a"
                   href={`/${content.owner_username}/${content.slug}`}
-                  sx={{ ml: 'auto', color: 'fg.muted', cursor: 'pointer', textDecoration: 'none' }}
-                >
+                  sx={{ ml: 'auto', color: 'fg.muted', cursor: 'pointer', textDecoration: 'none' }}>
                   Ver matéria
                 </Box>
               </Box>
