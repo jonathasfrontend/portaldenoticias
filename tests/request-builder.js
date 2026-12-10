@@ -84,6 +84,29 @@ export default class RequestBuilder {
     return { response, responseBody };
   }
 
+  async put(routeOrRequestBody, inputRequestBody) {
+    const { route, requestBody } = this.getRouteAndRequestBody(routeOrRequestBody, inputRequestBody);
+
+    if (!this.headers) {
+      this.buildHeaders();
+    }
+
+    const fetchData = {
+      method: 'PUT',
+      headers: this.headers,
+    };
+
+    if (requestBody) {
+      fetchData.body = typeof requestBody === 'object' ? JSON.stringify(requestBody) : requestBody;
+    }
+
+    const response = await fetch(`${this.baseUrl}${route}`, fetchData);
+
+    const responseBody = await response.json();
+
+    return { response, responseBody };
+  }
+
   async patch(routeOrRequestBody, inputRequestBody) {
     const { route, requestBody } = this.getRouteAndRequestBody(routeOrRequestBody, inputRequestBody);
 

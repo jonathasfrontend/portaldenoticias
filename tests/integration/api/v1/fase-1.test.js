@@ -1,7 +1,22 @@
 import { version as uuidVersion } from 'uuid';
 
+import database from 'infra/database.js';
 import orchestrator from 'tests/orchestrator.js';
 import RequestBuilder from 'tests/request-builder';
+
+// Notícias da redação seguem o fluxo rascunho → revisão → publicado
+// (validateStatusTransition exige essa sequência para quem é editorial).
+async function publishNews(contentsRequestBuilder, payload) {
+  const { responseBody: draft } = await contentsRequestBuilder.post({ ...payload, status: 'draft' });
+
+  await contentsRequestBuilder.patch(`/${draft.owner_username}/${draft.slug}`, {
+    status: 'in_review',
+  });
+
+  return await contentsRequestBuilder.patch(`/${draft.owner_username}/${draft.slug}`, {
+    status: 'published',
+  });
+}
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
@@ -26,7 +41,7 @@ describe('Fase 1 — Operação de redação', () => {
 
       const { response, responseBody } = await homeSlotsRequestBuilder.put({
         slot_key: 'hero',
-        content_id: '00000000-0000-0000-0000-000000000000',
+        content_id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
       });
 
       expect.soft(response.status).toBe(403);
@@ -37,16 +52,17 @@ describe('Fase 1 — Operação de redação', () => {
   describe('Item 4 — Plantão (breaking)', () => {
     test('Conteúdo is_breaking=true é exposto via /api/v1/home-slots?is_breaking', async () => {
       const contentsRequestBuilder = new RequestBuilder('/api/v1/contents');
-      await contentsRequestBuilder.buildUser();
+      await contentsRequestBuilder.buildUser({ with: ['create:content:news', 'publish:content'] });
 
-      const { responseBody: breakingContent } = await contentsRequestBuilder.post({
+      const { response: publishResponse, responseBody: breakingContent } = await publishNews(contentsRequestBuilder, {
         title: 'Notícia de plantão',
         body: 'Corpo da notícia de plantão.',
         type: 'news',
-        status: 'published',
         is_breaking: true,
       });
 
+      expect.soft(publishResponse.status).toBe(200);
+      expect(breakingContent.status).toBe('published');
       expect(breakingContent.is_breaking).toBe(true);
 
       const homeSlotsRequestBuilder = new RequestBuilder('/api/v1/home-slots?is_breaking=true');
@@ -58,6 +74,16 @@ describe('Fase 1 — Operação de redação', () => {
   });
 
   describe('Item 6 — Newsletter (opt-in / opt-out)', () => {
+    // Double opt-in: o token sai por email e nunca no corpo da resposta.
+    // O teste lê o token direto do banco para exercitar confirm/unsubscribe.
+    async function getTokenByEmail(email) {
+      const results = await database.query({
+        text: 'SELECT confirmation_token FROM subscriptions WHERE email = $1;',
+        values: [email],
+      });
+      return results.rows[0]?.confirmation_token;
+    }
+
     test('POST /api/v1/subscriptions cria inscrição e envia token de confirmação', async () => {
       const subscriptionsRequestBuilder = new RequestBuilder('/api/v1/subscriptions');
 
@@ -68,21 +94,21 @@ describe('Fase 1 — Operação de redação', () => {
 
       expect.soft(response.status).toBe(201);
       expect(responseBody.email).toBe('fase1-teste@tabnews.com.br');
-      expect(responseBody.confirmation_token).toBeDefined();
-      expect(uuidVersion(responseBody.confirmation_token)).toBe(4);
+      expect(responseBody).not.toHaveProperty('confirmation_token');
+      expect(uuidVersion(await getTokenByEmail('fase1-teste@tabnews.com.br'))).toBe(4);
     });
 
     test('PATCH /api/v1/subscriptions confirma inscrição por token', async () => {
       const subscriptionsRequestBuilder = new RequestBuilder('/api/v1/subscriptions');
 
-      const { responseBody: created } = await subscriptionsRequestBuilder.post({
+      await subscriptionsRequestBuilder.post({
         email: 'fase1-confirm@tabnews.com.br',
         frequency: 'daily',
       });
 
       const confirmRequestBuilder = new RequestBuilder('/api/v1/subscriptions');
       const { response, responseBody } = await confirmRequestBuilder.patch({
-        token: created.confirmation_token,
+        token: await getTokenByEmail('fase1-confirm@tabnews.com.br'),
       });
 
       expect.soft(response.status).toBe(200);
@@ -92,15 +118,14 @@ describe('Fase 1 — Operação de redação', () => {
     test('DELETE /api/v1/subscriptions descasdatra por token', async () => {
       const subscriptionsRequestBuilder = new RequestBuilder('/api/v1/subscriptions');
 
-      const { responseBody: created } = await subscriptionsRequestBuilder.post({
+      await subscriptionsRequestBuilder.post({
         email: 'fase1-unsub@tabnews.com.br',
         frequency: 'daily',
       });
 
+      const token = await getTokenByEmail('fase1-unsub@tabnews.com.br');
       const unsubscribeRequestBuilder = new RequestBuilder('/api/v1/subscriptions');
-      const { response, responseBody } = await unsubscribeRequestBuilder.delete({
-        token: created.confirmation_token,
-      });
+      const { response, responseBody } = await unsubscribeRequestBuilder.delete(`?token=${token}`);
 
       expect.soft(response.status).toBe(200);
       expect(responseBody.unsubscribed_at).toBeDefined();
@@ -127,20 +152,21 @@ describe('Fase 1 — Operação de redação', () => {
   describe('Item 8 — Busca própria', () => {
     test('GET /api/v1/search devolve resultado local (não Google CSE)', async () => {
       const contentsRequestBuilder = new RequestBuilder('/api/v1/contents');
-      await contentsRequestBuilder.buildUser();
+      await contentsRequestBuilder.buildUser({ with: ['create:content:news', 'publish:content'] });
 
-      await contentsRequestBuilder.post({
+      const { response: publishResponse } = await publishNews(contentsRequestBuilder, {
         title: 'Fase 1 busca local juros economia',
         body: 'Conteúdo para teste de busca local da Fase 1.',
         type: 'news',
-        status: 'published',
       });
+      expect.soft(publishResponse.status).toBe(200);
 
       const searchRequestBuilder = new RequestBuilder('/api/v1/search?q=juros');
       const { response, responseBody } = await searchRequestBuilder.get();
 
       expect.soft(response.status).toBe(200);
       expect(Array.isArray(responseBody)).toBe(true);
+      expect(responseBody.some((content) => content.title.includes('juros'))).toBe(true);
     });
   });
 
@@ -158,7 +184,7 @@ describe('Fase 1 — Operação de redação', () => {
   describe('Item 2 — Workflow (transições de status)', () => {
     test('Repórter não consegue pular in_review (draft -> published rejeitado)', async () => {
       const contentsRequestBuilder = new RequestBuilder('/api/v1/contents');
-      await contentsRequestBuilder.buildUser();
+      await contentsRequestBuilder.buildUser({ with: ['create:content:news'] });
 
       const { responseBody: draft } = await contentsRequestBuilder.post({
         title: 'Rascunho para revisão',
@@ -178,16 +204,17 @@ describe('Fase 1 — Operação de redação', () => {
   describe('Global — notícia da redação não entra em "Relevantes" por TabCoin', () => {
     test('type="news" não credita TabCoin inicial', async () => {
       const contentsRequestBuilder = new RequestBuilder('/api/v1/contents');
-      await contentsRequestBuilder.buildUser();
+      await contentsRequestBuilder.buildUser({ with: ['create:content:news', 'publish:content'] });
 
-      const { responseBody: news } = await contentsRequestBuilder.post({
+      const { response: publishResponse, responseBody: news } = await publishNews(contentsRequestBuilder, {
         title: 'Notícia da redação',
         body: 'Corpo da notícia.',
         type: 'news',
-        status: 'published',
       });
 
+      expect.soft(publishResponse.status).toBe(200);
       expect(news.type).toBe('news');
+      expect(news.tabcoins).toBe(0);
     });
   });
 });
