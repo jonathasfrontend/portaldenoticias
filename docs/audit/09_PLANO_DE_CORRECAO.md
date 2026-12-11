@@ -1,6 +1,29 @@
 # Plano de Correção
 
-**Status:** plano aprovado e **P0 executado** (11/12/2026), com as decisões registradas abaixo. P1–P3 permanecem propostos.
+**Status:** plano aprovado; **P0 e P1 executados** (11/12/2026). P2–P3 permanecem propostos.
+
+### Resultado da execução do P1 (11/12/2026)
+
+| Item | Entregue |
+|---|---|
+| P1.1 Revisão real | Painel expande corpo completo (Viewer) + histórico de revisões via nova rota `GET /revisions` gated por `review:content`; devolução para rascunho no painel. Comentário de devolução ficou para P2 (exige schema). |
+| P1.2 Home builder | Nova página `/painel/capa` (slots hero/highlight_1..5 via `PUT/DELETE /home-slots`); `HeroCard` aceita `title`+`href` (manchete clicável); faixa de plantão duplicada da home removida ( BreakingBar única região `aria-live`). |
+| P1.3 Operação | `publishScheduled` revalida home/recentes/matéria na rota de job (mesmo hook do PATCH); deploy do worker segue com o Jonathas (ação de infra). |
+| P1.4 Banco/jobs | Migration `1766000000012` (índice parcial de raízes publicadas + owner/status); `publishScheduled` em um único `UPDATE ... RETURNING` (adeus N+1). |
+| Bônus (bug pré-existente) | `POST /api/v1/contents` não simula mais transição `draft→published`: criação de `type=news` com `status=published/scheduled` é gated por `publish:content` (antes, nenhuma notícia podia ser criada publicada — quebrava 4 suítes). |
+| Validação | lint 0 · unit **299/299** · integração **659/659** (54 arquivos, em 3 blocos por limite de RAM do host) · build PASS · suíte corrigida (mensagens de enum de status desatualizadas nos testes de post/patch; header `x-cron-secret` no teste do job contra servidor de produção). |
+
+**Limitações da validação:** a suíte de integração completa em um único processo crashou nativamente (OOM no host de 8 GB); a validação foi feita em 3 blocos sequenciais com cobertura total. `next dev` continua inviável neste host.
+
+---
+
+### Decisões registradas na execução do P0
+
+1. **Notificações:** escopo mantido em **web push** (PRD); central in-app segue fora do escopo.
+2. **Paywall:** client-side permanece como **risco aceito documentado** até P2; bots verem o texto integral é intencional (SEO).
+3. **Turnstile:** verificação server-side **opcional** — valida via siteverify quando `TURNSTILE_SECRET_KEY` está configurada; pulada em dev sem chave (`models/turnstile.js`).
+4. **Billing provider `dev`:** bloqueado em `NODE_ENV=production` (503) — local segue funcional.
+5. **Gateway real e deploy do worker:** adiados para P1/P2 (decisão de negócio/ops).
 
 ### Decisões registradas na execução do P0
 
@@ -12,13 +35,13 @@
 
 ### Resultado da execução do P0
 
-| Item | Entregue |
-|---|---|
-| P0.5 Segurança | `infra/jobs.js` fail-closed em produção; `cache-control.privateMaxAge` aplicado a `/api/v1/analytics/editorial`; `models/turnstile.js` + verificação em `POST /api/v1/subscriptions`; guard de banco local em `migration:run`/`seed` (`infra/scripts/guard-local-db.js`); `next@15.5.29`, `joi@17.13.9`, `cookie@0.7.2` + `npm audit fix` (**críticas 2→0, altas 17→4**, restantes dependem de majors); VAPID geradas no `.env` local |
-| P0.1/P0.2 Painel/fila | `/painel` renderiza `<EditorialPanel />` com `DefaultLayout`; `SegmentedControl` (substitui `TabNav.Item`); aba Publicadas via `?status=published`; fila devolve `body`; whitelist de status na rota; seção real, datas/labels PT-BR, erro visível, loading por linha, links SPA |
-| P0.3 Editor | Ações **Salvar rascunho / Enviar para revisão / Publicar / Agendar** (SchedulePicker dentro do editor); campos editoriais (kind, editoria, capa+alt, legenda, crédito, subtítulo, resumo, plantão, prioridade, `type=news`) para quem tem papel na redação; `SchedulePicker` solto removido de `/publicar` |
-| P0.4 Push | `PushSubscribe` compacto no header; detecção de inscrição ao montar; feedback para `unconfigured/denied/error` (fim do botão mudo) |
-| Validação | lint 0 · **unit 297/297** (30 arquivos, 17 testes novos) · build PASS 50 páginas · smoke `/`, `/painel`, `/api/v1/status` = 200 |
+| Item                  | Entregue                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0.5 Segurança        | `infra/jobs.js` fail-closed em produção; `cache-control.privateMaxAge` aplicado a `/api/v1/analytics/editorial`; `models/turnstile.js` + verificação em `POST /api/v1/subscriptions`; guard de banco local em `migration:run`/`seed` (`infra/scripts/guard-local-db.js`); `next@15.5.29`, `joi@17.13.9`, `cookie@0.7.2` + `npm audit fix` (**críticas 2→0, altas 17→4**, restantes dependem de majors); VAPID geradas no `.env` local |
+| P0.1/P0.2 Painel/fila | `/painel` renderiza `<EditorialPanel />` com `DefaultLayout`; `SegmentedControl` (substitui `TabNav.Item`); aba Publicadas via `?status=published`; fila devolve `body`; whitelist de status na rota; seção real, datas/labels PT-BR, erro visível, loading por linha, links SPA                                                                                                                                                      |
+| P0.3 Editor           | Ações **Salvar rascunho / Enviar para revisão / Publicar / Agendar** (SchedulePicker dentro do editor); campos editoriais (kind, editoria, capa+alt, legenda, crédito, subtítulo, resumo, plantão, prioridade, `type=news`) para quem tem papel na redação; `SchedulePicker` solto removido de `/publicar`                                                                                                                            |
+| P0.4 Push             | `PushSubscribe` compacto no header; detecção de inscrição ao montar; feedback para `unconfigured/denied/error` (fim do botão mudo)                                                                                                                                                                                                                                                                                                    |
+| Validação             | lint 0 · **unit 297/297** (30 arquivos, 17 testes novos) · build PASS 50 páginas · smoke `/`, `/painel`, `/api/v1/status` = 200                                                                                                                                                                                                                                                                                                       |
 
 **Não executado nesta passada (dependências/decisões):** rate limit ativo em produção (config de ambiente no deploy), paywall server-side (P2), worker em produção (P1.3), nodemailer/node-pg-migrate majors (P2), integração E2E do fluxo editorial (exige suíte de integração, destrutiva ao banco local).
 
