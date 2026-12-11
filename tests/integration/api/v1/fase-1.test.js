@@ -174,6 +174,11 @@ describe('Fase 1 — Operação de redação', () => {
     test('POST /api/v1/jobs/publish-scheduled publica conteúdos agendados vencidos', async () => {
       const jobsRequestBuilder = new RequestBuilder('/api/v1/jobs/publish-scheduled');
 
+      // P0.5 (SEC-004): em produção a rota é fail-closed e exige o header
+      // quando `CRON_SECRET` está configurado no ambiente compartilhado.
+      const cronSecret = process.env.CRON_SECRET;
+      jobsRequestBuilder.buildHeaders(cronSecret ? { 'x-cron-secret': cronSecret } : {});
+
       const { response, responseBody } = await jobsRequestBuilder.post();
 
       expect.soft(response.status).toBe(200);

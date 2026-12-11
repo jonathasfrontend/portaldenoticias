@@ -1446,45 +1446,40 @@ async function findEditorialQueue(statuses = ['draft', 'in_review', 'scheduled']
 }
 
 async function publishScheduled(options = {}) {
-  const dueQuery = {
+  // Um único UPDATE ... RETURNING substitui o N+1 anterior (findOne + update
+  // por linha, PERF-003). A transição é feita pelo relógio: sem revisão, sem
+  // usuário e sem crédito de TabCoins (type `news` é isento por design).
+  const query = {
     text: `
-      SELECT
-        id
-      FROM
+      UPDATE
         contents
+      SET
+        status = 'published',
+        published_at = NOW(),
+        updated_at = NOW()
       WHERE
         status = 'scheduled'
-        AND scheduled_at <= now()
-      ORDER BY
-        scheduled_at ASC
-      LIMIT 50
+        AND scheduled_at <= NOW()
+      RETURNING
+        id,
+        slug,
+        owner_id,
+        type
       ;`,
   };
 
-  const dueResults = await database.query(dueQuery, options);
-  const publishedContentIds = [];
+  const results = await database.query(query, options);
 
-  for (const dueContent of dueResults.rows) {
-    const oldContent = await findOne({
-      where: {
-        id: dueContent.id,
-      },
-    });
+  const rows = results.rows;
 
-    const publishedContent = await update(
-      oldContent.id,
-      {
-        status: 'published',
-      },
-      {
-        oldContent,
-      },
-    );
-
-    publishedContentIds.push(publishedContent.id);
-  }
-
-  return publishedContentIds;
+  // Mantém o contrato anterior (array de ids) e anexa os dados de rota para
+  // a revalidação de CDN feita pelo chamador (rota HTTP de job).
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    owner_id: row.owner_id,
+    type: row.type,
+  }));
 }
 
 export default Object.freeze({
