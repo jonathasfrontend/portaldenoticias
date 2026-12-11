@@ -35,4 +35,23 @@ describe('HeroCard', () => {
 
     expect(container.textContent).toBe('');
   });
+
+  it('renderiza título como link quando recebe title e href (P1.2)', () => {
+    const { container } = render(
+      <HeroCard title="Manchete principal" href="/autor/slug" imageUrl="https://example.com/foto.jpg" />,
+    );
+
+    const link = container.querySelector('a');
+
+    expect(link).not.toBeNull();
+    expect(link.getAttribute('href')).toBe('/autor/slug');
+    expect(link.textContent).toBe('Manchete principal');
+  });
+
+  it('não cria link sem href', () => {
+    const { container } = render(<HeroCard title="Só título" />);
+
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.textContent).toBe('Só título');
+  });
 });

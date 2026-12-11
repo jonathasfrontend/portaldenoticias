@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 
-import { Box, Button, Flash, Heading, Link, SegmentedControl, Text } from '@/TabNewsUI';
+import { Box, Button, Flash, Heading, Link, SegmentedControl, Text, Viewer } from '@/TabNewsUI';
 import { createErrorMessage, useUser } from 'pages/interface';
 
 // Abas do painel. Cada aba consome a fila editorial com o status próprio:
@@ -52,6 +52,10 @@ export default function EditorialPanel() {
   const [activeTab, setActiveTab] = useState('in_review');
   const [message, setMessage] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  // P1.1 — revisão real: corpo completo + histórico por item, sob demanda.
+  const [expandedId, setExpandedId] = useState(null);
+  const [revisionsById, setRevisionsById] = useState({});
+  const [revisionsLoadingId, setRevisionsLoadingId] = useState(null);
 
   // Fila de trabalho (padrão da API) e lista de publicadas (consulta própria).
   const {
@@ -103,6 +107,34 @@ export default function EditorialPanel() {
     scheduled: contentsByStatus.scheduled.length,
     published: contentsByStatus.published.length,
   };
+
+  async function handleToggleBody(contentObject) {
+    if (expandedId === contentObject.id) {
+      setExpandedId(null);
+      return;
+    }
+
+    setExpandedId(contentObject.id);
+
+    if (revisionsById[contentObject.id] || !canReview) {
+      return;
+    }
+
+    setRevisionsLoadingId(contentObject.id);
+
+    try {
+      const response = await fetch(`/api/v1/contents/${contentObject.owner_username}/${contentObject.slug}/revisions`);
+
+      if (response.ok) {
+        const revisions = await response.json();
+        setRevisionsById((old) => ({ ...old, [contentObject.id]: revisions }));
+      }
+    } catch {
+      // Histórico é acessório: falha de rede não bloqueia a leitura do corpo.
+    } finally {
+      setRevisionsLoadingId(null);
+    }
+  }
 
   async function handleAction(contentObject, status) {
     setMessage(null);
@@ -162,6 +194,7 @@ export default function EditorialPanel() {
 
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mb: 3 }}>
         <Link href="/painel/metricas">Métricas editoriais</Link>
+        <Link href="/painel/capa">Capa da home</Link>
         <Link href="/painel/anuncios">Gerenciar anúncios</Link>
       </Box>
 
@@ -228,9 +261,62 @@ export default function EditorialPanel() {
                 )}
 
                 {contentObject.body && (
-                  <Text as="p" sx={{ color: 'fg.muted', mb: 2 }}>
-                    {excerpt(contentObject.body)}
-                  </Text>
+                  <>
+                    <Text as="p" sx={{ color: 'fg.muted', mb: 2 }}>
+                      {excerpt(contentObject.body)}
+                    </Text>
+
+                    <Button
+                      type="button"
+                      size="small"
+                      variant="invisible"
+                      sx={{ mb: 2, ml: -2 }}
+                      onClick={() => handleToggleBody(contentObject)}>
+                      {expandedId === contentObject.id ? 'Ocultar corpo e histórico' : 'Ver corpo e histórico'}
+                    </Button>
+
+                    {expandedId === contentObject.id && (
+                      <Box
+                        sx={{
+                          p: 3,
+                          mb: 2,
+                          borderWidth: 1,
+                          borderStyle: 'solid',
+                          borderColor: 'border.default',
+                          borderRadius: '6px',
+                        }}>
+                        <Viewer value={contentObject.body} clobberPrefix={`${contentObject.owner_username}-content-`} />
+
+                        {canReview && (
+                          <Box
+                            sx={{
+                              mt: 3,
+                              borderTopStyle: 'solid',
+                              borderTopWidth: 1,
+                              borderTopColor: 'border.default',
+                              pt: 2,
+                            }}>
+                            <Text sx={{ fontWeight: 'semibold', display: 'block', mb: 1 }}>Histórico de revisões</Text>
+                            {revisionsLoadingId === contentObject.id ? (
+                              <Text sx={{ color: 'fg.muted' }}>Carregando histórico...</Text>
+                            ) : (revisionsById[contentObject.id] ?? []).length === 0 ? (
+                              <Text sx={{ color: 'fg.muted' }}>Nenhuma revisão registrada ainda.</Text>
+                            ) : (
+                              <Box as="ul" sx={{ m: 0, pl: 4 }}>
+                                {(revisionsById[contentObject.id] ?? []).map((revision) => (
+                                  <Box as="li" key={revision.id} sx={{ mb: 1 }}>
+                                    <Text sx={{ fontSize: 0, color: 'fg.muted' }}>
+                                      {formatDateTime(revision.created_at)} — edição de {revision.editor_username}
+                                    </Text>
+                                  </Box>
+                                ))}
+                              </Box>
+                            )}
+                          </Box>
+                        )}
+                      </Box>
+                    )}
+                  </>
                 )}
 
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center' }}>

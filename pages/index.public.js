@@ -4,23 +4,19 @@ import { AdBanner, Box, ContentList, DefaultLayout, HeroCard } from '@/TabNewsUI
 import content from 'models/content.js';
 import homeSlot from 'models/home-slot.js';
 
-export default function Home({ breakingContent, heroContent, highlights, ranking }) {
-  const hasBreaking = !!breakingContent?.id;
+export default function Home({ heroContent, highlights, ranking }) {
   const showHero = !!heroContent?.id;
 
   return (
     <DefaultLayout>
-      {hasBreaking && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', px: 3, py: 3 }}>
-          <span role="status" aria-live="polite">
-            Plantão: {breakingContent.title}
-          </span>
-        </Box>
-      )}
+      {/* O plantão é renderizado pela `BreakingBar` do DefaultLayout (única
+          região `aria-live` e com link para a matéria — BUG-022). */}
 
       <Box sx={{ maxWidth: 'max-content', marginX: 'auto', px: 3, py: 2, mb: 3 }}>
         {showHero && heroContent && (
           <HeroCard
+            title={heroContent.title}
+            href={`/${heroContent.owner_username}/${heroContent.slug}`}
             imageUrl={heroContent.hero_image_url}
             imageAlt={heroContent.hero_image_alt}
             caption={heroContent.caption}
@@ -65,8 +61,6 @@ export default function Home({ breakingContent, heroContent, highlights, ranking
 }
 
 export const getStaticProps = getStaticPropsRevalidate(async () => {
-  const breakingContent = await content.findBreaking();
-
   const slots = await homeSlot.findAll();
   const hero = slots.find((s) => s.slot_key === 'hero');
 
@@ -110,7 +104,6 @@ export const getStaticProps = getStaticPropsRevalidate(async () => {
 
   return {
     props: {
-      breakingContent: breakingContent ? JSON.parse(JSON.stringify(breakingContent)) : null,
       heroContent: hero ? JSON.parse(JSON.stringify(hero.content)) : null,
       highlights: JSON.parse(JSON.stringify(highlights)),
       ranking: JSON.parse(JSON.stringify(ranking)),

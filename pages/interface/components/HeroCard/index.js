@@ -1,12 +1,29 @@
-import { Box, Text } from '@/TabNewsUI';
+import { Box, Heading, Link, Text } from '@/TabNewsUI';
 
-export default function HeroCard({ imageUrl, imageAlt, caption, credit, subtitle }) {
-  if (!subtitle && !imageUrl) {
+// Capa editorial (Fase 1, Item 3). P1.2: quando recebe `title` e `href`,
+// a manchete vira link — o destaque principal precisa ser clicável
+// (BUG-013). Sem título/href, mantém o comportamento anterior de figura.
+export default function HeroCard({ title, href, imageUrl, imageAlt, caption, credit, subtitle }) {
+  if (!title && !subtitle && !imageUrl) {
     return null;
   }
 
   return (
     <Box as="figure" sx={{ m: 0, mb: 3, width: '100%' }}>
+      {title && href && (
+        <Heading as="h2" sx={{ mt: 0, mb: 3, fontSize: 4 }}>
+          <Link href={href} sx={{ color: 'fg.default', ':hover': { color: 'accent.fg' } }}>
+            {title}
+          </Link>
+        </Heading>
+      )}
+
+      {title && !href && (
+        <Heading as="h2" sx={{ mt: 0, mb: 3, fontSize: 4 }}>
+          {title}
+        </Heading>
+      )}
+
       {subtitle && (
         <Text as="p" sx={{ mt: 0, mb: 3, fontSize: 2, color: 'fg.muted', lineHeight: '1.4' }}>
           {subtitle}
