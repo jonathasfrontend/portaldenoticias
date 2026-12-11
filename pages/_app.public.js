@@ -11,7 +11,21 @@ async function SWRFetcher(resource, init) {
   const response = await fetch(resource, init);
 
   if (!response.ok) {
-    throw new Error(response.statusText);
+    // Preserva o corpo da API (message/action/error_id) para que os
+    // componentes exibam o erro real em vez de "Bad Request" genérico (BUG-015).
+    let responseBody = null;
+
+    try {
+      responseBody = await response.json();
+    } catch {
+      responseBody = null;
+    }
+
+    const error = new Error(responseBody?.message ?? response.statusText);
+    error.action = responseBody?.action;
+    error.error_id = responseBody?.error_id;
+    error.status = response.status;
+    throw error;
   }
 
   const responseBody = await response.json();

@@ -2,8 +2,7 @@ import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 import useSWR from 'swr';
 
-import SchedulePicker from '@/SchedulePicker';
-import { Box, Content, DefaultLayout, Flash, Heading, Link } from '@/TabNewsUI';
+import { Box, Content, DefaultLayout, Flash, Link } from '@/TabNewsUI';
 import { useUser } from 'pages/interface';
 
 export default function Post() {
@@ -16,10 +15,6 @@ export default function Post() {
     revalidateOnReconnect: false,
   });
 
-  function handleSchedule(_scheduledAt) {
-    // O valor é capturado pelo SchedulePicker e enviado ao criar a matéria.
-  }
-
   useEffect(() => {
     if (router && !user && !isLoading) {
       router.push(`/login?redirect=${router.asPath}`);
@@ -31,21 +26,14 @@ export default function Post() {
       {contents?.length === 0 && (
         <Box sx={{ width: '100%', mb: 3 }}>
           <Flash variant="warning">
-            ⚠ Atenção: Pedimos encarecidamente que{' '}
-            <Link href="https://www.tabnews.com.br/filipedeschamps/tentando-construir-um-pedaco-de-internet-mais-massa">
-              leia isso antes
-            </Link>{' '}
-            de fazer sua primeira publicação.
+            Você está prestes a publicar seu primeiro conteúdo.{' '}
+            <Link href={`/${user.username}`}>Confira como está seu perfil.</Link>
           </Flash>
         </Box>
       )}
 
-      <Heading as="h1" sx={{ mb: 3 }}>
-        Publicar novo conteúdo
-      </Heading>
-
-      <SchedulePicker onSchedule={handleSchedule} disabled={!user} sx={{ mb: 4 }} />
-
+      {/* O fluxo editorial (rascunho, revisão, agendamento e campos editoriais)
+          vive dentro do próprio editor (`Content` em modo edit). */}
       <Content mode="edit" />
     </DefaultLayout>
   );

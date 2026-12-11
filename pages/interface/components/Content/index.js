@@ -1,7 +1,9 @@
 import { isTrustedDomain } from '@tabnews/helpers';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import useSWR from 'swr';
 
+import SchedulePicker from '@/SchedulePicker';
 import {
   ActionList,
   ActionMenu,
@@ -24,7 +26,9 @@ import {
   PastTime,
   PaywallGate,
   ReadTime,
+  Select,
   Text,
+  Textarea,
   TextInput,
   Tooltip,
   useConfirm,
@@ -303,10 +307,36 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
     embed_url: contentObject?.embed_url || '',
     variant: contentObject?.variant || '',
     isSponsoredContent: contentObject?.type === 'ad',
+    // Campos editoriais (Fase 0B/1): preenchidos a partir do conteúdo quando
+    // existente; a UI editorial só os exibe para quem tem papel na redação.
+    isNewsType: contentObject?.type === 'news',
+    kind: contentObject?.kind || '',
+    section_id: contentObject?.section_id || '',
+    hero_image_url: contentObject?.hero_image_url || '',
+    hero_image_alt: contentObject?.hero_image_alt || '',
+    caption: contentObject?.caption || '',
+    credit: contentObject?.credit || '',
+    subtitle: contentObject?.subtitle || '',
+    summary: contentObject?.summary || '',
+    is_breaking: contentObject?.is_breaking ?? false,
+    editorial_priority:
+      contentObject?.editorial_priority !== null && contentObject?.editorial_priority !== undefined
+        ? String(contentObject.editorial_priority)
+        : '',
   });
-  const [titlePlaceholder, setTitlePlaceholder] = useState('');
+
+  // Campos editoriais ficam visíveis para quem participa da redação
+  // (`create:content:news`) ou publica (`publish:content`).
+  const canEditEditorial = Boolean(
+    user?.features?.some((feature) => ['create:content:news', 'publish:content'].includes(feature)),
+  );
+  const canPublishContent = Boolean(user?.features?.includes('publish:content'));
 
   const confirm = useConfirm();
+
+  const [titlePlaceholder, setTitlePlaceholder] = useState('');
+  const [scheduledAt, setScheduledAt] = useState(contentObject?.scheduled_at || '');
+  const [showSchedule, setShowSchedule] = useState(false);
 
   useEffect(() => {
     const loadLocalStorage = (oldData) => {
@@ -335,10 +365,27 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
   }, []);
 
   const handleSubmit = useCallback(
-    async (event) => {
+    async (event, action = 'published') => {
       event.preventDefault();
       if (!user) {
         router.push(`/login?redirect=${router.asPath}`);
+        return;
+      }
+
+      // Fluxo editorial (Fase 1, Item 2): rascunho, revisão, agendado e
+      // publicado. O agendamento exige data escolhida no SchedulePicker.
+      if (action === 'scheduled' && !scheduledAt) {
+        setGlobalErrorMessage({
+          error: { message: 'Escolha data e hora para agendar a publicação.' },
+        });
+        return;
+      }
+
+      if (newData.hero_image_url && !newData.hero_image_alt) {
+        setErrorObject({
+          message: 'Informe o texto alternativo da imagem de capa.',
+          key: 'hero_image_alt',
+        });
         return;
       }
 
@@ -375,9 +422,15 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
         ? `/api/v1/contents/${contentObject.owner_username}/${contentObject.slug}`
         : `/api/v1/contents`;
       const requestBody = {
-        status: 'published',
-        type: newData.isSponsoredContent ? 'ad' : 'content',
+        status: action,
       };
+
+      // `type` só é definido na criação: o PATCH não altera o tipo (o modelo
+      // não o aceita em update) e o fluxo comunitário continua enviando
+      // `content` por padrão.
+      if (!contentObject?.id) {
+        requestBody.type = newData.isSponsoredContent ? 'ad' : newData.isNewsType ? 'news' : 'content';
+      }
 
       if (title || contentObject?.title) {
         requestBody.title = title;
@@ -401,6 +454,62 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
 
       if (contentObject?.parent_id) {
         requestBody.parent_id = contentObject.parent_id;
+      }
+
+      // Campos editoriais: só entram no payload para quem edita conteúdo
+      // raiz; campos limpos são enviados como null para zerar no banco.
+      if (!contentObject?.parent_id) {
+        if (newData.kind || contentObject?.kind) {
+          requestBody.kind = newData.kind || null;
+        }
+
+        if (newData.section_id || contentObject?.section_id) {
+          requestBody.section_id = newData.section_id || null;
+        }
+
+        if (newData.hero_image_url || contentObject?.hero_image_url) {
+          requestBody.hero_image_url = newData.hero_image_url || null;
+        }
+
+        if (newData.hero_image_alt || contentObject?.hero_image_alt) {
+          requestBody.hero_image_alt = newData.hero_image_alt || null;
+        }
+
+        if (newData.caption || contentObject?.caption) {
+          requestBody.caption = newData.caption || null;
+        }
+
+        if (newData.credit || contentObject?.credit) {
+          requestBody.credit = newData.credit || null;
+        }
+
+        if (newData.subtitle || contentObject?.subtitle) {
+          requestBody.subtitle = newData.subtitle || null;
+        }
+
+        if (newData.summary || contentObject?.summary) {
+          requestBody.summary = newData.summary || null;
+        }
+      }
+
+      // Campos restritos a quem pode publicar (gate server-side em
+      // `authorization.filterInput`): só são enviados quando preenchidos.
+      if (user.features?.includes('publish:content') && !contentObject?.parent_id) {
+        if (newData.is_breaking) {
+          requestBody.is_breaking = true;
+        } else if (contentObject?.is_breaking) {
+          requestBody.is_breaking = false;
+        }
+
+        if (newData.editorial_priority) {
+          requestBody.editorial_priority = Number.parseInt(newData.editorial_priority, 10) || 0;
+        } else if (contentObject?.editorial_priority) {
+          requestBody.editorial_priority = 0;
+        }
+      }
+
+      if (action === 'scheduled') {
+        requestBody.scheduled_at = scheduledAt;
       }
 
       fetch(requestUrl, {
@@ -476,7 +585,18 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
         }
       }
     },
-    [confirm, contentObject, localStorageKey, newData, router, setComponentMode, setContentObject, user, fetchUser],
+    [
+      confirm,
+      contentObject,
+      localStorageKey,
+      newData,
+      router,
+      scheduledAt,
+      setComponentMode,
+      setContentObject,
+      user,
+      fetchUser,
+    ],
   );
 
   const handleChange = useCallback(
@@ -667,11 +787,216 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
             </FormControl>
           )}
 
+          {!contentObject?.parent_id && canEditEditorial && (
+            <Box
+              sx={{
+                p: 3,
+                borderStyle: 'solid',
+                borderWidth: 1,
+                borderColor: 'border.default',
+                borderRadius: '6px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 3,
+              }}>
+              <Heading as="h2" sx={{ fontSize: 2, m: 0 }}>
+                Campos editoriais
+              </Heading>
+
+              <FormControl id="kind">
+                <FormControl.Label>Gênero editorial</FormControl.Label>
+                <Select name="kind" value={newData.kind} onChange={handleChange} block>
+                  <option value="">—</option>
+                  <option value="news">Notícia</option>
+                  <option value="analysis">Análise</option>
+                  <option value="opinion">Opinião</option>
+                  <option value="tutorial">Tutorial</option>
+                </Select>
+                <FormControl.Caption>
+                  Conteúdo do gênero “Análise” pode ficar exclusivo para assinantes.
+                </FormControl.Caption>
+                {errorObject?.key === 'kind' && (
+                  <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+                )}
+              </FormControl>
+
+              <EditorialSectionField newData={newData} handleChange={handleChange} errorObject={errorObject} />
+
+              <FormControl id="hero_image_url">
+                <FormControl.Label>Imagem de capa (URL externa)</FormControl.Label>
+                <TextInput
+                  contrast
+                  name="hero_image_url"
+                  onChange={handleChange}
+                  onKeyDown={onKeyDown}
+                  size="large"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  placeholder="https://exemplo.com/foto.jpg"
+                  block={true}
+                  value={newData.hero_image_url}
+                />
+                <FormControl.Caption>
+                  Sem upload: a imagem é carregada de uma URL externa (http/https).
+                </FormControl.Caption>
+                {errorObject?.key === 'hero_image_url' && (
+                  <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+                )}
+              </FormControl>
+
+              {newData.hero_image_url && (
+                <FormControl id="hero_image_alt" required>
+                  <FormControl.Label>Texto alternativo da capa</FormControl.Label>
+                  <TextInput
+                    contrast
+                    name="hero_image_alt"
+                    onChange={handleChange}
+                    onKeyDown={onKeyDown}
+                    size="large"
+                    block={true}
+                    value={newData.hero_image_alt}
+                  />
+                  <FormControl.Caption>
+                    Obrigatório quando há capa: descreve a imagem para leitores de tela.
+                  </FormControl.Caption>
+                  {errorObject?.key === 'hero_image_alt' && (
+                    <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+                  )}
+                </FormControl>
+              )}
+
+              <FormControl id="subtitle">
+                <FormControl.Label>Subtítulo</FormControl.Label>
+                <TextInput
+                  contrast
+                  name="subtitle"
+                  onChange={handleChange}
+                  onKeyDown={onKeyDown}
+                  size="large"
+                  block={true}
+                  value={newData.subtitle}
+                />
+                {errorObject?.key === 'subtitle' && (
+                  <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+                )}
+              </FormControl>
+
+              <FormControl id="summary">
+                <FormControl.Label>Resumo</FormControl.Label>
+                <Textarea name="summary" onChange={handleChange} block={true} rows={3} value={newData.summary} />
+                <FormControl.Caption>Usado na home, cards e metadata da matéria.</FormControl.Caption>
+                {errorObject?.key === 'summary' && (
+                  <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+                )}
+              </FormControl>
+
+              <FormControl id="caption">
+                <FormControl.Label>Legenda da capa</FormControl.Label>
+                <TextInput
+                  contrast
+                  name="caption"
+                  onChange={handleChange}
+                  onKeyDown={onKeyDown}
+                  size="large"
+                  block={true}
+                  value={newData.caption}
+                />
+                {errorObject?.key === 'caption' && (
+                  <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+                )}
+              </FormControl>
+
+              <FormControl id="credit">
+                <FormControl.Label>Crédito da capa</FormControl.Label>
+                <TextInput
+                  contrast
+                  name="credit"
+                  onChange={handleChange}
+                  onKeyDown={onKeyDown}
+                  size="large"
+                  placeholder="Ex.: Foto: Nome do Fotógrafo/Agência"
+                  block={true}
+                  value={newData.credit}
+                />
+                {errorObject?.key === 'credit' && (
+                  <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+                )}
+              </FormControl>
+
+              {canPublishContent && (
+                <>
+                  <FormControl>
+                    <Checkbox name="is_breaking" onChange={handleChange} checked={newData.is_breaking} />
+                    <FormControl.Label>Marcar como plantão (breaking)</FormControl.Label>
+                  </FormControl>
+
+                  <FormControl id="editorial_priority">
+                    <FormControl.Label>Prioridade editorial (0–10)</FormControl.Label>
+                    <TextInput
+                      contrast
+                      name="editorial_priority"
+                      onChange={handleChange}
+                      inputMode="numeric"
+                      placeholder="0"
+                      block={true}
+                      value={newData.editorial_priority}
+                    />
+                  </FormControl>
+                </>
+              )}
+
+              {!contentObject?.id && (
+                <FormControl>
+                  <Checkbox name="isNewsType" onChange={handleChange} checked={newData.isNewsType} />
+                  <FormControl.Label>
+                    Criar como notícia da redação (`type=news`): entra no fluxo de revisão.
+                  </FormControl.Label>
+                </FormControl>
+              )}
+            </Box>
+          )}
+
           {!contentObject?.parent_id && (
             <Text sx={{ fontSize: 1 }}>Os campos marcados com um asterisco (*) são obrigatórios.</Text>
           )}
 
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+          {!contentObject?.parent_id && canEditEditorial && (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              {showSchedule ? (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <SchedulePicker
+                    onSchedule={(isoSchedule) => setScheduledAt(isoSchedule)}
+                    isLoading={isPosting}
+                    disabled={isPosting}
+                  />
+                  {scheduledAt && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+                      <Text sx={{ color: 'fg.muted', fontSize: 1 }}>
+                        Publicação agendada para{' '}
+                        {new Date(scheduledAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}.
+                      </Text>
+                      <Button
+                        type="button"
+                        variant="primary"
+                        disabled={isPosting}
+                        onClick={(event) => handleSubmit(event, 'scheduled')}>
+                        Agendar publicação
+                      </Button>
+                    </Box>
+                  )}
+                </Box>
+              ) : (
+                <Box>
+                  <Button type="button" variant="invisible" disabled={isPosting} onClick={() => setShowSchedule(true)}>
+                    Agendar publicação…
+                  </Button>
+                </Box>
+              )}
+            </Box>
+          )}
+
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
             {contentObject && (
               <Button
                 variant="invisible"
@@ -683,6 +1008,18 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
                 Cancelar
               </Button>
             )}
+
+            {canEditEditorial && (!contentObject?.id || contentObject?.status === 'draft') && (
+              <>
+                <Button type="button" disabled={isPosting} onClick={(event) => handleSubmit(event, 'draft')}>
+                  Salvar rascunho
+                </Button>
+                <Button type="button" disabled={isPosting} onClick={(event) => handleSubmit(event, 'in_review')}>
+                  Enviar para revisão
+                </Button>
+              </>
+            )}
+
             <ButtonWithLoader
               variant="primary"
               type="submit"
@@ -694,6 +1031,33 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
         </Box>
       </form>
     </Box>
+  );
+}
+
+// Seletor de editoria alimentado por `GET /api/v1/sections` (público).
+function EditorialSectionField({ newData, handleChange, errorObject }) {
+  const { data: sectionsData } = useSWR('/api/v1/sections', {
+    revalidateOnFocus: false,
+  });
+
+  const sections = sectionsData?.body ?? [];
+
+  return (
+    <FormControl id="section_id">
+      <FormControl.Label>Editoria</FormControl.Label>
+      <Select name="section_id" value={newData.section_id} onChange={handleChange} block>
+        <option value="">—</option>
+        {sections.map((section) => (
+          <option key={section.id} value={section.id}>
+            {section.name}
+          </option>
+        ))}
+      </Select>
+      <FormControl.Caption>Vincula a matéria a uma editoria (home, navegação e métricas).</FormControl.Caption>
+      {errorObject?.key === 'section_id' && (
+        <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+      )}
+    </FormControl>
   );
 }
 

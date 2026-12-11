@@ -1,9 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Box, ButtonWithLoader, Text } from '@/TabNewsUI';
 
+// Estados: null (desconhecido) | 'checking' | 'supported' | 'unconfigured'
+// | 'denied' | 'subscribed' | 'error'. O botão vive no Header, então o
+// bloco renderizado é compacto (BUG-009) e todo estado relevante tem
+// feedback visível (BUG-010) — inclusive inscrições já existentes,
+// detectadas ao montar (BUG-011).
 export default function PushSubscribe({ user }) {
-  const [status, setStatus] = useState(null); // null | 'supported' | 'subscribed' | 'unsupported' | 'denied'
+  const [status, setStatus] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
   function urlBase64ToUint8Array(base64String) {
@@ -17,6 +22,45 @@ export default function PushSubscribe({ user }) {
     return output;
   }
 
+  useEffect(() => {
+    async function detectCurrentStatus() {
+      if (!user) return;
+
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        setStatus('unsupported');
+        return;
+      }
+
+      if (!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) {
+        setStatus('unconfigured');
+        return;
+      }
+
+      setStatus('checking');
+
+      try {
+        const registration = await navigator.serviceWorker.getRegistration();
+        const existingSubscription = await registration?.pushManager.getSubscription();
+
+        if (existingSubscription) {
+          setStatus('subscribed');
+          return;
+        }
+
+        if (Notification.permission === 'denied') {
+          setStatus('denied');
+          return;
+        }
+
+        setStatus(null);
+      } catch {
+        setStatus(null);
+      }
+    }
+
+    detectCurrentStatus();
+  }, [user]);
+
   async function subscribe() {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
       setStatus('unsupported');
@@ -25,7 +69,7 @@ export default function PushSubscribe({ user }) {
 
     const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
     if (!publicKey) {
-      setStatus('unsupported');
+      setStatus('unconfigured');
       return;
     }
 
@@ -37,14 +81,12 @@ export default function PushSubscribe({ user }) {
       const existingSubscription = await registration.pushManager.getSubscription();
       if (existingSubscription) {
         setStatus('subscribed');
-        setIsLoading(false);
         return;
       }
 
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
         setStatus('denied');
-        setIsLoading(false);
         return;
       }
 
@@ -66,10 +108,10 @@ export default function PushSubscribe({ user }) {
       if (response.ok) {
         setStatus('subscribed');
       } else {
-        setStatus(null);
+        setStatus('error');
       }
     } catch {
-      setStatus(null);
+      setStatus('error');
     } finally {
       setIsLoading(false);
     }
@@ -82,7 +124,7 @@ export default function PushSubscribe({ user }) {
 
     try {
       const registration = await navigator.serviceWorker.getRegistration();
-      const subscription = await registration.pushManager.getSubscription();
+      const subscription = await registration?.pushManager.getSubscription();
 
       if (subscription) {
         await fetch('/api/v1/push/subscriptions', {
@@ -95,49 +137,40 @@ export default function PushSubscribe({ user }) {
 
       setStatus(null);
     } catch {
-      // ignora falha de rede
+      setStatus('error');
     } finally {
       setIsLoading(false);
     }
   }
 
   if (!user) return null;
+
+  // Sem suporte do navegador não há ação possível: o botão some.
   if (status === 'unsupported') return null;
 
-  return (
-    <Box
-      as="section"
-      sx={{
-        mt: 4,
-        p: 4,
-        borderWidth: 1,
-        borderStyle: 'solid',
-        borderColor: 'border.default',
-        borderRadius: '6px',
-        width: '100%',
-      }}>
-      <Text as="p" sx={{ mb: 3, color: 'fg.muted', fontSize: 0 }}>
-        Receba notificações de novas notícias e plantões no seu navegador.
-      </Text>
+  const STATUS_LABELS = {
+    unconfigured: 'Notificações indisponíveis (serviço não configurado neste ambiente)',
+    denied: 'Notificações bloqueadas nas permissões do navegador',
+    error: 'Não foi possível atualizar as notificações. Tente novamente.',
+  };
 
-      {status === 'subscribed' ? (
-        <ButtonWithLoader
-          type="button"
-          variant="danger"
-          isLoading={isLoading}
-          disabled={isLoading}
-          onClick={unsubscribe}>
-          Cancelar notificações
-        </ButtonWithLoader>
-      ) : (
-        <ButtonWithLoader
-          type="button"
-          variant="primary"
-          isLoading={isLoading}
-          disabled={isLoading}
-          onClick={subscribe}>
-          Ativar notificações
-        </ButtonWithLoader>
+  const statusMessage = STATUS_LABELS[status];
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+      <ButtonWithLoader
+        type="button"
+        size="small"
+        variant={status === 'subscribed' ? 'danger' : 'default'}
+        isLoading={status === 'checking' || isLoading}
+        disabled={status === 'unconfigured' || status === 'denied' || status === 'checking' || isLoading}
+        title={statusMessage ?? undefined}
+        onClick={status === 'subscribed' ? unsubscribe : subscribe}>
+        {status === 'subscribed' ? 'Cancelar notificações' : 'Ativar notificações'}
+      </ButtonWithLoader>
+
+      {statusMessage && (
+        <Text sx={{ fontSize: 0, color: 'fg.muted', textAlign: 'right', maxWidth: '260px' }}>{statusMessage}</Text>
       )}
     </Box>
   );

@@ -56,6 +56,7 @@ export {
   NavList,
   Overlay,
   SegmentedControl,
+  Select,
   Spinner,
   TabNav,
   Text,
@@ -65,6 +66,7 @@ export {
   useConfirm,
   useTheme,
 } from '@tabnews/ui';
+export { Textarea } from '@tabnews/ui/primer';
 
 export { default as BreakingBar } from '@/BreakingBar';
 export { default as LiveBlogFeed } from '@/LiveBlogFeed';

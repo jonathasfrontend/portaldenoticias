@@ -1406,6 +1406,7 @@ async function findEditorialQueue(statuses = ['draft', 'in_review', 'scheduled']
         contents.section_id,
         contents.slug,
         contents.title,
+        contents.body,
         contents.status,
         contents.type,
         contents.kind,

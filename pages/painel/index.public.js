@@ -1,8 +1,7 @@
 import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 
-import editorialPanel from '@/EditorialPanel';
-import { Heading } from '@/TabNewsUI';
+import { DefaultLayout, EditorialPanel, Heading } from '@/TabNewsUI';
 import { useUser } from 'pages/interface';
 
 export default function PainelPage() {
@@ -15,21 +14,29 @@ export default function PainelPage() {
     }
   }, [user, isLoading, router]);
 
-  if (isLoading || user === null) {
-    return <Heading>Carregando...</Heading>;
-  }
-
-  if (!user) {
-    return null;
-  }
-
-  const hasEditorialFeature = user.features.some((f) =>
-    ['create:content:news', 'review:content', 'publish:content'].includes(f),
+  const hasEditorialFeature = user?.features?.some((feature) =>
+    ['create:content:news', 'review:content', 'publish:content'].includes(feature),
   );
-  if (!hasEditorialFeature) {
-    router.replace('/');
-    return null;
+
+  useEffect(() => {
+    // Redirecionamentos só em efeito colateral, nunca durante o render (BUG-020).
+    if (!isLoading && user && !hasEditorialFeature) {
+      router.replace('/');
+    }
+  }, [user, isLoading, hasEditorialFeature, router]);
+
+  if (isLoading || !user || !hasEditorialFeature) {
+    return (
+      <DefaultLayout metadata={{ title: 'Painel editorial' }}>
+        <Heading as="h1">Painel editorial</Heading>
+        {isLoading || !user ? <Heading as="p">Carregando...</Heading> : null}
+      </DefaultLayout>
+    );
   }
 
-  return editorialPanel;
+  return (
+    <DefaultLayout metadata={{ title: 'Painel editorial' }}>
+      <EditorialPanel />
+    </DefaultLayout>
+  );
 }
