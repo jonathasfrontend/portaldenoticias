@@ -16,7 +16,7 @@ export default createRouter()
   .use(controller.injectRequestMetadata)
   .use(authentication.injectAnonymousOrUser)
   .use(controller.logRequest)
-  .get(cacheControl.swrMaxAge(60), canAccessEditorialPanel, getValidationHandler, getHandler)
+  .get(cacheControl.privateMaxAge(60), canAccessEditorialPanel, getValidationHandler, getHandler)
   .handler(controller.handlerOptions);
 
 function canAccessEditorialPanel(request, response, next) {

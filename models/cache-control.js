@@ -25,6 +25,18 @@ function noCache(_, res, next) {
   if (next) return next();
 }
 
+// Para endpoints autenticados: cache só no navegador do usuário, nunca
+// compartilhado em CDN/proxy (`public, s-maxage` vazaria resposta protegida
+// porque a chave de cache ignora cookies — SEC-005 da auditoria).
+function privateMaxAge(maxAge = 0) {
+  if (!Number.isInteger(maxAge)) throw new TypeError('maxAge must be an integer.');
+
+  return (_, res, next) => {
+    setCacheControl(res, `private, max-age=${maxAge.toString()}, must-revalidate`);
+    if (next) return next();
+  };
+}
+
 function swrMaxAge(maxAge = 10, staleWhileRevalidate = 60) {
   if (!Number.isInteger(maxAge)) throw new TypeError('maxAge must be an integer.');
   if (!Number.isInteger(staleWhileRevalidate)) {
@@ -42,5 +54,6 @@ function swrMaxAge(maxAge = 10, staleWhileRevalidate = 60) {
 
 export default Object.freeze({
   noCache,
+  privateMaxAge,
   swrMaxAge,
 });

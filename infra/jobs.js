@@ -7,7 +7,18 @@ export function assertCronSecret(request) {
   const secret = process.env.CRON_SECRET;
 
   if (!secret) {
-    return;
+    // Fail-open somente fora de produção: desenvolvimento e testes não
+    // configuram o segredo. Em produção a rota sem `CRON_SECRET` é uma
+    // superfície pública de disparo de jobs (SEC-004 da auditoria).
+    if (process.env.NODE_ENV !== 'production') {
+      return;
+    }
+
+    throw new ForbiddenError({
+      message: 'O segredo do job não está configurado neste ambiente.',
+      action: 'Defina a variável de ambiente "CRON_SECRET" antes de expor as rotas de job em produção.',
+      errorLocationCode: 'INFRA:JOBS:ASSERT_CRON_SECRET:SECRET_NOT_CONFIGURED',
+    });
   }
 
   if (request.headers['x-cron-secret'] !== secret) {

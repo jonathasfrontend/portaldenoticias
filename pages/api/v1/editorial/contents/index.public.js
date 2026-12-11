@@ -1,6 +1,6 @@
 import { createRouter } from 'next-connect';
 
-import { ForbiddenError } from 'errors';
+import { ForbiddenError, UnprocessableEntityError } from 'errors';
 import authentication from 'models/authentication.js';
 import authorization from 'models/authorization.js';
 import cacheControl from 'models/cache-control';
@@ -36,6 +36,17 @@ function getValidationHandler(request, response, next) {
   const cleanValues = validator(request.query, {
     status: 'optional',
   });
+
+  // O validador global de status aceita também `deleted`/`firewall`, que não
+  // pertencem à fila editorial (BUG-030). O whitelist abaixo delimita a rota.
+  if (cleanValues.status && !['draft', 'in_review', 'scheduled', 'published'].includes(cleanValues.status)) {
+    throw new UnprocessableEntityError({
+      message: `"${cleanValues.status}" não é um status da fila editorial.`,
+      action: 'Utilize draft, in_review, scheduled ou published.',
+      errorLocationCode: 'CONTROLLER:EDITORIAL_CONTENTS:GET_HANDLER:INVALID_STATUS',
+      key: 'status',
+    });
+  }
 
   request.query = cleanValues;
 

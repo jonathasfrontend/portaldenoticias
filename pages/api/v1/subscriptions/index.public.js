@@ -2,7 +2,9 @@ import { createRouter } from 'next-connect';
 
 import cacheControl from 'models/cache-control';
 import controller from 'models/controller.js';
+import ip from 'models/ip.js';
 import subscription from 'models/subscription.js';
+import turnstile from 'models/turnstile.js';
 import validator from 'models/validator.js';
 
 export default createRouter()
@@ -14,7 +16,7 @@ export default createRouter()
   .delete(deleteValidationHandler, deleteHandler)
   .handler(controller.handlerOptions);
 
-function postValidationHandler(request, response, next) {
+async function postValidationHandler(request, response, next) {
   const cleanBodyValues = validator(request.body, {
     email: 'required',
     frequency: 'optional',
@@ -22,6 +24,13 @@ function postValidationHandler(request, response, next) {
   });
 
   request.body = cleanBodyValues;
+
+  // Fase 0A, Item 2: com `TURNSTILE_SECRET_KEY` configurada, o token é
+  // obrigatório e verificado; sem a chave (dev), a verificação é pulada.
+  await turnstile.verify({
+    turnstile_token: cleanBodyValues.turnstile_token,
+    remoteip: ip.extractFromRequest(request),
+  });
 
   return next();
 }

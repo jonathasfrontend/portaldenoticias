@@ -64,6 +64,17 @@ async function createCheckout(currentUser, postedCheckout) {
     });
   }
 
+  // O provider `dev` aprova o pagamento na hora (entitlement imediata). Em
+  // produção isso significa assinatura paga sem pagamento — SEC-003.
+  if (provider === 'dev' && process.env.NODE_ENV === 'production') {
+    throw new ServiceError({
+      message: 'O provider de desenvolvimento não pode ser usado em produção.',
+      action: 'Configure um gateway de pagamento real antes de habilitar a assinatura.',
+      errorLocationCode: 'MODEL:BILLING:CREATE_CHECKOUT:DEV_PROVIDER_IN_PRODUCTION',
+      statusCode: 503,
+    });
+  }
+
   const providerRef = `${provider}_${crypto.randomUUID()}`;
 
   // No provider de desenvolvimento o pagamento é considerado aprovado na hora;
