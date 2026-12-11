@@ -1086,7 +1086,7 @@ describe('POST /api/v1/contents', () => {
       expect.soft(responseBody.status_code).toBe(400);
       expect(responseBody.name).toBe('ValidationError');
       expect(responseBody.message).toBe(
-        '"status" deve possuir um dos seguintes valores: "draft", "published", "deleted", "firewall".',
+        '"status" deve possuir um dos seguintes valores: "draft", "in_review", "scheduled", "published", "corrected", "deleted", "firewall".',
       );
       expect(responseBody.action).toBe('Ajuste os dados enviados e tente novamente.');
       expect(uuidVersion(responseBody.error_id)).toBe(4);
@@ -1108,7 +1108,7 @@ describe('POST /api/v1/contents', () => {
       expect.soft(responseBody.status_code).toBe(400);
       expect(responseBody.name).toBe('ValidationError');
       expect(responseBody.message).toBe(
-        '"status" deve possuir um dos seguintes valores: "draft", "published", "deleted", "firewall".',
+        '"status" deve possuir um dos seguintes valores: "draft", "in_review", "scheduled", "published", "corrected", "deleted", "firewall".',
       );
       expect(responseBody.action).toBe('Ajuste os dados enviados e tente novamente.');
       expect(uuidVersion(responseBody.error_id)).toBe(4);
@@ -1130,7 +1130,7 @@ describe('POST /api/v1/contents', () => {
       expect.soft(responseBody.status_code).toBe(400);
       expect(responseBody.name).toBe('ValidationError');
       expect(responseBody.message).toBe(
-        '"status" deve possuir um dos seguintes valores: "draft", "published", "deleted", "firewall".',
+        '"status" deve possuir um dos seguintes valores: "draft", "in_review", "scheduled", "published", "corrected", "deleted", "firewall".',
       );
       expect(responseBody.action).toBe('Ajuste os dados enviados e tente novamente.');
       expect(uuidVersion(responseBody.error_id)).toBe(4);

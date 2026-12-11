@@ -160,11 +160,21 @@ async function postHandler(request, response) {
   secureInputValues.owner_id = userTryingToCreate.id;
   secureInputValues.id = uuidV4();
 
-  content.validateStatusTransition(
-    { status: 'draft', type: secureInputValues.type, owner_id: userTryingToCreate.id },
-    secureInputValues,
-    userTryingToCreate,
-  );
+  // A criação não é uma transição de status: quem cria define o estado
+  // inicial. Para `type=news`, `published`/`scheduled` exigem o papel que
+  // conclui o fluxo (editor); repórter cria `draft`/`in_review`. Conteúdo
+  // comunitário mantém o fluxo atual (publicado direto).
+  if (
+    secureInputValues.type === 'news' &&
+    ['published', 'scheduled'].includes(secureInputValues.status) &&
+    !authorization.can(userTryingToCreate, 'publish:content')
+  ) {
+    throw new ForbiddenError({
+      message: 'Apenas editores podem criar notícias já publicadas ou agendadas.',
+      action: 'Crie como rascunho ou envie para revisão; um editor conclui o fluxo.',
+      errorLocationCode: 'CONTROLLER:CONTENT:POST_HANDLER:NEWS_INITIAL_STATUS_FORBIDDEN',
+    });
+  }
 
   const transaction = await database.transaction();
 
