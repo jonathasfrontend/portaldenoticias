@@ -1,0 +1,151 @@
+# Plano de Correção
+
+**Status:** plano aprovado e **P0 executado** (11/12/2026), com as decisões registradas abaixo. P1–P3 permanecem propostos.
+
+### Decisões registradas na execução do P0
+
+1. **Notificações:** escopo mantido em **web push** (PRD); central in-app segue fora do escopo.
+2. **Paywall:** client-side permanece como **risco aceito documentado** até P2; bots verem o texto integral é intencional (SEO).
+3. **Turnstile:** verificação server-side **opcional** — valida via siteverify quando `TURNSTILE_SECRET_KEY` está configurada; pulada em dev sem chave (`models/turnstile.js`).
+4. **Billing provider `dev`:** bloqueado em `NODE_ENV=production` (503) — local segue funcional.
+5. **Gateway real e deploy do worker:** adiados para P1/P2 (decisão de negócio/ops).
+
+### Resultado da execução do P0
+
+| Item | Entregue |
+|---|---|
+| P0.5 Segurança | `infra/jobs.js` fail-closed em produção; `cache-control.privateMaxAge` aplicado a `/api/v1/analytics/editorial`; `models/turnstile.js` + verificação em `POST /api/v1/subscriptions`; guard de banco local em `migration:run`/`seed` (`infra/scripts/guard-local-db.js`); `next@15.5.29`, `joi@17.13.9`, `cookie@0.7.2` + `npm audit fix` (**críticas 2→0, altas 17→4**, restantes dependem de majors); VAPID geradas no `.env` local |
+| P0.1/P0.2 Painel/fila | `/painel` renderiza `<EditorialPanel />` com `DefaultLayout`; `SegmentedControl` (substitui `TabNav.Item`); aba Publicadas via `?status=published`; fila devolve `body`; whitelist de status na rota; seção real, datas/labels PT-BR, erro visível, loading por linha, links SPA |
+| P0.3 Editor | Ações **Salvar rascunho / Enviar para revisão / Publicar / Agendar** (SchedulePicker dentro do editor); campos editoriais (kind, editoria, capa+alt, legenda, crédito, subtítulo, resumo, plantão, prioridade, `type=news`) para quem tem papel na redação; `SchedulePicker` solto removido de `/publicar` |
+| P0.4 Push | `PushSubscribe` compacto no header; detecção de inscrição ao montar; feedback para `unconfigured/denied/error` (fim do botão mudo) |
+| Validação | lint 0 · **unit 297/297** (30 arquivos, 17 testes novos) · build PASS 50 páginas · smoke `/`, `/painel`, `/api/v1/status` = 200 |
+
+**Não executado nesta passada (dependências/decisões):** rate limit ativo em produção (config de ambiente no deploy), paywall server-side (P2), worker em produção (P1.3), nodemailer/node-pg-migrate majors (P2), integração E2E do fluxo editorial (exige suíte de integração, destrutiva ao banco local).
+
+---
+
+# Plano original (referência)
+
+**Status original:** plano proposto — execução dependia de autorização.
+**Princípio:** primeiro destravar o produto e fechar exposições; depois completar o fluxo editorial; por fim polimento e escala. Cada tarefa lista IDs do catálogo (`03_CATALOGO_DE_BUGS.md`), esforço (S ≤ 0,5 d, M ≤ 1 d, L ≥ 2 d), critérios de aceite e testes.
+
+---
+
+## Fase P0 — Destravar produto e fechar exposições (≈ 3–4 dias)
+
+### P0.1 — Painel editorial funcional
+
+- **Corrige:** BUG-001, BUG-002, BUG-019, BUG-020, BUG-021, BUG-033, BUG-034.
+- **Trabalho:** `<EditorialPanel />` em `/painel`; substituir `TabNav.Item` por navegação suportada; `DefaultLayout` + `Head`; `router.replace` em `useEffect`; editoria real por `section_id`; textos/datas PT-BR; links com NextLink.
+- **Aceite:** `/painel` abre com usuário editorial; abas trocam; itens mostram editoria e data corretas.
+- **Teste:** teste de componente do painel + screenshot smoke.
+
+### P0.2 — Fila editorial com dados corretos
+
+- **Corrige:** BUG-004, BUG-005, BUG-006, BUG-030.
+- **Trabalho:** `findEditorialQueue` inclui `body`; aba Publicadas consumida por parâmetro próprio (ou endpoint por status); restringir status válidos na rota.
+- **Aceite:** revisor lê o texto; conteúdo da UI (`content`) aparece na fila; Publicadas lista publicadas.
+
+### P0.3 — Editor com status e campos editoriais
+
+- **Corrige:** BUG-003, BUG-008, BUG-012.
+- **Trabalho:** ações “Salvar rascunho / Enviar para revisão / Publicar / Agendar”; campos capa (URL + alt), legenda, crédito, subtítulo, resumo, editoria, tipo (`news`), `kind` quando o papel permitir; `SchedulePicker` conectado ao payload.
+- **Aceite:** repórter salva draft; editor publica; agendamento cria `scheduled_at`; capa exige alt (feedback).
+- **Teste:** teste de componente do editor + integração do fluxo completo.
+
+### P0.4 — Notificações sem quebrar o header
+
+- **Corrige:** BUG-009, BUG-010, BUG-011 (+ `MISS-006` parcial).
+- **Trabalho:** mover bloco para local adequado (menu/perfil) ou compactar para ícone+botão no header; detectar inscrição no mount; feedback para `unsupported`/`denied`/erro; configurar VAPID no ambiente.
+- **Aceite:** header íntegro em mobile; clique dá retorno em todos os estados; inscrição persiste após reload.
+- **Decisão do Jonathas:** se a central in-app entra no escopo (`MISS-007`) — projeto separado.
+
+### P0.5 — Exposições fechadas
+
+- **Corrige:** SEC-004, SEC-005, SEC-006, SEC-007 (parcial), SEC-008 (parcial).
+- **Trabalho:** `CRON_SECRET` fail-closed + jobs POST-only; `privateMaxAge()` para endpoints autenticados; guard de ambiente em `migration:run`/`seed`; bump de `next@15.5.29`, `joi@17.13.9`, `cookie`, `nanoid`, `lodash`; ativar `rateLimitPaths` no ambiente de produção.
+- **Aceite:** rotas de job respondem 403 sem segredo; métricas não emitem `public, s-maxage`; scripts recusam host de produção sem `--force`; `npm audit` sem críticas.
+
+### P0.6 — Decisões necessárias antes de P1 (não são código)
+
+- Paywall: manter client-side (assumir vazamento) ou truncar no server (`SEC-001`)?
+- Turnstile: validar no server ou documentar regra de edge (`SEC-002`)?
+- Provider `dev`: bloquear fora de desenvolvimento (`SEC-003`)?
+- Gateway de pagamento real (`MISS-014`) — decisão de negócio.
+
+---
+
+## Fase P1 — Completar o fluxo editorial e operação (≈ 5–7 dias)
+
+### P1.1 — Revisão real
+
+- **Corrige:** BUG-007, BUG-029, BUG-032 + `MISS-005`.
+- **Trabalho:** link “ver matéria” funcional para não publicado (rota de preview autenticada ou render inline do `body`); tratamento de erro do SWR; loading por linha; endpoint de revisões (leitura) e exibição de histórico/diff simples.
+- **Aceite:** revisor lê, aprova ou devolve; histórico de revisões visível.
+
+### P1.2 — Home builder
+
+- **Corrige:** BUG-013, BUG-022 + `MISS-004`.
+- **Trabalho:** tela de slots editoriais (hero/highlights) no painel; `HeroCard` com título e link; unificar plantão (uma faixa, linkada, com `aria-live` única); filtro de `type` em `homeSlot.findAll`.
+- **Aceite:** editor fixa manchete; home mostra hero clicável; anúncio não ocupa slot editorial.
+
+### P1.3 — Worker e observabilidade em produção
+
+- **Corrige:** ARCH-002, ARCH-003, ARCH-004 + `MISS-015/016`.
+- **Trabalho:** host do worker (contêiner/VPS) com healthcheck; fila com reset do singleton; alertas com webhook configurado e teste real; monitorar jobs que esgotam retries.
+- **Aceite:** `publishScheduled` publica e revalida (`PERF-003`); alerta chega no canal em falha simulada.
+
+### P1.4 — Banco e consultas
+
+- **Corrige:** PERF-001, PERF-003, PERF-002 (mitigação).
+- **Trabalho:** índices compostos (ranking/feed/follows/entitlements); `publishScheduled` em um UPDATE + revalidação em lote; série de métricas agregada (ou job pré-agregando).
+- **Aceite:** EXPLAIN das consultas principais usa índice; painel de métricas responde < 1 s com dados de teste.
+
+---
+
+## Fase P2 — Produto e polimento (≈ 1–2 semanas)
+
+| Tarefa                                                                                                                   | Corrige                                     | Esforço |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- | ------- |
+| Live blog: montar `LiveBlogFeed`, editor de posts, validação de status/dono                                              | BUG-023, BUG-042, MISS-008                  | M       |
+| Newsletter: formulário visível, frequência no digest, rotação de token, remetente configurável, relatório de envio       | MISS-009                                    | M       |
+| Correções: formulário para autor/editor; status `corrected` legível com nota                                             | BUG-018, BUG-024, MISS-012                  | M       |
+| Gestão de editorias/tags: rotas de escrita + UI; página de tag                                                           | MISS-011                                    | M–L     |
+| 2FA: gerar segredo/QR no server, tela de ativação, desativar com senha, rate limit distribuído                           | SEC-009, MISS-010                           | M–L     |
+| Busca: preservar `section` na paginação/submit; filtrar `ad` em busca/perfil                                             | BUG-025, BUG-027                            | S       |
+| RBAC de páginas derivado da API; mensagens de erro exibidas                                                              | BUG-014, BUG-015, BUG-016, BUG-017, BUG-026 | M       |
+| Paywall server-side + bot verificado (se decidido em P0.6)                                                               | SEC-001                                     | M       |
+| Turnstile server-side (se decidido em P0.6)                                                                              | SEC-002                                     | S–M     |
+| A11y manual: skip link, aria states, contraste, teclado no editor; Turnstile por tema                                    | BUG-038/039/040 + UX                        | M       |
+| Metadados: home, canonical, og:image:alt                                                                                 | BUG-036/037                                 | S       |
+| Duplicações: consolidar “Recentes”; remover componentes mortos                                                           | ARCH-005, ARCH-006                          | M       |
+| Endurecimentos: push endpoint (SEC-010), live (SEC-011), IP (SEC-012), cookie (SEC-013), SW (SEC-014), webhook (SEC-015) | SEC                                         | M       |
+
+---
+
+## Fase P3 — Escala, medição e dívida (contínua)
+
+- Push em lote via fila (PERF-004); CLS do hero e do A/B (PERF-005/006).
+- Lighthouse baseline (home + matéria) e bundle por rota; metas ≥ 90.
+- Extração de `editorial`/`ranking` de `models/content.js`; validação única de status.
+- Contrato tipado compartilhado frontend↔API para conteúdo editorial.
+- Revisar CSP para reduzir `unsafe-inline` (nonces em rotas dinâmicas ou hashes).
+- Documentar schema vigente e ADRs das fases 2/3 em `01-arquitetura.md`.
+
+---
+
+## Dependências e riscos
+
+| Risco                                  | Mitigação                                                                          |
+| -------------------------------------- | ---------------------------------------------------------------------------------- |
+| Migrations de índice em produção       | `CREATE INDEX CONCURRENTLY`; janela de baixo tráfego; rollback documentado         |
+| Atualização de `next` 15.3.2 → 15.5.29 | Rodar suíte completa (unit + integração + build) em branch; validar middleware/CSP |
+| Mudança do formulário de editor        | Feature flag por papel; rollout gradual; testes de componente antes do merge       |
+| Worker novo no deploy                  | Healthcheck + alerta; rodar em paralelo com rotas de fallback por 1 semana         |
+| Cache privado em métricas              | Sem impacto público (endpoint autenticado); monitorar hit-rate do CDN              |
+
+## Ordem de execução sugerida
+
+1. P0.5 (segurança básica) → 2. P0.1/P0.2 (painel) → 3. P0.3 (editor) → 4. P0.4 (push) → 5. P1.4 (banco) → 6. P1.1 → 7. P1.2 → 8. P1.3 → 9. P2 por prioridade → 10. P3 contínuo.
+
+Critério de “pronto” por fase: build/lint/unit verdes, integração rodada em banco local, testes novos dos itens entregues, e **navegação manual** das jornadas do `04_AUDITORIA_UX_UI.md` sem erros no console.
