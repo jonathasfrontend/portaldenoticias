@@ -988,7 +988,7 @@ describe('GET /api/v1/contents/[username]', () => {
         amount: defaultTabCashForAdCreation,
       });
 
-      const adContent = await orchestrator.createContent({
+      await orchestrator.createContent({
         owner_id: firstUser.id,
         title: 'Ad Content',
         body: relevantBody,
@@ -1001,27 +1001,8 @@ describe('GET /api/v1/contents/[username]', () => {
 
       expect.soft(response.status).toBe(200);
 
-      expect(responseBody).toStrictEqual([
-        {
-          id: adContent.id,
-          owner_id: firstUser.id,
-          parent_id: null,
-          slug: 'ad-content',
-          title: 'Ad Content',
-          status: 'published',
-          type: 'ad',
-          source_url: null,
-          created_at: adContent.created_at.toISOString(),
-          updated_at: adContent.updated_at.toISOString(),
-          published_at: adContent.published_at.toISOString(),
-          deleted_at: null,
-          owner_username: firstUser.username,
-          tabcoins: 1,
-          tabcoins_credit: 0,
-          tabcoins_debit: 0,
-          children_deep_count: 0,
-        },
-      ]);
+      // Anúncio não é conteúdo editorial: não aparece no perfil (BUG-027).
+      expect(responseBody).toStrictEqual([]);
 
       const responseLinkHeader = parseLinkHeader(response.headers.get('Link'));
       expect(responseLinkHeader.first.url).toBe(
