@@ -1,6 +1,19 @@
 # Plano de Correção
 
-**Status:** plano aprovado; **P0, P1 e P2.1 executados**. P2.2, P2.3 e P3 permanecem propostos.
+**Status:** plano aprovado; **P0, P1, P2.1 e P2.2 executados**. P2.3 e P3 permanecem propostos.
+
+### Resultado da execução do P2.2 — Recursos editoriais sem UI (12/12/2026)
+
+| Grupo      | Entregue                                                                                                                                                                                                                                |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ---------------------------------------------------- |
+| Live blog  | `is_live` (migration aditiva) + checkbox no editor; `LiveBlogFeed` montado na matéria quando ativa; POST de entrada restrito a `news` publicada/corrigida e ao dono ou `review:content` (case novo no `can()`); GET público inalterado. |
+| Newsletter | `NewsletterForm` no rodapé de todas as páginas públicas; digest respeita `frequency` (weekly = segunda com janela de 7 dias e assunto próprio); falhas de envio logadas com e-mail mascarado; remetente via `NEWSLETTER_FROM`.          |
+| Correções  | `CorrectionForm` na página da matéria para autor ou `update:content:others`; alimenta o `CorrectionBlock` existente.                                                                                                                    |
+| Editorias  | `POST /api/v1/sections` e `PATCH /api/v1/sections/[id]` gated `manage:sections`; slug imutável; página `/painel/editorias` (criar, renomear, reordenar).                                                                                |
+| Tags       | `GET/POST /api/v1/tags` + `GET/PUT` de tags por conteúdo; redação cria tags on-demand ao vincular; campo no editor com prefill; página `/tag/[slug]` alimentada.                                                                        |
+| Validação  | lint 0 · unit **271/271** · ui **73/73** · build PASS · integração **664+** em 3 blocos · smoke `/`, `/busca`, `/painel`, `/painel/editorias`, `/api/v1/status                                                                          | tags | sections`= 200. Migration`is_live` aplicada no Neon. |
+
+**Adiado para P2.3:** paywall server-side (decisão de modelo), 2FA hardening + tela, SEC-010..015, dedup, Lighthouse. MISS-002/003 (campos editoriais + `news` no formulário) já haviam sido entregues na P0 (`8c7ecda`).
 
 ### Resultado da execução do P2.1 — Confiança de leitura (12/12/2026)
 
