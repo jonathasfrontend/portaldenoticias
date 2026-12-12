@@ -6,6 +6,13 @@ function can(user, feature, resource) {
   validateUser(user);
   validateFeature(feature);
 
+  // `review:content` com recurso aceita o próprio dono da matéria mesmo sem a
+  // feature (repórter que a criou) — editor/chefe passam pela feature. Sem
+  // recurso, comporta-se como as demais: exige a feature.
+  if (feature === 'review:content' && resource?.owner_id) {
+    return user.id === resource.owner_id || user.features.includes('review:content');
+  }
+
   if (!user.features.includes(feature)) return false;
 
   switch (feature) {
@@ -90,6 +97,7 @@ function filterInput(user, feature, input, target) {
       section_id: input.section_id,
       embed_url: input.embed_url,
       variant: input.variant,
+      is_live: input.is_live,
       ...(can(user, 'publish:content')
         ? {
             scheduled_at: input.scheduled_at,
@@ -129,6 +137,7 @@ function filterInput(user, feature, input, target) {
       section_id: input.section_id,
       embed_url: input.embed_url,
       variant: input.variant,
+      is_live: input.is_live,
       ...(can(user, 'publish:content')
         ? {
             scheduled_at: input.scheduled_at,
