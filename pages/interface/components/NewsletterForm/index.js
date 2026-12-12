@@ -83,10 +83,12 @@ export default function NewsletterForm() {
         </FormControl>
 
         <FormControl sx={{ flex: '0 1 150px' }}>
-          <FormControl.Label>Frequência</FormControl.Label>
+          <FormControl.Label htmlFor="newsletter-frequency">Frequência</FormControl.Label>
           <Box
             as="select"
+            id="newsletter-frequency"
             name="frequency"
+            aria-label="Frequência do resumo"
             value={frequency}
             onChange={(event) => setFrequency(event.target.value)}
             sx={{
