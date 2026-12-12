@@ -7,6 +7,8 @@ export default function Pagination({ previousPage, nextPage, basePath }) {
 
   return (
     <Box
+      as="nav"
+      aria-label="Paginação"
       sx={{
         display: 'flex',
         width: '100%',
@@ -22,7 +24,7 @@ export default function Pagination({ previousPage, nextPage, basePath }) {
           Anterior
         </Link>
       ) : (
-        <Text color="fg.muted">
+        <Text color="fg.muted" role="link" aria-disabled="true">
           <ChevronLeftIcon size={16} />
           Anterior
         </Text>
@@ -34,7 +36,7 @@ export default function Pagination({ previousPage, nextPage, basePath }) {
           <ChevronRightIcon size={16} />
         </Link>
       ) : (
-        <Text color="fg.muted">
+        <Text color="fg.muted" role="link" aria-disabled="true">
           Próximo
           <ChevronRightIcon size={16} />
         </Text>

@@ -26,4 +26,12 @@ describe('Pagination', () => {
     expect(getByText('Anterior')).toHaveProperty('href', 'http://localhost:3000/recentes/comentarios/1');
     expect(getByText('Próximo')).toHaveProperty('href', 'http://localhost:3000/recentes/comentarios/3');
   });
+
+  it('anuncia itens desabilitados e a região de navegação', () => {
+    const { getByText, getByRole } = render(<Pagination basePath="/pagina" />);
+
+    expect(getByRole('navigation', { name: /paginação/i })).toBeTruthy();
+    expect(getByText('Anterior').closest('[aria-disabled="true"]')).not.toBeNull();
+    expect(getByText('Próximo').closest('[aria-disabled="true"]')).not.toBeNull();
+  });
 });

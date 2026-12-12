@@ -7,6 +7,22 @@ export default function DefaultLayout({ children, containerWidth = 'large', meta
   return (
     <Box sx={{ minHeight: '100vh', backgroundColor: 'canvas.default' }}>
       {metadata && <Head metadata={metadata} />}
+      <Box
+        as="a"
+        href="#conteudo"
+        sx={{
+          position: 'absolute',
+          left: '-9999px',
+          top: 0,
+          zIndex: 100,
+          py: 2,
+          px: 3,
+          backgroundColor: 'canvas.default',
+          color: 'fg.default',
+          '&:focus': { left: 0 },
+        }}>
+        Pular para o conteúdo
+      </Box>
       <Header />
       <BreakingBar />
       <Box sx={{ maxWidth: containerWidth, marginX: 'auto', width: '100%', px: [2, null, null, 4], pt: 3 }}>
@@ -14,6 +30,8 @@ export default function DefaultLayout({ children, containerWidth = 'large', meta
       </Box>
       <Box
         as="main"
+        id="conteudo"
+        tabIndex={-1}
         maxWidth={containerWidth}
         sx={{
           marginX: 'auto',
