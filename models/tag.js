@@ -23,7 +23,77 @@ async function findOneBySlug(slug) {
   return results.rows[0];
 }
 
-async function create(postedTag) {
+async function findAll() {
+  const query = {
+    text: `
+      SELECT
+        id,
+        slug,
+        name
+      FROM
+        tags
+      ORDER BY
+        name ASC
+      ;`,
+  };
+
+  const results = await database.query(query);
+  return results.rows;
+}
+
+async function findAllByContentId(contentId) {
+  const cleanValues = validator({ content_id: contentId }, { content_id: 'required' });
+
+  const query = {
+    text: `
+      SELECT
+        tags.id,
+        tags.slug,
+        tags.name
+      FROM
+        content_tags
+      INNER JOIN
+        tags ON tags.id = content_tags.tag_id
+      WHERE
+        content_tags.content_id = $1
+      ORDER BY
+        tags.name ASC
+      ;`,
+    values: [cleanValues.content_id],
+  };
+
+  const results = await database.query(query);
+  return results.rows;
+}
+
+async function removeContents(contentId, keepTagIds) {
+  const cleanValues = validator(
+    { content_id: contentId, keep_tag_ids: keepTagIds },
+    {
+      content_id: 'required',
+      keep_tag_ids: 'optional',
+    },
+  );
+
+  const query = {
+    text: `
+      DELETE FROM
+        content_tags
+      WHERE
+        content_id = $1
+        AND tag_id <> ALL($2)
+      RETURNING
+        content_id,
+        tag_id
+      ;`,
+    values: [cleanValues.content_id, cleanValues.keep_tag_ids ?? []],
+  };
+
+  const results = await database.query(query);
+  return results.rows;
+}
+
+async function create(postedTag, options = {}) {
   const cleanValues = validator(postedTag, {
     slug: 'required',
     name: 'required',
@@ -43,11 +113,11 @@ async function create(postedTag) {
     values: [cleanValues.slug, cleanValues.name],
   };
 
-  const results = await database.query(query);
+  const results = await database.query(query, options);
   return results.rows[0];
 }
 
-async function addContent(contentId, tagId) {
+async function addContent(contentId, tagId, options = {}) {
   const cleanValues = validator(
     { content_id: contentId, tag_id: tagId },
     {
@@ -72,12 +142,15 @@ async function addContent(contentId, tagId) {
     values: [cleanValues.content_id, cleanValues.tag_id],
   };
 
-  const results = await database.query(query);
+  const results = await database.query(query, options);
   return results.rows[0] ?? cleanValues;
 }
 
 export default Object.freeze({
   findOneBySlug,
+  findAll,
+  findAllByContentId,
   create,
   addContent,
+  removeContents,
 });

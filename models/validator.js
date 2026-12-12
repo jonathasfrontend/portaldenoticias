@@ -1102,6 +1102,22 @@ const schemas = {
     });
   },
 
+  tags: function () {
+    return Joi.object({
+      tags: Joi.array()
+        .items(Joi.string().trim().min(1).max(50))
+        .when('$required.tags', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  keep_tag_ids: function () {
+    return Joi.object({
+      keep_tag_ids: Joi.array()
+        .items(Joi.string().uuid({ version: 'uuidv4' }))
+        .when('$required.keep_tag_ids', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
   is_breaking: function () {
     return Joi.object({
       is_breaking: Joi.boolean()
