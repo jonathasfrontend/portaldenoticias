@@ -78,8 +78,8 @@ A auditoria de 11/12 está defasada em pontos-chave. O estado verificado no cód
 
 ### 6.1 Live blog
 
-- Migration aditiva `NNNN_add_is_live_to_contents`: `ALTER TABLE contents ADD COLUMN is_live BOOLEAN NOT NULL DEFAULT FALSE;`
-- Model `content.js`: `is_live` entra no insert/update/select (where clause de atributos), validado como boolean opcional; só aceita `true` de quem já pode editar conteúdo raiz (o mesmo gate de `is_breaking` em `authorization.filterInput`).
+- Migration aditiva `1766000000013_add_is_live_to_contents`: `ALTER TABLE contents ADD COLUMN is_live BOOLEAN NOT NULL DEFAULT FALSE;`
+- Model `content.js`: `is_live` entra no insert/update/select, validado como boolean opcional. Gate: campo base de `create:content`/`update:content` no `filterInput` (não exige `publish:content` como `is_breaking`), com o validator rejeitando `is_live: true` quando `type !== 'news'` — só a redação cria `news`, o que fecha o campo para usuário comum sem tocar no `can()`.
 - Editor: checkbox "Cobertura ao vivo" no grupo editorial (visível para `canEditEditorial`); payload envia `is_live` como os outros campos restritos.
 - Página da matéria (`[username]/[slug]/index.public.js`): quando `content.is_live` e status `published|corrected`, renderiza `<LiveBlogFeed content={...} />` após o corpo; `CorrectionBlock` e demais blocos não mudam.
 - **Fix de autorização no POST live:** hoje o POST usa `canRequest('review:content')` (sem recurso) e aceita post em conteúdo de **qualquer dono e qualquer status**. O POST passa a exigir, além de existir:
