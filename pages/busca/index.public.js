@@ -4,6 +4,7 @@ import useSWR from 'swr';
 
 import { Box, Button, DefaultLayout, FormControl, Heading, SearchResults, TextInput } from '@/TabNewsUI';
 import { SearchIcon } from '@/TabNewsUI/icons';
+import buildSearchUrl from 'pages/interface/utils/search-url';
 
 export default function SearchPage() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export default function SearchPage() {
       return;
     }
 
-    router.push(`/busca?q=${encodeURIComponent(trimmedTerm)}`);
+    router.push(buildSearchUrl(trimmedTerm, { section: sectionSlug }));
   }
 
   return (
@@ -68,7 +69,13 @@ export default function SearchPage() {
         </Button>
       </Box>
 
-      <SearchResults query={query} contents={results} pagination={pagination} isLoading={Boolean(query) && isLoading} />
+      <SearchResults
+        query={query}
+        section={sectionSlug}
+        contents={results}
+        pagination={pagination}
+        isLoading={Boolean(query) && isLoading}
+      />
     </DefaultLayout>
   );
 }

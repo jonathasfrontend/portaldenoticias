@@ -2,8 +2,9 @@ import { truncate } from '@tabnews/helpers';
 
 import { Box, Heading, Label, Link, PastTime, Text } from '@/TabNewsUI';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/TabNewsUI/icons';
+import buildSearchUrl from 'pages/interface/utils/search-url';
 
-export default function SearchResults({ query, contents, pagination, isLoading }) {
+export default function SearchResults({ query, section, contents, pagination, isLoading }) {
   if (isLoading) {
     return (
       <Text as="p" sx={{ color: 'fg.muted' }}>
@@ -67,7 +68,7 @@ export default function SearchResults({ query, contents, pagination, isLoading }
 
       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 4, mt: 4 }}>
         {pagination.previousPage ? (
-          <Link href={buildPageUrl(query, pagination.previousPage)}>
+          <Link href={buildSearchUrl(query, { section, page: pagination.previousPage })}>
             <ChevronLeftIcon size={16} /> Anterior
           </Link>
         ) : (
@@ -77,7 +78,7 @@ export default function SearchResults({ query, contents, pagination, isLoading }
         )}
 
         {pagination.nextPage ? (
-          <Link href={buildPageUrl(query, pagination.nextPage)}>
+          <Link href={buildSearchUrl(query, { section, page: pagination.nextPage })}>
             Próximo <ChevronRightIcon size={16} />
           </Link>
         ) : (
@@ -88,10 +89,6 @@ export default function SearchResults({ query, contents, pagination, isLoading }
       </Box>
     </Box>
   );
-}
-
-function buildPageUrl(query, page) {
-  return `/busca?q=${encodeURIComponent(query)}&page=${page}`;
 }
 
 function stripMarkdown(text) {
