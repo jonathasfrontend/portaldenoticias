@@ -44,7 +44,7 @@ async function findAll() {
       INNER JOIN
         users ON users.id = contents.owner_id
       WHERE
-        contents.status = 'published'
+        contents.status IN ('published', 'corrected')
         AND (home_slots.expires_at IS NULL OR home_slots.expires_at > now())
       ORDER BY
         home_slots.position ASC,
@@ -73,7 +73,7 @@ async function findBreaking() {
         users ON users.id = contents.owner_id
       WHERE
         contents.is_breaking = true
-        AND contents.status = 'published'
+        AND contents.status IN ('published', 'corrected')
       ORDER BY
         contents.published_at DESC
       LIMIT 5
@@ -95,7 +95,7 @@ async function set(postedSlot, options = {}) {
   const contentFound = await content.findOne({
     where: {
       id: cleanValues.content_id,
-      status: 'published',
+      status: ['published', 'corrected'],
     },
   });
 

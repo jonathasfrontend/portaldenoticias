@@ -52,7 +52,7 @@ async function getHandler(request, response) {
     strategy: request.query.strategy,
     where: {
       parent_id: request.query.with_children ? undefined : null,
-      status: 'published',
+      status: ['published', 'corrected'],
       type: ['content', 'news'],
       $not_null: request.query.with_root === false ? ['parent_id'] : undefined,
     },

@@ -1385,7 +1385,7 @@ async function findBreaking() {
       INNER JOIN
         users ON users.id = contents.owner_id
       WHERE
-        contents.status = 'published'
+        contents.status IN ('published', 'corrected')
         AND contents.is_breaking = true
       ORDER BY
         contents.published_at DESC

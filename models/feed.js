@@ -66,7 +66,7 @@ async function findFeed(userId, values = {}, options = {}) {
         get_content_balance_credit_debit(contents.id) tabcoins_count ON true
       WHERE
         contents.parent_id IS NULL
-        AND contents.status = 'published'
+        AND contents.status IN ('published', 'corrected')
         AND contents.type != 'ad'
         AND (
           contents.owner_id IN (

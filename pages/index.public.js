@@ -91,7 +91,7 @@ export const getStaticProps = getStaticPropsRevalidate(async () => {
     strategy: 'relevant',
     where: {
       parent_id: null,
-      status: 'published',
+      status: ['published', 'corrected'],
     },
     attributes: {
       exclude: ['body'],

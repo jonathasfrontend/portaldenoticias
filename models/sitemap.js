@@ -18,7 +18,7 @@ async function findPublishedContents() {
         corrections ON corrections.content_id = contents.id
       WHERE
         contents.parent_id IS NULL
-        AND contents.status = 'published'
+        AND contents.status IN ('published', 'corrected')
         AND contents.type IN ('content', 'news')
       GROUP BY
         contents.id,

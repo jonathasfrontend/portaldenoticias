@@ -46,7 +46,7 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
   const results = await content.findWithStrategy({
     strategy: 'new',
     where: {
-      status: 'published',
+      status: ['published', 'corrected'],
     },
     page: context.params.page,
     per_page: context.params.per_page,

@@ -22,12 +22,10 @@ export default function Page({ usersCreated, rootContentPublished, childContentP
 
   const votesAmount = votes.votesGraph.edges.reduce((acc, curr) => acc + (curr.value || 0), 0);
 
-  const {
-    data: { body: statusObject },
-    isLoading: statusObjectIsLoading,
-  } = useSWR('/api/v1/status', {
+  const { data: statusData, isLoading: statusObjectIsLoading } = useSWR('/api/v1/status', {
     refreshInterval: 1000 * 10,
   });
+  const statusObject = statusData?.body;
 
   return (
     <DefaultLayout metadata={{ title: 'Estatísticas e Status do Site' }}>

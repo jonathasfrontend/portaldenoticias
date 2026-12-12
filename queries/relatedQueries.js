@@ -101,7 +101,7 @@ async function findRelated(contentId, options = {}) {
         WHERE
           contents.id != $1
           AND contents.parent_id IS NULL
-          AND contents.status = 'published'
+          AND contents.status IN ('published', 'corrected')
           AND contents.type IN ('content', 'news')
           AND contents.published_at > NOW() - INTERVAL '30 days'
         ORDER BY
@@ -135,7 +135,7 @@ async function findRelated(contentId, options = {}) {
         WHERE
           contents.id != $1
           AND contents.parent_id IS NULL
-          AND contents.status = 'published'
+          AND contents.status IN ('published', 'corrected')
           AND contents.type IN ('content', 'news')
         ORDER BY
           ${rankingQueries.getScoreExpression('contents')} DESC,

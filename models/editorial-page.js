@@ -46,7 +46,7 @@ async function findEditorialPage({ entityType, slug, page }) {
     where: {
       ...(entityType === 'tag' ? { tag_id: entityFound.id } : { section_id: entityFound.id }),
       parent_id: null,
-      status: 'published',
+      status: ['published', 'corrected'],
       type: ['content', 'news'],
     },
     attributes: {

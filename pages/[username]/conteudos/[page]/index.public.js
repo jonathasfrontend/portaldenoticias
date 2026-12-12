@@ -73,7 +73,7 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
       where: {
         parent_id: null,
         owner_id: secureUserFound.id,
-        status: 'published',
+        status: ['published', 'corrected'],
         type: ['content', 'news'],
       },
       attributes: {

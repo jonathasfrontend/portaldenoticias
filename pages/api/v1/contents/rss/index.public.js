@@ -21,7 +21,7 @@ async function handleRequest(request, response) {
     strategy: 'new',
     where: {
       parent_id: null,
-      status: 'published',
+      status: ['published', 'corrected'],
       type: ['content', 'news'],
     },
     page: 1,

@@ -43,7 +43,7 @@ async function postHandler(request, response) {
     where: {
       owner_username: request.query.username,
       slug: request.query.slug,
-      status: 'published',
+      status: ['published', 'corrected'],
     },
   });
 

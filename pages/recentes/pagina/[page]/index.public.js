@@ -53,7 +53,7 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
     strategy: 'new',
     where: {
       parent_id: null,
-      status: 'published',
+      status: ['published', 'corrected'],
       type: ['content', 'news'],
     },
     attributes: {

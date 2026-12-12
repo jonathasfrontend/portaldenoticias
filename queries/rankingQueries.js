@@ -22,7 +22,7 @@ const rankedContent = `
         LEFT JOIN get_content_balance_credit_debit(contents.id) tabcoins_count ON true
         WHERE
             parent_id IS NULL
-            AND status = 'published'
+            AND status IN ('published', 'corrected')
             AND published_at > NOW() - INTERVAL '7 days'
             AND type != 'ad'
         UNION
