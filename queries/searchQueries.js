@@ -34,6 +34,7 @@ const searchContent = `
       users ON users.id = contents.owner_id
     WHERE
       contents.status IN ('published', 'corrected')
+      AND contents.type <> 'ad'
       AND contents.parent_id IS NULL
       AND (
         contents.search_tsv @@ websearch_to_tsquery('portuguese', $1)

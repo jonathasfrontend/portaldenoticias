@@ -74,6 +74,7 @@ async function findBreaking() {
       WHERE
         contents.is_breaking = true
         AND contents.status IN ('published', 'corrected')
+        AND contents.type <> 'ad'
       ORDER BY
         contents.published_at DESC
       LIMIT 5
@@ -105,6 +106,22 @@ async function set(postedSlot, options = {}) {
       action: `Publique o conteúdo antes de fixá-lo na capa.`,
       stack: new Error().stack,
       errorLocationCode: 'MODEL:HOME_SLOT:SET:CONTENT_NOT_PUBLISHED',
+      statusCode: 422,
+      key: 'content_id',
+    });
+  }
+
+  const isAdSlot = cleanValues.slot_key.startsWith('ad_');
+  const isAdContent = contentFound.type === 'ad';
+
+  if (isAdSlot !== isAdContent) {
+    throw new ValidationError({
+      message: isAdSlot
+        ? `O slot "${cleanValues.slot_key}" é um espaço publicitário e só aceita conteúdo do tipo "ad".`
+        : `O slot "${cleanValues.slot_key}" é um espaço editorial e não aceita conteúdo do tipo "ad".`,
+      action: isAdSlot ? `Use um conteúdo do tipo "ad".` : `Use um conteúdo editorial ("content" ou "news").`,
+      stack: new Error().stack,
+      errorLocationCode: 'MODEL:HOME_SLOT:SET:SLOT_CONTENT_TYPE_MISMATCH',
       statusCode: 422,
       key: 'content_id',
     });

@@ -39,6 +39,7 @@ async function getHandler(request, response) {
       parent_id: request.query.with_children === false ? null : undefined,
       owner_username: request.query.username,
       status: ['published', 'corrected'],
+      type: ['content', 'news'],
       $not_null: request.query.with_root === false ? ['parent_id'] : undefined,
     },
     page: request.query.page,
