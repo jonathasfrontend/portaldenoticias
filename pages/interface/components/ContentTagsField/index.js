@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { FormControl, TextInput } from '@/TabNewsUI';
 
@@ -9,11 +9,13 @@ export function parseTagsInput(tagsString) {
     .filter(Boolean);
 }
 
-// Campo de tags da matéria (P2.2): prefill via GET do conteúdo e payload
-// simples de nomes separados por vírgula. O envio (PUT) acontece no submit
-// do conteúdo, depois da resposta 200/201.
+// Campo de tags da matéria (P2.2): prefill via GET do conteúdo (única fonte —
+// o EditMode não carrega) e payload simples de nomes separados por vírgula.
+// O envio (PUT) acontece no submit do conteúdo, depois da resposta 200/201.
 export default function ContentTagsField({ content, value, onChange, errorObject }) {
-  const [prefilled, setPrefilled] = useState(false);
+  const prefilledRef = useRef(false);
+  const latestValueRef = useRef(value);
+  latestValueRef.current = value;
 
   const contentId = content?.id;
   const ownerUsername = content?.owner_username;
@@ -21,7 +23,7 @@ export default function ContentTagsField({ content, value, onChange, errorObject
 
   useEffect(() => {
     async function loadTags() {
-      if (!contentId || !ownerUsername || !contentSlug || prefilled) return;
+      if (!contentId || !ownerUsername || !contentSlug || prefilledRef.current) return;
 
       try {
         const response = await fetch(`/api/v1/contents/${ownerUsername}/${contentSlug}/tags`);
@@ -30,13 +32,15 @@ export default function ContentTagsField({ content, value, onChange, errorObject
 
         const tags = await response.json();
 
-        if (Array.isArray(tags) && tags.length > 0 && !value) {
+        // Só preenche se o usuário não digitou nada enquanto o fetch voava
+        // (latestValueRef guarda o valor mais recente do pai).
+        if (Array.isArray(tags) && tags.length > 0 && !latestValueRef.current) {
           onChange(tags.map((tag) => tag.name).join(', '));
         }
       } catch {
         // Prefill é best-effort: falha não bloqueia a edição.
       } finally {
-        setPrefilled(true);
+        prefilledRef.current = true;
       }
     }
 

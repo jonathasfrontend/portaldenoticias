@@ -34,6 +34,7 @@ async function findAll() {
         tags
       ORDER BY
         name ASC
+      LIMIT 200
       ;`,
   };
 

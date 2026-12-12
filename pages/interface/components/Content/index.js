@@ -1,4 +1,4 @@
-import { isTrustedDomain } from '@tabnews/helpers';
+﻿import { isTrustedDomain } from '@tabnews/helpers';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
@@ -367,31 +367,6 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
   useEffect(() => {
     setTitlePlaceholder(randomTitlePlaceholder());
   }, []);
-
-  // Tags da matéria (P2.2): prefill a partir do endpoint do conteúdo quando
-  // o modo de edição é de conteúdo existente.
-  useEffect(() => {
-    async function loadTags() {
-      if (!canEditEditorial || !contentObject?.id || contentObject?.parent_id) return;
-
-      try {
-        const response = await fetch(`/api/v1/contents/${contentObject.owner_username}/${contentObject.slug}/tags`);
-
-        if (!response.ok) return;
-
-        const tags = await response.json();
-
-        if (Array.isArray(tags) && tags.length > 0) {
-          setNewData((currentData) => ({ ...currentData, tags: tags.map((tag) => tag.name).join(', ') }));
-        }
-      } catch {
-        // Prefill é best-effort: falha não bloqueia a edição.
-      }
-    }
-
-    loadTags();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contentObject?.id]);
 
   const handleSubmit = useCallback(
     async (event, action = 'published') => {

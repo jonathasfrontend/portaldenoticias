@@ -144,4 +144,37 @@ describe('Painel de editorias', () => {
       ),
     );
   });
+
+  it('reordena editoria via PATCH de posição', async () => {
+    state.features = ['manage:sections'];
+    state.swrData = [{ id: 's-1', slug: 'politica', name: 'Política', position: 2, parent_id: null }];
+
+    const fetchMock = vi.fn((url, options) => {
+      if (options?.method === 'PATCH') {
+        const body = JSON.parse(options.body);
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve({ id: 's-1', slug: 'politica', name: 'Política', position: body.position }),
+        });
+      }
+
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve([]) });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<EditoriasPage />);
+
+    fireEvent.change(await screen.findByLabelText(/posição de política/i), { target: { value: '5' } });
+
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/sections/s-1',
+        expect.objectContaining({
+          method: 'PATCH',
+          body: JSON.stringify({ position: 5 }),
+        }),
+      ),
+    );
+  });
 });

@@ -134,4 +134,31 @@ describe('sendDigest', () => {
 
     expect(mocks.triggerSend).toHaveBeenCalledWith(expect.objectContaining({ from: 'Portal <news@portal.com>' }));
   });
+
+  test('digest semanal exclui anúncios (type content/news apenas)', async () => {
+    mockSubscriptions([{ id: 1, email: 'weekly@exemplo.com', frequency: 'weekly' }]);
+
+    await subscription.sendDigest(MONDAY);
+
+    const weeklyCall = mocks.query.mock.calls.find((call) => call[0]?.text?.includes('7 days'));
+    expect(weeklyCall).toBeTruthy();
+    expect(weeklyCall[0].text).toMatch(/type IN \('content', 'news'\)/i);
+  });
+
+  test('e-mail de confirmação usa NEWSLETTER_FROM', async () => {
+    process.env.NEWSLETTER_FROM = 'Portal <news@portal.com>';
+    mocks.query.mockResolvedValue({
+      rows: [{ email: 'novo@exemplo.com', frequency: 'daily', confirmation_token: 'tok-1', opt_in_at: new Date() }],
+      rowCount: 1,
+    });
+
+    await subscription.requestSubscription({ email: 'novo@exemplo.com', frequency: 'daily' });
+
+    expect(mocks.triggerSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: 'Portal <news@portal.com>',
+        subject: expect.stringContaining('Confirme'),
+      }),
+    );
+  });
 });

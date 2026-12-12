@@ -82,6 +82,21 @@ async function create(postedSection) {
     parent_id: 'optional',
   });
 
+  if (cleanValues.parent_id) {
+    const parent = await findOneById(cleanValues.parent_id);
+
+    if (!parent) {
+      throw new ValidationError({
+        message: `A editoria pai informada não foi encontrada no sistema.`,
+        action: `Utilize um "parent_id" que aponte para uma editoria existente.`,
+        stack: new Error().stack,
+        errorLocationCode: 'MODEL:SECTION:CREATE:PARENT_NOT_FOUND',
+        statusCode: 422,
+        key: 'parent_id',
+      });
+    }
+  }
+
   const query = {
     text: `
       INSERT INTO sections

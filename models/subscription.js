@@ -237,6 +237,7 @@ async function findWeeklyContents() {
       WHERE
         contents.parent_id IS NULL
         AND contents.status = 'published'
+        AND contents.type IN ('content', 'news')
         AND contents.published_at >= NOW() - INTERVAL '7 days'
       ORDER BY
         contents.published_at DESC
@@ -275,7 +276,7 @@ async function sendConfirmationEmail(subscription) {
   };
 
   await email.triggerSend({
-    from: 'TabNews <contato@tabnews.com.br>',
+    from: process.env.NEWSLETTER_FROM ?? 'TabNews <contato@tabnews.com.br>',
     to: subscription.email,
     subject: 'Confirme sua inscrição na newsletter do TabNews',
     html,

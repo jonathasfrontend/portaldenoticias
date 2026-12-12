@@ -85,6 +85,37 @@ describe('ContentTagsField', () => {
     expect(values[0]).toBe('Economia, Juros');
   });
 
+  it('prefill atrasado não clobbera o que o usuário digitou enquanto o fetch voava', async () => {
+    let resolveFetch;
+    const fetchMock = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveFetch = () =>
+            resolve({
+              ok: true,
+              status: 200,
+              json: () => Promise.resolve([{ name: 'Do Servidor' }]),
+            });
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { rerender, getByPlaceholderText } = render(
+      <ContentTagsField content={content} value="" onChange={vi.fn()} />,
+    );
+
+    // Usuário digita enquanto o GET está em voo: o pai re-renderiza com o
+    // valor novo (o que faria o guard `!value` de um closure antigo falhar).
+    rerender(<ContentTagsField content={content} value="Digitado pelo autor" onChange={vi.fn()} />);
+
+    resolveFetch();
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+
+    // O onChange do prefill não deve disparar de novo.
+    expect(getByPlaceholderText(/separadas por vírgula/i).value).toBe('Digitado pelo autor');
+  });
+
   it('não faz prefill para conteúdo novo (sem id)', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

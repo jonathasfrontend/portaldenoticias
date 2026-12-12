@@ -75,22 +75,57 @@ export default function EditoriasPage() {
       return;
     }
 
-    const response = await fetch(`/api/v1/sections/${sectionId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: editingName.trim() }),
-    });
+    try {
+      const response = await fetch(`/api/v1/sections/${sectionId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: editingName.trim() }),
+      });
 
-    if (!response.ok) {
-      const responseBody = await response.json().catch(() => ({}));
-      setMessage({ variant: 'danger', text: createErrorMessage(responseBody) });
-      return;
+      if (!response.ok) {
+        const responseBody = await response.json().catch(() => ({}));
+        setMessage({ variant: 'danger', text: createErrorMessage(responseBody) });
+        return;
+      }
+
+      setMessage({ variant: 'success', text: 'Editoria renomeada.' });
+      setEditingId(null);
+      setEditingName('');
+      mutateSections();
+    } catch {
+      setMessage({ variant: 'danger', text: 'Não foi possível renomear a editoria.' });
     }
+  }
 
-    setMessage({ variant: 'success', text: 'Editoria renomeada.' });
-    setEditingId(null);
-    setEditingName('');
-    mutateSections();
+  // Reordenação com auto-save: cada mudança de posição dispara PATCH.
+  async function handleReposition(section, event) {
+    const rawValue = event.target.value;
+
+    if (rawValue === '') return;
+
+    const position = Number(rawValue);
+
+    if (!Number.isInteger(position) || position < 0) return;
+
+    setMessage(null);
+
+    try {
+      const response = await fetch(`/api/v1/sections/${section.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ position }),
+      });
+
+      if (!response.ok) {
+        const responseBody = await response.json().catch(() => ({}));
+        setMessage({ variant: 'danger', text: createErrorMessage(responseBody) });
+        return;
+      }
+
+      mutateSections();
+    } catch {
+      setMessage({ variant: 'danger', text: 'Não foi possível reordenar a editoria.' });
+    }
   }
 
   if (isUserLoading) {
@@ -243,14 +278,23 @@ export default function EditoriasPage() {
                         {section.position ? ` · posição ${section.position}` : ''}
                       </Text>
                     </Box>
-                    <Button
-                      size="small"
-                      onClick={() => {
-                        setEditingId(section.id);
-                        setEditingName(section.name);
-                      }}>
-                      Renomear
-                    </Button>
+                    <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                      <TextInput
+                        aria-label={`Posição de ${section.name}`}
+                        value={section.position ?? 0}
+                        onChange={(event) => handleReposition(section, event)}
+                        inputMode="numeric"
+                        sx={{ width: '80px' }}
+                      />
+                      <Button
+                        size="small"
+                        onClick={() => {
+                          setEditingId(section.id);
+                          setEditingName(section.name);
+                        }}>
+                        Renomear
+                      </Button>
+                    </Box>
                   </>
                 )}
               </Box>

@@ -40,7 +40,7 @@ describe('GET/PUT /api/v1/contents/[username]/[slug]/tags', () => {
     });
 
     const { response, responseBody } = await authorBuilder.put(`/${author.username}/${contentObject.slug}/tags`, {
-      tags: ['Economia', 'Juros', ' Mercado   Imobiliário '],
+      tags: ['Economia', 'Juros', ' Mercado   Imobiliário ', 'Economia'],
     });
 
     expect(response.status).toBe(200);
@@ -48,6 +48,25 @@ describe('GET/PUT /api/v1/contents/[username]/[slug]/tags', () => {
 
     const readBack = await authorBuilder.get(`/${author.username}/${contentObject.slug}/tags`);
     expect(readBack.responseBody).toHaveLength(3);
+  });
+
+  test('GET serve prefill para rascunho em edição', async () => {
+    const authorBuilder = new RequestBuilder('/api/v1/contents');
+    const author = await authorBuilder.buildUser({ with: ['create:content:news'] });
+    const contentObject = await orchestrator.createContent({
+      owner_id: author.id,
+      title: 'Rascunho com tags',
+      body: 'Corpo.',
+      type: 'news',
+      status: 'draft',
+    });
+
+    await authorBuilder.put(`/${author.username}/${contentObject.slug}/tags`, { tags: ['Rascunho Tag'] });
+
+    const { response, responseBody } = await authorBuilder.get(`/${author.username}/${contentObject.slug}/tags`);
+
+    expect(response.status).toBe(200);
+    expect(responseBody.map((tag) => tag.slug)).toStrictEqual(['rascunho-tag']);
   });
 
   test('segundo PUT substitui o conjunto (remove o que saiu)', async () => {

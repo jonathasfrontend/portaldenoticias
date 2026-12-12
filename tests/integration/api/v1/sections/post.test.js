@@ -86,4 +86,16 @@ describe('POST /api/v1/sections', () => {
 
     expect(response.status).toBe(400);
   });
+
+  test('pai inexistente recebe 422', async () => {
+    const requestBuilder = new RequestBuilder('/api/v1/sections');
+    await requestBuilder.buildUser({ with: ['manage:sections'] });
+
+    const { response } = await requestBuilder.post({
+      name: 'Filha Órfã',
+      parent_id: '00000000-0000-4000-8000-000000000000',
+    });
+
+    expect(response.status).toBe(422);
+  });
 });

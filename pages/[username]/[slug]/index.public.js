@@ -1,4 +1,5 @@
 import { truncate } from '@tabnews/helpers';
+import { useRouter } from 'next/router';
 import { getStaticPropsRevalidate } from 'next-swr';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
@@ -38,6 +39,7 @@ export default function Post({
   corrections,
   relatedContent,
 }) {
+  const router = useRouter();
   const [childrenToShow, setChildrenToShow] = useState(108);
   const [showConfetti, setShowConfetti] = useState(false);
 
@@ -109,7 +111,14 @@ export default function Post({
         )}
 
         {!contentFound.parent_id && ['draft', 'published', 'corrected'].includes(contentFound.status) && (
-          <CorrectionForm content={contentFound} />
+          <CorrectionForm
+            content={contentFound}
+            onCreated={() => {
+              // A rota de correções revalida os paths da matéria: o replace
+              // busca a versão revalidada e o bloco público atualiza.
+              router.replace(router.asPath);
+            }}
+          />
         )}
 
         {!contentFound.parent_id &&

@@ -32,7 +32,7 @@ async function getHandler(request, response) {
     where: {
       owner_username: request.query.username,
       slug: request.query.slug,
-      status: ['published', 'corrected'],
+      status: ['draft', 'in_review', 'scheduled', 'published', 'corrected'],
     },
   });
 
@@ -132,7 +132,8 @@ async function putHandler(request, response) {
   }
 
   // Substitui o conjunto: tags novas são criadas on-demand pelo próprio
-  // vínculo (a redação não precisa de manage:sections para isso).
+  // vínculo (a redação não precisa de manage:sections para isso). Dedupe por
+  // slug: o mesmo nome repetido vira um único vínculo.
   const transaction = await database.transaction();
 
   try {
@@ -141,9 +142,14 @@ async function putHandler(request, response) {
     const tagOptions = { transaction };
 
     const linkedTags = [];
+    const seenSlugs = new Set();
 
     for (const tagName of request.body.tags) {
       const tagSlug = slug(tagName, { lowercase: true });
+
+      if (seenSlugs.has(tagSlug)) continue;
+      seenSlugs.add(tagSlug);
+
       let tagFound = await tag.findOneBySlug(tagSlug);
 
       if (!tagFound) {
