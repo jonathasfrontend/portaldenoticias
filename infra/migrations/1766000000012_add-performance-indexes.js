@@ -11,10 +11,10 @@ exports.up = (pgm) => {
   );
 
   // Perfil do autor e contagens por dono.
-  pgm.sql("CREATE INDEX contents_owner_status_idx ON contents (owner_id, status);");
+  pgm.sql('CREATE INDEX contents_owner_status_idx ON contents (owner_id, status);');
 };
 
 exports.down = (pgm) => {
-  pgm.sql("DROP INDEX IF EXISTS contents_owner_status_idx;");
-  pgm.sql("DROP INDEX IF EXISTS contents_published_roots_idx;");
+  pgm.sql('DROP INDEX IF EXISTS contents_owner_status_idx;');
+  pgm.sql('DROP INDEX IF EXISTS contents_published_roots_idx;');
 };
