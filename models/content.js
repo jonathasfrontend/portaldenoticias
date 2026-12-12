@@ -1126,7 +1126,7 @@ async function findTree(options = {}) {
           ${options.where.id ? 'contents.id = $1 AND' : ''}
           ${options.where.owner_username ? `${whereOwnerUsername('$1')} AND` : ''}
           ${options.where.slug ? 'contents.slug = $2 AND' : ''}
-          contents.status = 'published')
+          contents.status IN ('published', 'corrected'))
 
       SELECT
         parent.*,

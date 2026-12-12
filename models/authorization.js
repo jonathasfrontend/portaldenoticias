@@ -228,7 +228,7 @@ function filterOutput(user, feature, output) {
 
   if (feature === 'read:content') {
     const clonedOutput = { ...output };
-    if (output.status !== 'published' && user.id !== output.owner_id) {
+    if (!['published', 'corrected'].includes(output.status) && user.id !== output.owner_id) {
       delete clonedOutput.title;
       delete clonedOutput.body;
       delete clonedOutput.slug;

@@ -39,7 +39,7 @@ async function getHandler(request, response) {
     where: {
       owner_username: request.query.username,
       slug: request.query.slug,
-      status: 'published',
+      status: ['published', 'corrected'],
     },
   });
 
@@ -80,7 +80,7 @@ async function postHandler(request, response) {
     where: {
       owner_username: request.query.username,
       slug: request.query.slug,
-      status: ['draft', 'published'],
+      status: ['draft', 'published', 'corrected'],
     },
   });
 

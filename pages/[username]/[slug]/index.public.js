@@ -448,7 +448,7 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
 
   let relatedContent = [];
 
-  if (!secureContentFound.parent_id && secureContentFound.status === 'published') {
+  if (!secureContentFound.parent_id && ['published', 'corrected'].includes(secureContentFound.status)) {
     const relatedFound = await relatedQueries.findRelated(secureContentFound.id);
     relatedContent = authorization.filterOutput(userTryingToGet, 'read:content:list', relatedFound);
   }
