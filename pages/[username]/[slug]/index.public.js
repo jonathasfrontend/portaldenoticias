@@ -12,6 +12,7 @@ import {
   CorrectionBlock,
   DefaultLayout,
   Link,
+  LiveBlogFeed,
   RelatedContent,
   TabCoinButtons,
   Tooltip,
@@ -105,6 +106,10 @@ export default function Post({
             updatedAt={contentFound.updated_at}
           />
         )}
+
+        {!contentFound.parent_id &&
+          contentFound.is_live &&
+          ['published', 'corrected'].includes(contentFound.status) && <LiveBlogFeed content={contentFound} />}
 
         {!contentFound.parent_id && <RelatedContent related={relatedContent} />}
 

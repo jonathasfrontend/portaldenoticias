@@ -319,6 +319,7 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
     subtitle: contentObject?.subtitle || '',
     summary: contentObject?.summary || '',
     is_breaking: contentObject?.is_breaking ?? false,
+    is_live: contentObject?.is_live ?? false,
     editorial_priority:
       contentObject?.editorial_priority !== null && contentObject?.editorial_priority !== undefined
         ? String(contentObject.editorial_priority)
@@ -489,6 +490,12 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
 
         if (newData.summary || contentObject?.summary) {
           requestBody.summary = newData.summary || null;
+        }
+
+        // Cobertura ao vivo: false explícito desliga (ex.: matéria deixa de
+        // ser live); quando nada marcado, nem sequer vai no payload.
+        if (newData.is_live || contentObject?.is_live) {
+          requestBody.is_live = Boolean(newData.is_live);
         }
       }
 
@@ -952,6 +959,16 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
                   <FormControl.Label>
                     Criar como notícia da redação (`type=news`): entra no fluxo de revisão.
                   </FormControl.Label>
+                </FormControl>
+              )}
+
+              {newData.isNewsType && (
+                <FormControl>
+                  <Checkbox name="is_live" onChange={handleChange} checked={newData.is_live} />
+                  <FormControl.Label>Cobertura ao vivo: exibe o feed de atualizações na matéria.</FormControl.Label>
+                  <FormControl.Caption>
+                    A redação publica entradas curtas em tempo real; o feed aparece abaixo do texto.
+                  </FormControl.Caption>
                 </FormControl>
               )}
             </Box>
