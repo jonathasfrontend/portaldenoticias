@@ -7,7 +7,8 @@ import { BarChart } from '@/Charts';
 import { Box, Button, DefaultLayout, Flash, FormControl, Heading, Link, Text, TextInput } from '@/TabNewsUI';
 import { useUser } from 'pages/interface';
 
-const EDITORIAL_FEATURES = ['create:content:news', 'review:content', 'publish:content'];
+// Espelha `pages/api/v1/analytics/editorial`: `create:content:news` não basta.
+const EDITORIAL_FEATURES = ['review:content', 'publish:content', 'manage:sections'];
 
 export default function MetricasPage() {
   const router = useRouter();

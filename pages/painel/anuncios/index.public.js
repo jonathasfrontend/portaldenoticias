@@ -8,13 +8,14 @@ import { createErrorMessage, useUser } from 'pages/interface';
 
 const AD_SLOT_KEYS = ['ad_home_top', 'ad_home_middle', 'ad_article', 'ad_feed'];
 
-const EDITORIAL_FEATURES = ['create:content:news', 'review:content', 'publish:content'];
+// Espelha PUT/DELETE de `pages/api/v1/home-slots`: exige `publish:content`.
+const AD_FEATURES = ['publish:content'];
 
 export default function AnunciosPage() {
   const router = useRouter();
   const { user, isLoading: isUserLoading } = useUser();
 
-  const canManage = user?.features?.some((feature) => EDITORIAL_FEATURES.includes(feature));
+  const canManage = user?.features?.some((feature) => AD_FEATURES.includes(feature));
 
   const { data: slotsData, mutate: mutateSlots } = useSWR(canManage ? '/api/v1/home-slots' : null);
   const { data: adsData } = useSWR(canManage ? '/api/v1/sponsored-beta?per_page=50' : null);
