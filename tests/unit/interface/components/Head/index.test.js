@@ -30,6 +30,28 @@ describe('Head', () => {
     expect(container.querySelector('meta[property="article:section"]')).toBeNull();
   });
 
+  it('não emite canonical "undefined" quando não há canonical', () => {
+    const { container } = render(<Head metadata={{ title: 'Página' }} />);
+
+    expect(container.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(container.innerHTML).not.toContain('undefined');
+  });
+
+  it('emite og:image:alt e twitter:image:alt', () => {
+    const { container } = render(
+      <Head metadata={{ title: 'Matéria', image: 'https://x/imagem.png', image_alt: 'Foto da fachada' }} />,
+    );
+
+    expect(container.querySelector('meta[property="og:image:alt"]').getAttribute('content')).toBe('Foto da fachada');
+    expect(container.querySelector('meta[name="twitter:image:alt"]').getAttribute('content')).toBe('Foto da fachada');
+  });
+
+  it('emite article:section mesmo sem author', () => {
+    const { container } = render(<Head metadata={{ title: 'Editoria', section: 'economia' }} />);
+
+    expect(container.querySelector('meta[property="article:section"]')).not.toBeNull();
+  });
+
   it('deve declarar "article:section" com a editoria recebida', () => {
     const { container } = render(
       <Head metadata={{ author: 'Jonathas', title: 'Conteúdo de teste', section: 'investimentos' }} />,

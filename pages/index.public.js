@@ -1,6 +1,7 @@
 import { getStaticPropsRevalidate } from 'next-swr';
 
 import { AdBanner, Box, ContentList, DefaultLayout, HeroCard } from '@/TabNewsUI';
+import webserver from 'infra/webserver.js';
 import content from 'models/content.js';
 import homeSlot from 'models/home-slot.js';
 
@@ -8,7 +9,14 @@ export default function Home({ heroContent, highlights, ranking }) {
   const showHero = !!heroContent?.id;
 
   return (
-    <DefaultLayout>
+    <DefaultLayout
+      metadata={{
+        title: 'TabNews: notícias e análises de tecnologia',
+        description: 'Reportagens, análises e discussões sobre tecnologia, programação e o mundo do trabalho.',
+        canonical: '/',
+        image: `${webserver.host}/default-image-share.png`,
+        image_alt: 'TabNews',
+      }}>
       {/* O plantão é renderizado pela `BreakingBar` do DefaultLayout (única
           região `aria-live` e com link para a matéria — BUG-022). */}
 

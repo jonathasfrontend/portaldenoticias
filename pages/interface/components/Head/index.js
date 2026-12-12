@@ -64,6 +64,7 @@ export default function Head({ metadata, children }) {
     title,
     description,
     image,
+    image_alt,
     url,
     noIndex,
     author,
@@ -75,7 +76,11 @@ export default function Head({ metadata, children }) {
     isReply,
   } = metadata || {};
 
-  const canonicalUrl = canonical?.startsWith('http') ? canonical : `${webserverHost}${canonical}`;
+  const canonicalUrl = canonical
+    ? canonical.startsWith('http')
+      ? canonical
+      : `${webserverHost}${canonical}`
+    : undefined;
 
   const articleHeadline = headline ?? title;
 
@@ -136,15 +141,18 @@ export default function Head({ metadata, children }) {
         <>
           <meta property="og:image" content={image} key="og:image" />
           <meta property="twitter:image" content={image} key="twitter:image" />
+          {image_alt && (
+            <>
+              <meta property="og:image:alt" content={image_alt} key="og:image:alt" />
+              <meta name="twitter:image:alt" content={image_alt} key="twitter:image:alt" />
+            </>
+          )}
         </>
       )}
 
-      {author && (
-        <>
-          <meta property="article:author" content={author} />
-          {section && <meta property="article:section" content={section} />}
-        </>
-      )}
+      {author && <meta property="article:author" content={author} />}
+
+      {section && <meta property="article:section" content={section} />}
 
       {noIndex && <meta name="robots" content="noindex, nofollow" key="robots" />}
 

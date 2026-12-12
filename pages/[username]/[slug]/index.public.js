@@ -457,6 +457,7 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
     title: `${secureContentFound.title ?? truncate(oneLineBody, 80)} · ${secureContentFound.owner_username}`,
     headline: secureContentFound.title ?? truncate(oneLineBody, 80),
     image: `${webserver.host}/api/v1/contents/${secureContentFound.owner_username}/${secureContentFound.slug}/thumbnail`,
+    image_alt: secureContentFound.hero_image_alt ?? secureContentFound.title ?? secureContentFound.owner_username,
     url: `${webserver.host}/${secureContentFound.owner_username}/${secureContentFound.slug}`,
     description: secureContentFound.summary ?? oneLineBody,
     published_time: secureContentFound.published_at,
