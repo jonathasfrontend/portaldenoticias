@@ -1,17 +1,33 @@
 # Plano de Correção
 
-**Status:** plano aprovado; **P0 e P1 executados** (11/12/2026). P2–P3 permanecem propostos.
+**Status:** plano aprovado; **P0, P1 e P2.1 executados**. P2.2, P2.3 e P3 permanecem propostos.
+
+### Resultado da execução do P2.1 — Confiança de leitura (12/12/2026)
+
+| Item                  | Entregue                                                                                                                                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BUG-014 dados globais | `fallbackData` global removido do SWR; cada hook mantém fallback local; `/status` passou a ler `data?.body` (achado do build).                                                                                       |
+| BUG-016/017 painel    | Páginas espelham as features da API (`EDITORIAL_FEATURES`, `AD_FEATURES`); testes de métricas e anúncios.                                                                                                            |
+| BUG-018 `corrected`   | Matéria corrigida tratada como publicada **em leitura** (página, API, listas, busca, ranking, relacionados, feed, sitemap, RSS, perfil, slots); escritas e transições seguem `published`. Dois testes de integração. |
+| BUG-025 busca         | Editoria preservada na paginação e no novo submit (`buildSearchUrl(query, { section, page })`).                                                                                                                      |
+| BUG-026 FollowButton  | Falha do `GET /follows` vira erro explícito com retry, nunca estado falso “Seguir”.                                                                                                                                  |
+| BUG-027 anúncio       | `ad` fora de perfil e busca; slot editorial rejeita `ad` e slot `ad_*` exige `ad` (422 com código próprio).                                                                                                          |
+| BUG-036/037 SEO       | `canonical` só emitido quando fornecido; `og:image:alt`/`twitter:image:alt`; metadata própria da home.                                                                                                               |
+| BUG-038/039/040 a11y  | Skip link + `main#conteudo`; navegação de paginação com `aria-label` e itens desabilitados anunciados; `ReadTime` conta acentos.                                                                                     |
+| Validação             | lint 0 · unit **260/260** · ui **54/54** · build PASS (49 páginas) · integração **662** em 3 blocos (329 + 287 + 46) · smoke `/`, `/busca`, `/painel`, `/api/v1/status` = 200.                                       |
+
+**Adiado para P2.3:** paywall server-side (decisão de modelo), 2FA hardening + tela, SEC-010..015, dedup, Lighthouse. **P2.2:** features sem UI (correções, live blog, newsletter, editorias/tags).
 
 ### Resultado da execução do P1 (11/12/2026)
 
-| Item | Entregue |
-|---|---|
-| P1.1 Revisão real | Painel expande corpo completo (Viewer) + histórico de revisões via nova rota `GET /revisions` gated por `review:content`; devolução para rascunho no painel. Comentário de devolução ficou para P2 (exige schema). |
-| P1.2 Home builder | Nova página `/painel/capa` (slots hero/highlight_1..5 via `PUT/DELETE /home-slots`); `HeroCard` aceita `title`+`href` (manchete clicável); faixa de plantão duplicada da home removida ( BreakingBar única região `aria-live`). |
-| P1.3 Operação | `publishScheduled` revalida home/recentes/matéria na rota de job (mesmo hook do PATCH); deploy do worker segue com o Jonathas (ação de infra). |
-| P1.4 Banco/jobs | Migration `1766000000012` (índice parcial de raízes publicadas + owner/status); `publishScheduled` em um único `UPDATE ... RETURNING` (adeus N+1). |
-| Bônus (bug pré-existente) | `POST /api/v1/contents` não simula mais transição `draft→published`: criação de `type=news` com `status=published/scheduled` é gated por `publish:content` (antes, nenhuma notícia podia ser criada publicada — quebrava 4 suítes). |
-| Validação | lint 0 · unit **299/299** · integração **659/659** (54 arquivos, em 3 blocos por limite de RAM do host) · build PASS · suíte corrigida (mensagens de enum de status desatualizadas nos testes de post/patch; header `x-cron-secret` no teste do job contra servidor de produção). |
+| Item                      | Entregue                                                                                                                                                                                                                                                                          |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1.1 Revisão real         | Painel expande corpo completo (Viewer) + histórico de revisões via nova rota `GET /revisions` gated por `review:content`; devolução para rascunho no painel. Comentário de devolução ficou para P2 (exige schema).                                                                |
+| P1.2 Home builder         | Nova página `/painel/capa` (slots hero/highlight_1..5 via `PUT/DELETE /home-slots`); `HeroCard` aceita `title`+`href` (manchete clicável); faixa de plantão duplicada da home removida ( BreakingBar única região `aria-live`).                                                   |
+| P1.3 Operação             | `publishScheduled` revalida home/recentes/matéria na rota de job (mesmo hook do PATCH); deploy do worker segue com o Jonathas (ação de infra).                                                                                                                                    |
+| P1.4 Banco/jobs           | Migration `1766000000012` (índice parcial de raízes publicadas + owner/status); `publishScheduled` em um único `UPDATE ... RETURNING` (adeus N+1).                                                                                                                                |
+| Bônus (bug pré-existente) | `POST /api/v1/contents` não simula mais transição `draft→published`: criação de `type=news` com `status=published/scheduled` é gated por `publish:content` (antes, nenhuma notícia podia ser criada publicada — quebrava 4 suítes).                                               |
+| Validação                 | lint 0 · unit **299/299** · integração **659/659** (54 arquivos, em 3 blocos por limite de RAM do host) · build PASS · suíte corrigida (mensagens de enum de status desatualizadas nos testes de post/patch; header `x-cron-secret` no teste do job contra servidor de produção). |
 
 **Limitações da validação:** a suíte de integração completa em um único processo crashou nativamente (OOM no host de 8 GB); a validação foi feita em 3 blocos sequenciais com cobertura total. `next dev` continua inviável neste host.
 
