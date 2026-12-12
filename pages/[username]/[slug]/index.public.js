@@ -10,6 +10,7 @@ import {
   Confetti,
   Content,
   CorrectionBlock,
+  CorrectionForm,
   DefaultLayout,
   Link,
   LiveBlogFeed,
@@ -105,6 +106,10 @@ export default function Post({
             publishedAt={contentFound.published_at}
             updatedAt={contentFound.updated_at}
           />
+        )}
+
+        {!contentFound.parent_id && ['draft', 'published', 'corrected'].includes(contentFound.status) && (
+          <CorrectionForm content={contentFound} />
         )}
 
         {!contentFound.parent_id &&
