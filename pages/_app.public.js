@@ -33,8 +33,6 @@ async function SWRFetcher(resource, init) {
   return { body: responseBody, headers: response.headers };
 }
 
-const fallbackData = { body: null, headers: {} };
-
 function MyApp({ Component, pageProps }) {
   const [analyticsConsent, setAnalyticsConsent] = useState(undefined);
 
@@ -57,7 +55,7 @@ function MyApp({ Component, pageProps }) {
       <Turnstile />
       <UserProvider>
         <DefaultHead />
-        <SWRConfig value={{ fetcher: SWRFetcher, fallbackData }}>
+        <SWRConfig value={{ fetcher: SWRFetcher }}>
           <RevalidateProvider swr={{ swrPath: '/api/v1/swr', ...pageProps.swr }}>
             <Component {...pageProps} />
           </RevalidateProvider>
