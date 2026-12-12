@@ -1,6 +1,6 @@
 import { createRouter } from 'next-connect';
 
-import { NotFoundError } from 'errors';
+import { ForbiddenError, NotFoundError } from 'errors';
 import authentication from 'models/authentication.js';
 import authorization from 'models/authorization.js';
 import cacheControl from 'models/cache-control';
@@ -14,12 +14,7 @@ export default createRouter()
   .use(controller.logRequest)
   .use(cacheControl.noCache)
   .get(getValidationHandler, getHandler)
-  .post(
-    authentication.injectAnonymousOrUser,
-    postValidationHandler,
-    authorization.canRequest('review:content'),
-    postHandler,
-  )
+  .post(authentication.injectAnonymousOrUser, postValidationHandler, postHandler)
   .handler(controller.handlerOptions);
 
 function getValidationHandler(request, response, next) {
@@ -95,6 +90,24 @@ async function postHandler(request, response) {
       stack: new Error().stack,
       errorLocationCode: 'CONTROLLER:LIVE:POST_HANDLER:SLUG_NOT_FOUND',
       key: 'slug',
+    });
+  }
+
+  const userTryingToPost = request.context.user;
+
+  // Cobertura ao vivo é formato editorial: só `news` publicada ou corrigida
+  // aceita entrada, e quem posta precisa ser o dono da matéria ou ter
+  // `review:content` (editor/chefe). `can()` resolve o caso dono sem a
+  // feature (repórter).
+  const isEditableLiveContent =
+    contentFound.type === 'news' && ['published', 'corrected'].includes(contentFound.status);
+
+  if (!isEditableLiveContent || !authorization.can(userTryingToPost, 'review:content', contentFound)) {
+    throw new ForbiddenError({
+      message: 'Esta cobertura ao vivo não aceita sua entrada.',
+      action: 'Verifique se a matéria está publicada e se você é o autor ou possui "review:content".',
+      stack: new Error().stack,
+      errorLocationCode: 'CONTROLLER:LIVE:POST_HANDLER:NOT_EDITABLE_CONTENT',
     });
   }
 
