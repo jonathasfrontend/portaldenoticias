@@ -1,3 +1,4 @@
+﻿import { ThemeProvider } from '@primer/react';
 import { render, screen } from '@testing-library/react';
 
 import Content from 'pages/interface/components/Content';
@@ -22,7 +23,41 @@ vi.mock('pages/interface', () => ({
       return false;
     }
   },
-  processNdJsonStream: vi.fn(),
+  // Comportamento equivalente ao real para payloads de linha única: chama o
+  // callback com cada objeto do stream NDJSON.
+  processNdJsonStream: (stream, cb) => {
+    const reader = stream.getReader();
+    const decoder = new TextDecoder();
+
+    const readChunk = () => {
+      reader.read().then(({ done, value }) => {
+        if (done) return;
+
+        const text = decoder.decode(value, { stream: true }).trim();
+
+        if (text) {
+          cb(JSON.parse(text));
+        }
+
+        readChunk();
+      });
+    };
+
+    readChunk();
+  },
+}));
+
+vi.mock('swr', () => ({
+  default: (key) => {
+    if (key === '/api/v1/sections') {
+      return {
+        data: [{ id: 'sec-1', slug: 'economia', name: 'Economia', position: 0, parent_id: null }],
+        isLoading: false,
+      };
+    }
+
+    return { data: undefined, isLoading: false };
+  },
 }));
 
 describe('EditMode — grupo editorial', () => {
@@ -34,7 +69,7 @@ describe('EditMode — grupo editorial', () => {
   function mockFetch() {
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({}) })),
+      vi.fn(() => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({}) })),
     );
     vi.stubGlobal('localStorage', {
       getItem: vi.fn(() => null),
@@ -55,7 +90,11 @@ describe('EditMode — grupo editorial', () => {
     state.features = ['create:content', 'create:content:text_root', 'create:content:news', 'update:content'];
     mockFetch();
 
-    render(<Content content={{ title: 'Matéria', body: 'Corpo', type: 'news' }} mode="edit" />);
+    render(
+      <ThemeProvider>
+        <Content content={{ title: 'Matéria', body: 'Corpo', type: 'news' }} mode="edit" />
+      </ThemeProvider>,
+    );
 
     expect(screen.getByLabelText(/cobertura ao vivo/i)).toBeTruthy();
   });
@@ -64,8 +103,16 @@ describe('EditMode — grupo editorial', () => {
     state.features = ['create:content', 'create:content:text_root', 'update:content'];
     mockFetch();
 
-    render(<Content content={{ title: 'Publicação', body: 'Corpo' }} mode="edit" />);
+    render(
+      <ThemeProvider>
+        <Content content={{ title: 'Publicação', body: 'Corpo' }} mode="edit" />
+      </ThemeProvider>,
+    );
 
     expect(screen.queryByLabelText(/cobertura ao vivo/i)).toBeNull();
   });
+
+  // O fluxo completo submit → PUT de tags é exercitado pelos testes de
+  // integração da rota `.../tags` (Task 9) e pelo ContentTagsField; renderizar
+  // o Content inteiro pós-save estoura a heap do jsdom (ViewMode real).
 });

@@ -6,6 +6,7 @@ export { default as Content } from '@/Content';
 export { default as ContentList } from '@/ContentList';
 export { default as CorrectionBlock } from '@/CorrectionBlock';
 export { default as CorrectionForm } from '@/CorrectionForm';
+export { default as ContentTagsField, parseTagsInput } from '@/ContentTagsField';
 export { default as EditorialBadge } from '@/EditorialBadge';
 export { default as EditorialPanel } from '@/EditorialPanel';
 export { default as FollowButton } from '@/FollowButton';

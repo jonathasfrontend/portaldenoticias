@@ -13,6 +13,7 @@ import {
   ButtonWithLoader,
   CharacterCount,
   Checkbox,
+  ContentTagsField,
   Editor,
   EditorialBadge,
   Flash,
@@ -23,6 +24,7 @@ import {
   Label,
   LabelGroup,
   Link,
+  parseTagsInput,
   PastTime,
   PaywallGate,
   ReadTime,
@@ -320,6 +322,7 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
     summary: contentObject?.summary || '',
     is_breaking: contentObject?.is_breaking ?? false,
     is_live: contentObject?.is_live ?? false,
+    tags: '',
     editorial_priority:
       contentObject?.editorial_priority !== null && contentObject?.editorial_priority !== undefined
         ? String(contentObject.editorial_priority)
@@ -364,6 +367,31 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
   useEffect(() => {
     setTitlePlaceholder(randomTitlePlaceholder());
   }, []);
+
+  // Tags da matéria (P2.2): prefill a partir do endpoint do conteúdo quando
+  // o modo de edição é de conteúdo existente.
+  useEffect(() => {
+    async function loadTags() {
+      if (!canEditEditorial || !contentObject?.id || contentObject?.parent_id) return;
+
+      try {
+        const response = await fetch(`/api/v1/contents/${contentObject.owner_username}/${contentObject.slug}/tags`);
+
+        if (!response.ok) return;
+
+        const tags = await response.json();
+
+        if (Array.isArray(tags) && tags.length > 0) {
+          setNewData((currentData) => ({ ...currentData, tags: tags.map((tag) => tag.name).join(', ') }));
+        }
+      } catch {
+        // Prefill é best-effort: falha não bloqueia a edição.
+      }
+    }
+
+    loadTags();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contentObject?.id]);
 
   const handleSubmit = useCallback(
     async (event, action = 'published') => {
@@ -535,6 +563,28 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
           setIsPosting(false);
         });
 
+      // Tags (P2.2): enviadas como segundo passo, após o conteúdo salvo.
+      async function saveTags(savedContent) {
+        if (!canEditEditorial || savedContent.parent_id) return;
+
+        const tagNames = parseTagsInput(newData.tags);
+
+        if (tagNames.length === 0) return;
+
+        try {
+          await fetch(`/api/v1/contents/${savedContent.owner_username}/${savedContent.slug}/tags`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tags: tagNames }),
+          });
+        } catch {
+          // Conteúdo salvo; falha de tags é avisada sem desfazer o principal.
+          setGlobalErrorMessage({
+            error: { message: 'Conteúdo salvo, mas não foi possível salvar as tags.' },
+          });
+        }
+      }
+
       function processResponse(response) {
         setGlobalErrorMessage(undefined);
         fetchUser();
@@ -553,6 +603,7 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
           return (responseBody) => {
             setContentObject(responseBody);
             setComponentMode('view');
+            saveTags(responseBody);
           };
         }
 
@@ -566,6 +617,7 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
 
             if (!responseBody.parent_id) {
               localStorage.setItem('justPublishedNewRootContent', true);
+              saveTags(responseBody);
               router.push(`/${responseBody.owner_username}/${responseBody.slug}`);
               return;
             }
@@ -593,6 +645,7 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
       }
     },
     [
+      canEditEditorial,
       confirm,
       contentObject,
       localStorageKey,
@@ -971,6 +1024,13 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
                   </FormControl.Caption>
                 </FormControl>
               )}
+
+              <ContentTagsField
+                content={contentObject}
+                value={newData.tags}
+                onChange={handleChange}
+                errorObject={errorObject}
+              />
             </Box>
           )}
 
