@@ -86,6 +86,7 @@ function patchValidationHandler(request, response, next) {
     summary: 'optional',
     scheduled_at: 'optional',
     is_breaking: 'optional',
+    is_live: 'optional',
     editorial_priority: 'optional',
     embed_url: 'optional',
     variant: 'optional',
