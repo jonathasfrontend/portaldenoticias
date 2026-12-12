@@ -195,6 +195,7 @@ export default function EditorialPanel() {
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mb: 3 }}>
         <Link href="/painel/metricas">Métricas editoriais</Link>
         <Link href="/painel/capa">Capa da home</Link>
+        <Link href="/painel/editorias">Editorias</Link>
         <Link href="/painel/anuncios">Gerenciar anúncios</Link>
       </Box>
 
