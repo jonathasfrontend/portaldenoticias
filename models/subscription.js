@@ -1,6 +1,7 @@
 import { ValidationError } from 'errors';
 import database from 'infra/database.js';
 import email from 'infra/email.js';
+import logger from 'infra/logger.js';
 import webserver from 'infra/webserver.js';
 import content from 'models/content.js';
 import { DailyDigestEmail } from 'models/transactional';
@@ -134,19 +135,47 @@ async function findAllConfirmed() {
   return results.rows;
 }
 
-async function sendDailyDigest() {
+async function sendDigest(now = new Date()) {
   const subscriptionsFound = await findAllConfirmed();
 
   if (subscriptionsFound.length === 0) {
     return { sent: 0, failed: 0 };
   }
 
-  const contentsFound = await findDailyContents();
+  // Semanal só dispara na segunda (UTC); diário (e frequency nula) todo dia.
+  const isMonday = now.getUTCDay() === 1;
+  const dailySubscriptions = subscriptionsFound.filter(
+    (subscription) => !subscription.frequency || subscription.frequency === 'daily',
+  );
+  const weeklySubscriptions = subscriptionsFound.filter((subscription) => subscription.frequency === 'weekly');
 
-  if (contentsFound.length === 0) {
-    return { sent: 0, failed: 0 };
+  let sent = 0;
+  let failed = 0;
+
+  if (dailySubscriptions.length > 0) {
+    const dailyContents = await findDailyContents();
+
+    if (dailyContents.length > 0) {
+      const result = await sendTo(dailySubscriptions, dailyContents, 'Resumo diário do TabNews');
+      sent += result.sent;
+      failed += result.failed;
+    }
   }
 
+  if (isMonday && weeklySubscriptions.length > 0) {
+    const weeklyContents = await findWeeklyContents();
+
+    if (weeklyContents.length > 0) {
+      const result = await sendTo(weeklySubscriptions, weeklyContents, 'Resumo semanal do TabNews');
+      sent += result.sent;
+      failed += result.failed;
+    }
+  }
+
+  return { sent, failed };
+}
+
+async function sendTo(subscriptionsFound, contentsFound, subject) {
   const contentsForEmail = contentsFound.map((contentFound) => ({
     title: contentFound.title,
     url: `${webserver.host}/${contentFound.owner_username}/${contentFound.slug}`,
@@ -163,20 +192,60 @@ async function sendDailyDigest() {
       });
 
       await email.triggerSend({
-        from: 'TabNews <contato@tabnews.com.br>',
+        from: process.env.NEWSLETTER_FROM ?? 'TabNews <contato@tabnews.com.br>',
         to: subscription.email,
-        subject: 'Resumo diário do TabNews',
+        subject,
         html,
         text,
       });
 
       sent++;
-    } catch {
+    } catch (error) {
       failed++;
+
+      // Falha de envio nunca é silenciosa: loga com o e-mail mascarado e o
+      // motivo, para o relatório de operação apontar o destinatário.
+      logger.warn({
+        message: 'Falha ao enviar e-mail da newsletter.',
+        payload: {
+          to_email: maskEmail(subscription.email),
+          subject,
+          error_message: error?.message,
+        },
+      });
     }
   }
 
   return { sent, failed };
+}
+
+function maskEmail(email) {
+  return email.replace(/^(.).*?(@.*)$/, '$1***$2');
+}
+
+async function findWeeklyContents() {
+  const query = {
+    text: `
+      SELECT
+        contents.title,
+        users.username as owner_username,
+        contents.slug
+      FROM
+        contents
+      INNER JOIN
+        users ON users.id = contents.owner_id
+      WHERE
+        contents.parent_id IS NULL
+        AND contents.status = 'published'
+        AND contents.published_at >= NOW() - INTERVAL '7 days'
+      ORDER BY
+        contents.published_at DESC
+      LIMIT 10
+      ;`,
+  };
+
+  const results = await database.query(query);
+  return results.rows;
 }
 
 async function findDailyContents() {
@@ -219,5 +288,5 @@ export default Object.freeze({
   confirmByToken,
   unsubscribeByToken,
   findAllConfirmed,
-  sendDailyDigest,
+  sendDigest,
 });

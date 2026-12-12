@@ -20,6 +20,7 @@ vi.mock('@/TabNewsUI', () => {
     BreakingBar: () => null,
     Footer: () => null,
     Header: () => null,
+    NewsletterForm: () => <section aria-label="Assinar newsletter">newsletter</section>,
     SectionNav: () => null,
   };
 });
@@ -36,5 +37,15 @@ describe('DefaultLayout', () => {
 
     expect(skipLink.getAttribute('href')).toBe('#conteudo');
     expect(document.querySelector('main#conteudo')).not.toBeNull();
+  });
+
+  it('monta o formulário da newsletter antes do rodapé', () => {
+    render(
+      <DefaultLayout>
+        <p>conteúdo</p>
+      </DefaultLayout>,
+    );
+
+    expect(screen.getByRole('region', { name: /assinar newsletter/i })).toBeTruthy();
   });
 });

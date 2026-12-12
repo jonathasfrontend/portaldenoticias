@@ -1,6 +1,6 @@
 import { GoToTopButton } from '@tabnews/ui';
 
-import { Box, BreakingBar, Footer, Header, SectionNav } from '@/TabNewsUI';
+import { Box, BreakingBar, Footer, Header, NewsletterForm, SectionNav } from '@/TabNewsUI';
 import { Head } from 'pages/interface';
 
 export default function DefaultLayout({ children, containerWidth = 'large', metadata }) {
@@ -41,6 +41,9 @@ export default function DefaultLayout({ children, containerWidth = 'large', meta
           paddingTop: [3, null, null, 4],
         }}>
         {children}
+      </Box>
+      <Box sx={{ maxWidth: containerWidth, marginX: 'auto', width: '100%', paddingX: [2, null, null, 4] }}>
+        <NewsletterForm />
       </Box>
       <Footer
         maxWidth={containerWidth}

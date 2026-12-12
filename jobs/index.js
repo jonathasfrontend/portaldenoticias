@@ -25,7 +25,7 @@ const jobDefinitions = [
     cron: process.env.NEWSLETTER_DAILY_CRON ?? '0 12 * * *',
     tz: timezone,
     handler: () => {
-      return subscription.sendDailyDigest();
+      return subscription.sendDigest();
     },
   },
   {
