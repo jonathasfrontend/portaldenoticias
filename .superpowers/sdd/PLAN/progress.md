@@ -17,16 +17,16 @@ Pre-flight: `docs/` original perdeu `relatorio-portal-noticias.md` e `Relat√≥rio
 Ruling: sess√£o N√ÉO movida para o worktree ‚Äî claude-mem resolve contexto por `cwd`; todos os comandos rodam com `workdir: D:\portifolios\tabnews-prd`. Cost if wrong: nenhum.
 
 Task 1: complete (commits 1e0b004..<HEAD>, tests: node docs/prd/verify.mjs -> exit 1, 8 FAIL (esperado: RED limpo))
-Task 1: Ruling: gate do Task 1 e RED limpo, nao GREEN ó o proprio plano manda o harness sair exit 1 enquanto os 8 docs nao existem; GREEN e o resultado das Tasks 2-9 ó custo se errado: nenhuma, o invariante final e ALL PASS na Task 10.
-Task 1: Ruling: safe.directory do plano aponta para D:/portifolios/tabnews (main); ajustado para D:/portifolios/tabnews-prd (worktree) ó custo se errado: nenhum, so o caminho do repo.
+Task 1: Ruling: gate do Task 1 e RED limpo, nao GREEN ÔøΩ o proprio plano manda o harness sair exit 1 enquanto os 8 docs nao existem; GREEN e o resultado das Tasks 2-9 ÔøΩ custo se errado: nenhuma, o invariante final e ALL PASS na Task 10.
+Task 1: Ruling: safe.directory do plano aponta para D:/portifolios/tabnews (main); ajustado para D:/portifolios/tabnews-prd (worktree) ÔøΩ custo se errado: nenhum, so o caminho do repo.
 Task 2: complete (commits 530fd1c..9333b46, tests: node docs/prd/verify.mjs -> 3 novos ok (exists/non-goals/URL externa), 0 FAIL novo)
 Task 3: complete (commits 9333b46..e936ba5, tests: node docs/prd/verify.mjs -> ok exists 01-arquitetura.md, 0 FAIL novo)
-Task 4: complete (commits e936ba5..6105ef7, tests: node docs/prd/verify.mjs -> ok exists 02-ux-ui.md, 0 FAIL novo). Ruling: plano mandava ler tailwind.config ó nao existe Tailwind; tokens derivados de node_modules/@tabnews/ui/dist/ui.css (769 custom props, Primer).
+Task 4: complete (commits e936ba5..6105ef7, tests: node docs/prd/verify.mjs -> ok exists 02-ux-ui.md, 0 FAIL novo). Ruling: plano mandava ler tailwind.config ÔøΩ nao existe Tailwind; tokens derivados de node_modules/@tabnews/ui/dist/ui.css (769 custom props, Primer).
 Task 5: complete (commits 6105ef7..0303f6b, tests: node docs/prd/verify.mjs -> 8 novos ok para 03-, 0 FAIL novo)
 Task 6: complete (commits 0303f6b..97b17a9, tests: node docs/prd/verify.mjs -> todos os ok de 04- incl. hero_image_url e caption+credit, 0 banned-string)
 Task 7: complete (commits 97b17a9..da64061, tests: node docs/prd/verify.mjs -> todos os ok de 05-, 0 FAIL novo)
 Task 8: complete (commits da64061..a82e9b8, tests: node docs/prd/verify.mjs -> todos os ok de 06-, 0 FAIL novo)
-Task 9: complete (commits a82e9b8..b42a0cb, tests: node docs/prd/verify.mjs -> ALL PASS exit 0). Ruling:07 nasceu sem arquivo:linha (cita sem numero) ó corrigido com infra/rate-limit.js:17 real do relatorio 5.3.
+Task 9: complete (commits a82e9b8..b42a0cb, tests: node docs/prd/verify.mjs -> ALL PASS exit 0). Ruling:07 nasceu sem arquivo:linha (cita sem numero) ÔøΩ corrigido com infra/rate-limit.js:17 real do relatorio 5.3.
 
 Task 10: complete (commits b42a0cb..051a756, tests: verify.mjs -> ALL PASS exit 0)
 Task 10: Ruling (checagem 2 - datas): grep 202[6-9]- so retorna cabecalhos '> Data:' de proveniencia em 00/01/02/DESIGN; nenhum doc de fase (03-07) contem data. O check do plano protege contra estimativa virar data (Review Focus #4) - metadado de autoria nao e estimativa. Mantido. Custo se errado: re-leitor ve 3 datas de cabecalho e as ignora.
