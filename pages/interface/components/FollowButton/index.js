@@ -9,12 +9,16 @@ const TARGET_LABELS = {
   user: 'autor',
 };
 
+const LOAD_ERROR_MESSAGE = 'Não foi possível verificar se você segue este conteúdo.';
+
 export default function FollowButton({ targetType, targetId, targetName, ...props }) {
   const { user, isLoading: isUserLoading } = useUser();
   const router = useRouter();
   const [isFollowing, setIsFollowing] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [statusAttempt, setStatusAttempt] = useState(0);
 
   useEffect(() => {
     let isCancelled = false;
@@ -27,20 +31,29 @@ export default function FollowButton({ targetType, targetId, targetName, ...prop
     setIsFollowing(null);
 
     fetch('/api/v1/follows')
-      .then((response) => (response.ok ? response.json() : []))
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(LOAD_ERROR_MESSAGE);
+        }
+
+        return response.json();
+      })
       .then((follows) => {
         if (isCancelled) return;
 
         setIsFollowing(follows.some((follow) => follow.target_type === targetType && follow.target_id === targetId));
       })
       .catch(() => {
-        if (!isCancelled) setIsFollowing(false);
+        if (isCancelled) return;
+
+        // Estado desconhecido: nunca renderiza "Seguir" como se fosse resposta.
+        setLoadError(LOAD_ERROR_MESSAGE);
       });
 
     return () => {
       isCancelled = true;
     };
-  }, [user, targetType, targetId]);
+  }, [user, targetType, targetId, statusAttempt]);
 
   async function handleClick() {
     setError(null);
@@ -96,6 +109,19 @@ export default function FollowButton({ targetType, targetId, targetName, ...prop
         {...props}>
         {isFollowing ? `Seguindo ${targetName ?? targetLabel}` : `Seguir ${targetName ?? targetLabel}`}
       </Button>
+      {loadError && (
+        <Flash variant="danger" sx={{ mt: 2 }}>
+          {loadError}{' '}
+          <Button
+            size="small"
+            onClick={() => {
+              setLoadError(null);
+              setStatusAttempt((attempt) => attempt + 1);
+            }}>
+            Tentar novamente
+          </Button>
+        </Flash>
+      )}
       {error && (
         <Flash variant="danger" sx={{ mt: 2 }}>
           {error}
