@@ -129,6 +129,7 @@ async function findAll(values = {}, options = {}) {
         contents.editorial_priority,
         contents.embed_url,
         contents.variant,
+        contents.is_live,
         contents.path,
         users.username as owner_username,
         content_window.total_rows,
@@ -284,15 +285,18 @@ async function create(postedContent, options = {}) {
   populateStatus(postedContent);
   const validContent = validateCreateSchema(postedContent);
 
-  // is_breaking é NOT NULL no banco; sem default aqui, o INSERT explícito
-  // com null viola a constraint para usuários sem a feature publish:content.
+  // is_breaking e is_live são NOT NULL no banco; sem default aqui, o INSERT
+  // explícito com null viola a constraint para usuários sem a feature
+  // publish:content.
   validContent.is_breaking = validContent.is_breaking ?? false;
+  validContent.is_live = validContent.is_live ?? false;
   validContent.editorial_priority = validContent.editorial_priority ?? 0;
 
   throwIfHeroImageHasNoAlt(validContent);
   await throwIfSectionDoesNotExist(validContent);
   checkRootContentTitle(validContent);
   throwIfBreakingContentIsNotNews(validContent);
+  throwIfLiveContentIsNotNews(validContent);
   throwIfScheduledAtIsMissing(validContent);
 
   populatePublishedAtValue(null, validContent);
@@ -344,8 +348,8 @@ async function create(postedContent, options = {}) {
         ),
         inserted_content as (
           INSERT INTO
-            contents (id, parent_id, owner_id, slug, title, body, status, source_url, published_at, type, section_id, kind, hero_image_url, hero_image_alt, caption, credit, subtitle, summary, scheduled_at, is_breaking, editorial_priority, embed_url, variant, path)
-            SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, parent.child_path
+            contents (id, parent_id, owner_id, slug, title, body, status, source_url, published_at, type, section_id, kind, hero_image_url, hero_image_alt, caption, credit, subtitle, summary, scheduled_at, is_breaking, editorial_priority, embed_url, variant, is_live, path)
+            SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, parent.child_path
             FROM parent
             RETURNING *
         )
@@ -376,6 +380,7 @@ async function create(postedContent, options = {}) {
         inserted_content.editorial_priority,
         inserted_content.embed_url,
         inserted_content.variant,
+        inserted_content.is_live,
         inserted_content.path,
         users.username as owner_username,
         parent.owner_id as parent_owner_id
@@ -410,6 +415,7 @@ async function create(postedContent, options = {}) {
         content.editorial_priority,
         content.embed_url,
         content.variant,
+        content.is_live,
       ],
     };
 
@@ -507,6 +513,7 @@ function validateCreateSchema(content) {
     section_id: 'optional',
     scheduled_at: 'optional',
     is_breaking: 'optional',
+    is_live: 'optional',
     editorial_priority: 'optional',
     embed_url: 'optional',
     variant: 'optional',
@@ -556,6 +563,18 @@ function throwIfBreakingContentIsNotNews(content) {
       errorLocationCode: 'MODEL:CONTENT:THROW_IF_BREAKING_CONTENT_IS_NOT_NEWS:INVALID_TYPE',
       statusCode: 422,
       key: 'is_breaking',
+    });
+  }
+}
+
+function throwIfLiveContentIsNotNews(content) {
+  if (content.is_live && content.type !== 'news') {
+    throw new ValidationError({
+      message: `"is_live" só pode ser ativado em conteúdos do tipo "news".`,
+      stack: new Error().stack,
+      errorLocationCode: 'MODEL:CONTENT:THROW_IF_LIVE_CONTENT_IS_NOT_NEWS:INVALID_TYPE',
+      statusCode: 422,
+      key: 'is_live',
     });
   }
 }
@@ -808,6 +827,7 @@ async function update(contentId, postedContent, options = {}) {
   throwIfContentIsAlreadyDeleted(oldContent);
   throwIfContentPublishedIsChangedToDraft(oldContent, newContent);
   throwIfBreakingContentIsNotNews(newContent);
+  throwIfLiveContentIsNotNews(newContent);
   throwIfScheduledAtIsMissing(newContent);
   checkRootContentTitle(newContent);
 
@@ -869,7 +889,8 @@ async function update(contentId, postedContent, options = {}) {
             is_breaking = $18,
             editorial_priority = $19,
             embed_url = $20,
-            variant = $21
+            variant = $21,
+            is_live = $22
           WHERE
             id = $1
           RETURNING *
@@ -901,6 +922,7 @@ async function update(contentId, postedContent, options = {}) {
         updated_content.editorial_priority,
         updated_content.embed_url,
         updated_content.variant,
+        updated_content.is_live,
         updated_content.path,
         users.username as owner_username
       FROM
@@ -930,6 +952,7 @@ async function update(contentId, postedContent, options = {}) {
         content.editorial_priority,
         content.embed_url,
         content.variant,
+        content.is_live,
       ],
     };
     try {
@@ -1041,6 +1064,7 @@ function validateUpdateSchema(content) {
     summary: 'optional',
     scheduled_at: 'optional',
     is_breaking: 'optional',
+    is_live: 'optional',
     editorial_priority: 'optional',
     embed_url: 'optional',
     variant: 'optional',

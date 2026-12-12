@@ -775,6 +775,7 @@ const schemas = {
       'tabcoins_debit',
       'tabcash',
       'is_breaking',
+      'is_live',
       'scheduled_at',
       'editorial_priority',
       'embed_url',
@@ -1107,6 +1108,15 @@ const schemas = {
         .truthy('true', '1')
         .falsy('false', '0')
         .when('$required.is_breaking', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
+    });
+  },
+
+  is_live: function () {
+    return Joi.object({
+      is_live: Joi.boolean()
+        .truthy('true', '1')
+        .falsy('false', '0')
+        .when('$required.is_live', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
     });
   },
 
