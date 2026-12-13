@@ -2,6 +2,52 @@ import { isInSubnet, isIP } from 'is-in-subnet';
 
 import webserver from 'infra/webserver';
 
+// SEC-012: fora de serverless, `x-forwarded-for` só é confiável quando o peer
+// (`request.socket.remoteAddress`) pertence a `TRUSTED_PROXIES` (CSV de CIDRs).
+// Fail-closed: lista vazia/ausente ou peer fora da lista = o peer vence sempre.
+
+const trustedProxiesCache = { raw: undefined, cidrs: [] };
+
+function getTrustedProxies() {
+  const raw = process.env.TRUSTED_PROXIES;
+
+  // Cacheia a lista parseada pela matéria-prima (o valor bruto da env): só
+  // re-parseia quando o valor muda, para respeitar envs mutáveis em testes.
+  if (trustedProxiesCache.raw !== raw) {
+    trustedProxiesCache.raw = raw;
+    trustedProxiesCache.cidrs = (raw ?? '')
+      .split(',')
+      .map((cidr) => cidr.trim())
+      .filter(Boolean);
+  }
+
+  return trustedProxiesCache.cidrs;
+}
+
+function normalizePeer(peer) {
+  // Localhost loopback in IPv6
+  if (peer === '::1') {
+    return '127.0.0.1';
+  }
+
+  // IPv4-mapped IPv6 addresses
+  if (peer && peer.substr(0, 7) === '::ffff:') {
+    return peer.substr(7);
+  }
+
+  return peer;
+}
+
+function isTrustedPeer(peer) {
+  const trustedProxies = getTrustedProxies();
+
+  if (!peer || trustedProxies.length === 0) {
+    return false;
+  }
+
+  return isInSubnet(peer, trustedProxies);
+}
+
 function extractFromRequest(request) {
   if (isRequestFromCloudflare(request)) {
     // Vercel via Cloudflare
@@ -21,7 +67,7 @@ function extractFromRequest(request) {
     // node runtime
     realIp = webserver.isServerlessRuntime
       ? request.headers['x-vercel-proxied-for']?.split(', ').at(-1) // Vercel
-      : request.headers['x-forwarded-for']?.split(', ').at(-1); // remote development
+      : extractFromForwardedForUntrusted(request); // self-host (SEC-012)
   }
 
   if (!realIp) {
@@ -42,6 +88,19 @@ function extractFromRequest(request) {
   }
 
   return realIp;
+}
+
+function extractFromForwardedForUntrusted(request) {
+  // O peer precisa ser normalizado (`::1`, `::ffff:`) ANTES da checagem de
+  // confiança, senão um proxy confiável em CIDR IPv4 nunca casa.
+  const peer = normalizePeer(request.socket?.remoteAddress || '127.0.0.1');
+
+  if (!isTrustedPeer(peer)) {
+    return peer;
+  }
+
+  // Peer é um proxy confiável: o último IP da cadeia é o cliente real.
+  return request.headers['x-forwarded-for']?.split(', ').at(-1) || peer;
 }
 
 function isRequestFromCloudflare(request) {
