@@ -30,6 +30,7 @@ function setSessionIdCookieInResponse(sessionToken, response) {
       secure: process.env.NODE_ENV === 'production',
       path: '/',
       maxAge: SESSION_EXPIRATION_IN_SECONDS,
+      sameSite: 'lax',
     }),
   ]);
 }
@@ -84,6 +85,7 @@ function clearSessionIdCookie(response) {
       secure: process.env.NODE_ENV === 'production',
       path: '/',
       maxAge: -1,
+      sameSite: 'lax',
     }),
   ]);
 }
