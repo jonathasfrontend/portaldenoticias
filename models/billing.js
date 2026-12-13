@@ -47,12 +47,10 @@ function verifyWebhookSignature(rawBody, signature) {
 }
 
 async function createCheckout(currentUser, postedCheckout) {
-  const cleanValues = validator(postedCheckout, {
-    plan: 'required',
-    provider: 'optional',
-  });
-
-  const provider = cleanValues.provider ?? 'dev';
+  // O gate de provider roda antes do validator: o erro 422 do billing é o
+  // contrato voltado ao usuário (mensagem acionável); o enum Joi em
+  // models/validator.js permanece como defesa em profundidade (SEC-015).
+  const provider = postedCheckout?.provider ?? 'dev';
 
   if (!SUPPORTED_PROVIDERS.has(provider)) {
     throw new ValidationError({
@@ -63,6 +61,11 @@ async function createCheckout(currentUser, postedCheckout) {
       statusCode: 422,
     });
   }
+
+  const cleanValues = validator(postedCheckout, {
+    plan: 'required',
+    provider: 'optional',
+  });
 
   // O provider `dev` aprova o pagamento na hora (entitlement imediata). Em
   // produção isso significa assinatura paga sem pagamento — SEC-003.
