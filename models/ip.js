@@ -5,6 +5,10 @@ import webserver from 'infra/webserver';
 // SEC-012: fora de serverless, `x-forwarded-for` só é confiável quando o peer
 // (`request.socket.remoteAddress`) pertence a `TRUSTED_PROXIES` (CSV de CIDRs).
 // Fail-closed: lista vazia/ausente ou peer fora da lista = o peer vence sempre.
+// No runtime edge (`Request`) não existe peer verificável (`request.socket` não
+// existe), então XFF nunca é confiável lá: fora de serverless o resultado é
+// `undefined` e o chamador (ex.: `infra/rate-limit.js`) degrada para bucket
+// compartilhado.
 
 const trustedProxiesCache = { raw: undefined, cidrs: [] };
 
@@ -48,6 +52,11 @@ function isTrustedPeer(peer) {
   return isInSubnet(peer, trustedProxies);
 }
 
+// Último IP de uma cadeia de headers de proxy (`a, b, c` → `c`).
+function getLastForwardedIp(headerValue) {
+  return headerValue?.split(', ').at(-1);
+}
+
 function extractFromRequest(request) {
   if (isRequestFromCloudflare(request)) {
     // Vercel via Cloudflare
@@ -60,13 +69,20 @@ function extractFromRequest(request) {
 
   if (request instanceof Request) {
     // edge runtime
-    realIp = webserver.isServerlessRuntime
-      ? request.headers.get('x-vercel-proxied-for')?.split(', ').at(-1) // Vercel
-      : request.headers.get('x-forwarded-for')?.split(', ').at(-1); // remote development
+    if (!webserver.isServerlessRuntime) {
+      // SEC-012: sem peer verificável (`Request` não expõe `socket`) não há como
+      // validar o peer contra `TRUSTED_PROXIES`, então XFF nunca é confiável
+      // fora de serverless (fail-closed). O chamador degrada: sem Upstash o
+      // rate limit nem executa; com Upstash, cai num bucket compartilhado.
+      return undefined;
+    }
+
+    // Vercel
+    realIp = getLastForwardedIp(request.headers.get('x-vercel-proxied-for'));
   } else {
     // node runtime
     realIp = webserver.isServerlessRuntime
-      ? request.headers['x-vercel-proxied-for']?.split(', ').at(-1) // Vercel
+      ? getLastForwardedIp(request.headers['x-vercel-proxied-for']) // Vercel
       : extractFromForwardedForUntrusted(request); // self-host (SEC-012)
   }
 
@@ -76,15 +92,7 @@ function extractFromRequest(request) {
   }
 
   if (!webserver.isServerlessRuntime) {
-    // Localhost loopback in IPv6
-    if (realIp === '::1') {
-      realIp = '127.0.0.1';
-    }
-
-    // IPv4-mapped IPv6 addresses
-    if (realIp.substr(0, 7) == '::ffff:') {
-      realIp = realIp.substr(7);
-    }
+    realIp = normalizePeer(realIp);
   }
 
   return realIp;
@@ -100,14 +108,15 @@ function extractFromForwardedForUntrusted(request) {
   }
 
   // Peer é um proxy confiável: o último IP da cadeia é o cliente real.
-  return request.headers['x-forwarded-for']?.split(', ').at(-1) || peer;
+  return getLastForwardedIp(request.headers['x-forwarded-for']) || peer;
 }
 
 function isRequestFromCloudflare(request) {
-  const proxyIp =
+  const proxyIp = getLastForwardedIp(
     request instanceof Request
-      ? request.headers.get('x-vercel-proxied-for')?.split(', ').at(-1) // edge runtime
-      : request.headers['x-vercel-proxied-for']?.split(', ').at(-1); // node runtime
+      ? request.headers.get('x-vercel-proxied-for') // edge runtime
+      : request.headers['x-vercel-proxied-for'], // node runtime
+  );
 
   return !!isIP(proxyIp) && isInSubnet(proxyIp, cloudflareIPs);
 }
