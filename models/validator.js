@@ -1304,7 +1304,7 @@ const schemas = {
     return Joi.object({
       provider: Joi.string()
         .trim()
-        .max(40)
+        .valid('dev')
         .default('dev')
         .when('$required.provider', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
     });
@@ -1362,7 +1362,7 @@ const schemas = {
           .trim()
           .valid('subscription.paid', 'subscription.refunded', 'subscription.canceled')
           .required(),
-        provider: Joi.string().trim().max(40).required(),
+        provider: Joi.string().trim().valid('dev').required(),
         provider_ref: Joi.string().trim().max(255).required(),
         user_id: Joi.string().trim().guid({ version: 'uuidv4' }).required(),
         plan: Joi.string().trim().valid('monthly', 'annual').required(),

@@ -1,3 +1,4 @@
+import { ValidationError } from 'errors';
 import validator from 'models/validator.js';
 
 describe('validator - TOTP', () => {
@@ -54,5 +55,32 @@ describe('validator - TOTP', () => {
         /base32/,
       );
     });
+  });
+});
+
+describe('validator - provider', () => {
+  test('provider fora da lista suportada é rejeitado', () => {
+    expect(() => validator({ provider: 'paypal' }, { provider: 'optional' })).toThrow(ValidationError);
+  });
+
+  test('provider dev é aceito', () => {
+    expect(validator({ provider: 'dev' }, { provider: 'optional' }).provider).toBe('dev');
+  });
+
+  test('webhook com provider desconhecido é rejeitado', () => {
+    expect(() =>
+      validator(
+        {
+          billing_webhook: {
+            event_type: 'subscription.paid',
+            provider: 'paypal',
+            provider_ref: 'ref-1',
+            user_id: '00000000-0000-4000-8000-000000000000',
+            plan: 'monthly',
+          },
+        },
+        { billing_webhook: 'required' },
+      ),
+    ).toThrow(ValidationError);
   });
 });
