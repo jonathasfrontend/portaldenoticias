@@ -3,8 +3,10 @@
 //   1. Web push (Fase 1): `push` + `notificationclick`.
 //   2. PWA offline: shell `/offline`, navegação network-first com fallback
 //      para a última cópia visitada e assets em stale-while-revalidate.
-// APIs (`/api/*`) não entram no cache: dados de leitura já têm Cache-Control
-// próprio e o service worker nunca deve servir resposta de sessão/429.
+// APIs (`/api/*`) e rotas de conta (`/login`, `/painel`, etc.) não entram no
+// cache: dados de leitura já têm Cache-Control próprio, o service worker
+// nunca deve servir resposta de sessão/429 e páginas autenticadas não podem
+// sobreviver ao logout.
 
 const CACHE_VERSION = 'tabnews-v3';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
@@ -12,6 +14,19 @@ const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const RUNTIME_CACHE_LIMIT = 60;
 const OFFLINE_URL = '/offline';
 const PRECACHE_URLS = [OFFLINE_URL, '/manifest.json', '/favicon.ico'];
+// Rotas de conta/sessão nunca entram no cache: o HTML pode conter estado
+// autenticado e o logout não seria suficiente para escondê-lo (SEC-014).
+const NO_CACHE_PREFIXES = [
+  '/api/',
+  '/login',
+  '/cadastro',
+  '/painel',
+  '/conta',
+  '/perfil',
+  '/assinatura',
+  '/recuperar-senha',
+  '/mudar-senha',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -43,7 +58,15 @@ async function trimRuntimeCache(cache) {
   await Promise.all(keys.slice(0, keys.length - RUNTIME_CACHE_LIMIT).map((key) => cache.delete(key)));
 }
 
+function isNoCachePathname(pathname) {
+  return NO_CACHE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
 async function networkFirstNavigation(request) {
+  if (isNoCachePathname(new URL(request.url).pathname)) {
+    return fetch(request);
+  }
+
   try {
     const response = await fetch(request);
 
@@ -110,6 +133,14 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(staleWhileRevalidate(request));
+});
+
+// Logout (SEC-014): a página avisa o service worker para descartar o cache
+// runtime, que pode conter páginas visitadas em sessão autenticada.
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'CLEAR_CACHE') {
+    event.waitUntil(caches.delete(RUNTIME_CACHE));
+  }
 });
 
 self.addEventListener('push', (event) => {

@@ -1,4 +1,8 @@
+import { useRouter } from 'next/router';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { mutate } from 'swr';
+
+import { clearClientSession } from './clear-session.js';
 
 const userEndpoint = '/api/v1/user';
 const sessionEndpoint = '/api/v1/sessions';
@@ -13,6 +17,7 @@ const UserContext = createContext({
 });
 
 export function UserProvider({ children }) {
+  const router = useRouter();
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(undefined);
@@ -81,11 +86,16 @@ export function UserProvider({ children }) {
       if (response.status === 200) {
         localStorage.clear();
         setUser(null);
+        clearClientSession({
+          mutateFn: mutate,
+          swController: navigator.serviceWorker?.controller ?? null,
+        });
+        router.replace('/login');
       }
     } catch (error) {
       setError(error);
     }
-  }, []);
+  }, [router]);
 
   const userContextValue = {
     user,
