@@ -1,4 +1,5 @@
 import { ForbiddenError, ValidationError } from 'errors';
+import paywall from 'models/paywall.js';
 import availableFeatures from 'models/user-features';
 import validator from 'models/validator.js';
 
@@ -152,7 +153,7 @@ function filterInput(user, feature, input, target) {
   return JSON.parse(JSON.stringify(filteredInputValues));
 }
 
-function filterOutput(user, feature, output) {
+function filterOutput(user, feature, output, options = {}) {
   validateUser(user);
   validateFeature(feature);
   validateOutput(output);
@@ -267,6 +268,8 @@ function filterOutput(user, feature, output) {
     });
 
     removeEmptyEditorialFieldsRecursively(filteredOutputValues);
+
+    applyPaywall(filteredOutputValues, user, output, options);
   }
 
   if (feature === 'read:firewall' && can(user, feature)) {
@@ -292,6 +295,9 @@ function filterOutput(user, feature, output) {
       });
 
       removeEmptyEditorialFieldsRecursively(filteredContent);
+
+      applyPaywall(filteredContent, user, content, options);
+
       return filteredContent;
     });
   }
@@ -336,6 +342,22 @@ function filterOutput(user, feature, output) {
 
   // Force the clean up of "undefined" values
   return JSON.parse(JSON.stringify(filteredOutputValues));
+}
+
+// Paywall (§9.2): análise publicada sem acesso integral recebe só o preview
+// e a marcação `is_premium`, adicionada após o validator (o schema de
+// content não muda). Com acesso, nem `body` nem `is_premium` são tocados.
+function applyPaywall(filteredContent, user, originalContent, options) {
+  if (!paywall.isPremiumContent(originalContent) || paywall.hasFullAccess(user, originalContent, options)) {
+    return;
+  }
+
+  // Consultas de lista podem excluir `body`; não há o que truncar nelas.
+  if (typeof filteredContent.body === 'string') {
+    filteredContent.body = paywall.truncateBody(filteredContent.body);
+  }
+
+  filteredContent.is_premium = true;
 }
 
 function removeEmptyEditorialFields(contentObject) {
