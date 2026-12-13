@@ -1,5 +1,6 @@
 import { sendNotification as webpushSendNotification, setVapidDetails as webpushSetVapidDetails } from 'web-push';
 
+import { ConflictError } from 'errors';
 import database from 'infra/database.js';
 import validator from 'models/validator.js';
 
@@ -52,6 +53,8 @@ async function createOrUpdate(postedSubscription, userAgent, options = {}) {
         p256dh = EXCLUDED.p256dh,
         auth = EXCLUDED.auth,
         user_agent = EXCLUDED.user_agent
+      WHERE
+        push_subscriptions.user_id = EXCLUDED.user_id
       RETURNING
         id,
         endpoint,
@@ -61,6 +64,17 @@ async function createOrUpdate(postedSubscription, userAgent, options = {}) {
   };
 
   const results = await database.query(query, options);
+
+  // O WHERE acima faz o UPDATE não acontecer quando o endpoint pertence a
+  // outro usuário (SEC-010): sem linhas de volta, a inscrição é de outra pessoa.
+  if (results.rows.length === 0) {
+    throw new ConflictError({
+      message: `Este endpoint de push já está registrado por outro usuário.`,
+      action: `Verifique se você está usando o navegador correto ou remova a inscrição antiga antes de registrar este endpoint.`,
+      errorLocationCode: 'MODEL:PUSH_SUBSCRIPTION:CREATE_OR_UPDATE:ENDPOINT_OWNED_BY_ANOTHER_USER',
+    });
+  }
+
   return results.rows[0];
 }
 
