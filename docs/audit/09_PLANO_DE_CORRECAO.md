@@ -157,21 +157,21 @@
 
 ## Fase P2 — Produto e polimento (≈ 1–2 semanas)
 
-| Tarefa                                                                                                                   | Corrige                                     | Esforço |
-| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- | ------- |
-| Live blog: montar `LiveBlogFeed`, editor de posts, validação de status/dono                                              | BUG-023, BUG-042, MISS-008                  | M       |
-| Newsletter: formulário visível, frequência no digest, rotação de token, remetente configurável, relatório de envio       | MISS-009                                    | M       |
-| Correções: formulário para autor/editor; status `corrected` legível com nota                                             | BUG-018, BUG-024, MISS-012                  | M       |
-| Gestão de editorias/tags: rotas de escrita + UI; página de tag                                                           | MISS-011                                    | M–L     |
-| 2FA: gerar segredo/QR no server, tela de ativação, desativar com senha, rate limit distribuído                           | SEC-009, MISS-010                           | M–L     |
-| Busca: preservar `section` na paginação/submit; filtrar `ad` em busca/perfil                                             | BUG-025, BUG-027                            | S       |
-| RBAC de páginas derivado da API; mensagens de erro exibidas                                                              | BUG-014, BUG-015, BUG-016, BUG-017, BUG-026 | M       |
-| Paywall server-side + bot verificado (se decidido em P0.6)                                                               | SEC-001                                     | M       |
-| Turnstile server-side (se decidido em P0.6)                                                                              | SEC-002                                     | S–M     |
-| A11y manual: skip link, aria states, contraste, teclado no editor; Turnstile por tema                                    | BUG-038/039/040 + UX                        | M       |
-| Metadados: home, canonical, og:image:alt                                                                                 | BUG-036/037                                 | S       |
-| Duplicações: consolidar “Recentes”; remover componentes mortos                                                           | ARCH-005, ARCH-006                          | M       |
-| Endurecimentos: push endpoint (SEC-010), live (SEC-011), IP (SEC-012), cookie (SEC-013), SW (SEC-014), webhook (SEC-015) | SEC                                         | M       |
+| Tarefa                                                                                                                                                                   | Corrige                                     | Esforço |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- | ------- |
+| Live blog: montar `LiveBlogFeed`, editor de posts, validação de status/dono                                                                                              | BUG-023, BUG-042, MISS-008                  | M       |
+| Newsletter: formulário visível, frequência no digest, rotação de token, remetente configurável, relatório de envio                                                       | MISS-009                                    | M       |
+| Correções: formulário para autor/editor; status `corrected` legível com nota                                                                                             | BUG-018, BUG-024, MISS-012                  | M       |
+| Gestão de editorias/tags: rotas de escrita + UI; página de tag                                                                                                           | MISS-011                                    | M–L     |
+| 2FA: gerar segredo/QR no server, tela de ativação, desativar com senha, rate limit distribuído                                                                           | SEC-009, MISS-010                           | M–L     |
+| Busca: preservar `section` na paginação/submit; filtrar `ad` em busca/perfil                                                                                             | BUG-025, BUG-027                            | S       |
+| RBAC de páginas derivado da API; mensagens de erro exibidas                                                                                                              | BUG-014, BUG-015, BUG-016, BUG-017, BUG-026 | M       |
+| Paywall server-side + bot verificado (se decidido em P0.6)                                                                                                               | SEC-001                                     | M       |
+| Turnstile server-side (se decidido em P0.6)                                                                                                                              | SEC-002                                     | S–M     |
+| A11y manual: skip link, aria states, contraste, teclado no editor; Turnstile por tema                                                                                    | BUG-038/039/040 + UX                        | M       |
+| Metadados: home, canonical, og:image:alt                                                                                                                                 | BUG-036/037                                 | S       |
+| Duplicações: consolidar “Recentes”; remover componentes mortos                                                                                                           | ARCH-005, ARCH-006                          | M       |
+| Endurecimentos: push endpoint (SEC-010), live (SEC-011 — ✅ já corrigido na P2.1/P2.2, ver catálogo 06), IP (SEC-012), cookie (SEC-013), SW (SEC-014), webhook (SEC-015) | SEC                                         | M       |
 
 ---
 

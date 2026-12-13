@@ -88,6 +88,7 @@ Padrão recorrente: **segurança opcional por omissão de ambiente**. Sem a vari
 
 ### SEC-011 — POST `/live` sem checagem de status/dono — MÉDIA
 
+- **Status:** ✅ **Corrigido (P2.1/P2.2)** — a rota exige `type = 'news'`, status `published`/`corrected` e ser o dono ou ter `review:content` (`pages/api/v1/contents/[username]/[slug]/live/index.public.js:100-108`); cobertura em `tests/integration/api/v1/contents/[username]/[slug]/live.test.js`.
 - **Evidência:** `pages/api/v1/contents/[username]/[slug]/live/index.public.js:84-89` — busca apenas por owner+slug.
 - **Impacto:** revisor pode inserir posts em conteúdo rascunho/deletado de terceiros; dados inconsistentes.
 - **Remediação:** exigir conteúdo `published` (ou do próprio autor) e validar vínculo do revisor.
