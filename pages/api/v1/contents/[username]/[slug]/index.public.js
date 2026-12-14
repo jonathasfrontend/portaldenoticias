@@ -8,14 +8,14 @@ import authorization from 'models/authorization.js';
 import cacheControl from 'models/cache-control';
 import content from 'models/content.js';
 import controller from 'models/controller.js';
+import entitlement from 'models/entitlement.js';
 import event from 'models/event.js';
-import user from 'models/user.js';
 import validator from 'models/validator.js';
 
 export default createRouter()
   .use(controller.injectRequestMetadata)
   .use(controller.logRequest)
-  .get(cacheControl.swrMaxAge(10), getValidationHandler, getHandler)
+  .get(authentication.injectOptionalUser, getValidationHandler, getHandler)
   .patch(
     cacheControl.noCache,
     authentication.injectAnonymousOrUser,
@@ -37,7 +37,8 @@ function getValidationHandler(request, response, next) {
 }
 
 async function getHandler(request, response) {
-  const userTryingToGet = user.createAnonymous();
+  const userTryingToGet = request.context.user;
+  const isAuthenticated = Boolean(userTryingToGet.id);
 
   const contentFound = await content.findOne({
     where: {
@@ -57,7 +58,26 @@ async function getHandler(request, response) {
     });
   }
 
-  const secureOutputValues = authorization.filterOutput(userTryingToGet, 'read:content', contentFound);
+  // Entitlement só é consultado para usuário autenticado; anônimo nunca tem.
+  const hasActiveEntitlement = isAuthenticated
+    ? Boolean(await entitlement.findActiveByUserId(userTryingToGet.id))
+    : false;
+
+  const secureOutputValues = authorization.filterOutput(userTryingToGet, 'read:content', contentFound, {
+    hasActiveEntitlement,
+  });
+
+  // A decisão de cache depende do usuário resolvido, então o header é
+  // definido aqui (e não num `.use` global). Se um cookie inválido já fez o
+  // middleware limpar a sessão (`clearSessionIdCookie` define no-store), o
+  // header mais restritivo é mantido.
+  if (!response.getHeaders()['cache-control']) {
+    if (isAuthenticated) {
+      cacheControl.noCache(undefined, response);
+    } else {
+      cacheControl.swrMaxAge(10)(undefined, response);
+    }
+  }
 
   return response.status(200).json(secureOutputValues);
 }

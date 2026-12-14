@@ -1,4 +1,4 @@
-import { ForbiddenError, UnauthorizedError } from 'errors';
+import { ForbiddenError, UnauthorizedError, ValidationError } from 'errors';
 import authorization from 'models/authorization.js';
 import password from 'models/password.js';
 import session from 'models/session.js';
@@ -23,12 +23,25 @@ async function comparePasswords(providedPassword, passwordHash) {
 
 async function injectAnonymousOrUser(request, response, next, options = {}) {
   if (request.cookies?.session_id) {
-    const cleanCookies = validator(request.cookies, {
-      session_id: 'required',
-    });
-    request.cookies.session_id = cleanCookies.session_id;
+    try {
+      const cleanCookies = validator(request.cookies, {
+        session_id: 'required',
+      });
+      request.cookies.session_id = cleanCookies.session_id;
 
-    await injectAuthenticatedUser(request, response, options);
+      await injectAuthenticatedUser(request, response, options);
+    } catch (error) {
+      // Leitura pública tolerante (`optional`): cookie de sessão inválido,
+      // malformado ou expirado nunca pode derrubar a leitura — limpa o cookie
+      // e segue como anônimo. Sem `optional`, o erro segue como antes.
+      if (options.optional && (error instanceof UnauthorizedError || error instanceof ValidationError)) {
+        session.clearSessionIdCookie(response);
+        injectAnonymousUser(request);
+        return next();
+      }
+
+      throw error;
+    }
     return next();
   } else {
     injectAnonymousUser(request);
@@ -63,6 +76,10 @@ async function injectAnonymousOrUser(request, response, next, options = {}) {
   }
 }
 
+function injectOptionalUser(request, response, next) {
+  return injectAnonymousOrUser(request, response, next, { optional: true });
+}
+
 async function createSessionAndSetCookies(userId, response) {
   const sessionObject = await session.create(userId);
   session.setSessionIdCookieInResponse(sessionObject.token, response);
@@ -73,5 +90,6 @@ export default Object.freeze({
   hashPassword,
   comparePasswords,
   injectAnonymousOrUser,
+  injectOptionalUser,
   createSessionAndSetCookies,
 });
