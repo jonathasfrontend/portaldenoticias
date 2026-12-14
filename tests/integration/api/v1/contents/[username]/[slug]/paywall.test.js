@@ -81,3 +81,63 @@ test('cookie de sessão inválido não quebra a leitura pública', async () => {
   expect(body.is_premium).toBe(true);
   expect(response.headers.get('cache-control')).toContain('no-store');
 });
+
+describe('GET /api/v1/contents/[username]/[slug]/full', () => {
+  test('anônimo recebe 401', async () => {
+    const owner = await orchestrator.createUser({
+      email: `full-anon-${randomUUID()}@example.com`,
+      password: 'ValidPassword',
+    });
+    const content = await createAnalysis(owner);
+    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/contents/${owner.username}/${content.slug}/full`);
+    expect(response.status).toBe(401);
+  });
+
+  test('autenticado sem entitlement recebe 403', async () => {
+    const owner = await orchestrator.createUser({
+      email: `full-nosub-${randomUUID()}@example.com`,
+      password: 'ValidPassword',
+    });
+    const content = await createAnalysis(owner);
+    const reader = await orchestrator.createUser({
+      email: `full-reader-${randomUUID()}@example.com`,
+      password: 'ValidPassword',
+    });
+    await orchestrator.activateUser(reader);
+    const sessionObject = await orchestrator.createSession(reader);
+
+    const response = await fetch(
+      `${orchestrator.webserverUrl}/api/v1/contents/${owner.username}/${content.slug}/full`,
+      {
+        headers: { cookie: `session_id=${sessionObject.token}` },
+      },
+    );
+    expect(response.status).toBe(403);
+  });
+
+  test('assinante recebe o body completo', async () => {
+    const owner = await orchestrator.createUser({
+      email: `full-owner-${randomUUID()}@example.com`,
+      password: 'ValidPassword',
+    });
+    const content = await createAnalysis(owner);
+    const subscriber = await orchestrator.createUser({
+      email: `full-sub-${randomUUID()}@example.com`,
+      password: 'ValidPassword',
+    });
+    await orchestrator.activateUser(subscriber);
+    await entitlement.grant({ user_id: subscriber.id, plan: 'monthly', provider: 'dev', provider_ref: randomUUID() });
+    const sessionObject = await orchestrator.createSession(subscriber);
+
+    const response = await fetch(
+      `${orchestrator.webserverUrl}/api/v1/contents/${owner.username}/${content.slug}/full`,
+      {
+        headers: { cookie: `session_id=${sessionObject.token}` },
+      },
+    );
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.body).toBe('p1\n\np2\n\np3\n\np4');
+    expect(response.headers.get('cache-control')).toContain('no-store');
+  });
+});
