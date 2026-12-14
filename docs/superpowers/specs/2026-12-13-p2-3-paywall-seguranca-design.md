@@ -191,7 +191,7 @@ Sem tocar em `secret` (o envelope versionado vai no valor).
 ### 10.5 Login com código
 
 - `pages/api/v1/sessions/index.public.js` já valida o código e devolve `TOTP_CODE_REQUIRED`/`TOTP_CODE_INVALID` (o `error_location_code` vai no JSON).
-- `pages/login/index.public.js`: ao receber 401 com `error_location_code` terminando em `TOTP_CODE_REQUIRED` ou `TOTP_CODE_INVALID`, exibe campo “Código de 6 dígitos” (inputMode numérico, maxLength 6) e reenvia com `code`. Erro de código inválido mantém o campo visível.
+- `pages/login/index.public.js`: ao receber 401 com `error_location_code` terminando em `TOTP_CODE_REQUIRED` ou `TOTP_CODE_INVALID`, exibe campo “Código de 6 dígitos” (inputMode numérico, maxLength 6) e reenvia com `code`. Erro de código inválido mantém o campo visível. **Precisão da execução (Task 16):** como o login também aceita código de recuperação `XXXX-XXXX` (§10.7, decisão A), o campo é um só — label **“Código de verificação”**, `maxLength` 9, `inputMode` textual com `autoComplete="one-time-code"`. O snippet do plano com “6 dígitos”/maxLength 6 ficou obsoleto.
 
 ### 10.6 Tela `/conta/seguranca`
 
