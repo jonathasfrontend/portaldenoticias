@@ -177,7 +177,7 @@ Sem tocar em `secret` (o envelope versionado vai no valor).
 - `getStatus({ userId })` → `{ enabled, recovery_codes_remaining }`.
 - `generateRecoveryCodes({ userId })` → apaga antigos, gera 8, grava HMAC, retorna os códigos em claro (uma vez).
 - `verifyRecoveryCode({ userId, code })` → normaliza, compara HMAC, consome o código usado em transação.
-- Rate limit: `failed_attempts` + `last_failed_at`, incremento atômico no `UPDATE`; janela 5 min; 3 tentativas → `TooManyRequestsError`; sucesso zera. Vale para TOTP e para código de recuperação. Substitui o `Map` de processo.
+- Rate limit: `failed_attempts` + `last_failed_at`, incremento atômico no `UPDATE`; janela 5 min; 3 tentativas → `TooManyRequestsError`; sucesso zera. Vale para TOTP e para código de recuperação. Substitui o `Map` de processo. **Precisão da execução (Task 13):** as falhas 1–3 devolvem `UnauthorizedError` (o usuário ainda pode tentar); a chamada seguinte, com `failed_attempts >= 3` dentro da janela de 5 min, devolve `TooManyRequestsError` sem validar o código nem incrementar. Janela expirada zera implicitamente (primeira falha volta a 1).
 
 ### 10.4 Rotas
 
