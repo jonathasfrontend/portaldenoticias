@@ -90,9 +90,9 @@ async function postHandler(request, response) {
 }
 
 async function validateSecondFactorCode({ storedUser, code }) {
-  const storedSecret = await userTotp.findByUserId(storedUser.id);
+  const isEnabled = await userTotp.isEnabled(storedUser.id);
 
-  if (!storedSecret?.enabled_at) return;
+  if (!isEnabled) return;
 
   if (!code) {
     throw new UnauthorizedError({
@@ -103,7 +103,7 @@ async function validateSecondFactorCode({ storedUser, code }) {
   }
 
   try {
-    await userTotp.verify({ userId: storedUser.id, code, secret: storedSecret.secret });
+    await userTotp.verify({ userId: storedUser.id, code });
   } catch (error) {
     if (!(error instanceof UnauthorizedError)) throw error;
 

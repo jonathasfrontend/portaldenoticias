@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { version as uuidVersion } from 'uuid';
 
 import session from 'models/session';
+import userTotp from 'models/user-totp.js';
 import orchestrator from 'tests/orchestrator.js';
 
 beforeAll(async () => {
@@ -412,6 +414,130 @@ describe('POST /api/v1/sessions', () => {
       expect(uuidVersion(responseBody.request_id)).toBe(4);
       expect(responseBody.error_location_code).toBe('MODEL:VALIDATOR:FINAL_SCHEMA');
       expect(responseBody.key).toBe('object');
+    });
+  });
+
+  describe('Two-factor authentication', () => {
+    async function createActivatedUserWithSession() {
+      const email = `sessions-totp-${randomUUID()}@example.com`;
+
+      const user = await orchestrator.createUser({
+        email,
+        password: 'ValidPassword',
+      });
+
+      await orchestrator.activateUser(user);
+
+      const sessionObject = await orchestrator.createSession(user);
+
+      return { user, sessionObject };
+    }
+
+    async function createUserWithTotp() {
+      const { user, sessionObject } = await createActivatedUserWithSession();
+
+      const setupResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/setup`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          cookie: `session_id=${sessionObject.token}`,
+        },
+        body: JSON.stringify({ password: 'ValidPassword' }),
+      });
+
+      expect(setupResponse.status).toBe(200);
+
+      const { secret } = await setupResponse.json();
+
+      const enableResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          cookie: `session_id=${sessionObject.token}`,
+        },
+        body: JSON.stringify({ code: userTotp.generateCode({ secret }) }),
+      });
+
+      const enableResponseBody = await enableResponse.json();
+
+      expect(enableResponse.status).toBe(200);
+
+      return { user, secret, recoveryCodes: enableResponseBody.recovery_codes };
+    }
+
+    async function postLogin(email, password, code) {
+      const body = { email, password };
+
+      if (code !== undefined) {
+        body.code = code;
+      }
+
+      return await fetch(`${orchestrator.webserverUrl}/api/v1/sessions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+    }
+
+    function generateWrongCode(validCode) {
+      const anotherSecret = userTotp.generateSecret();
+      let wrongCode = userTotp.generateCode({ secret: anotherSecret });
+
+      while (wrongCode === validCode) {
+        wrongCode = userTotp.generateCode({ secret: anotherSecret });
+      }
+
+      return wrongCode;
+    }
+
+    test('login sem código com 2FA ativo devolve TOTP_CODE_REQUIRED', async () => {
+      const { user } = await createUserWithTotp();
+
+      const response = await postLogin(user.email, 'ValidPassword');
+      const responseBody = await response.json();
+
+      expect(response.status).toBe(401);
+      expect(responseBody.name).toBe('UnauthorizedError');
+      expect(responseBody.error_location_code).toBe('CONTROLLER:SESSIONS:POST_HANDLER:TOTP_CODE_REQUIRED');
+    });
+
+    test('login com código TOTP válido cria a sessão', async () => {
+      const { user, secret } = await createUserWithTotp();
+
+      const response = await postLogin(user.email, 'ValidPassword', userTotp.generateCode({ secret }));
+      const responseBody = await response.json();
+
+      expect(response.status).toBe(201);
+      expect(responseBody.token.length).toBe(96);
+    });
+
+    test('login com código TOTP inválido devolve TOTP_CODE_INVALID', async () => {
+      const { user, secret } = await createUserWithTotp();
+      const wrongCode = generateWrongCode(userTotp.generateCode({ secret }));
+
+      // Uma única tentativa: o modelo bloqueia após 3 falhas na janela.
+      const response = await postLogin(user.email, 'ValidPassword', wrongCode);
+      const responseBody = await response.json();
+
+      expect(response.status).toBe(401);
+      expect(responseBody.name).toBe('UnauthorizedError');
+      expect(responseBody.error_location_code).toBe('CONTROLLER:SESSIONS:POST_HANDLER:TOTP_CODE_INVALID');
+    });
+
+    test('login com código de recuperação funciona uma vez', async () => {
+      const { user, recoveryCodes } = await createUserWithTotp();
+
+      const first = await postLogin(user.email, 'ValidPassword', recoveryCodes[0]);
+      expect(first.status).toBe(201);
+
+      const second = await postLogin(user.email, 'ValidPassword', recoveryCodes[0]);
+      const secondResponseBody = await second.json();
+
+      expect(second.status).toBe(401);
+      expect(secondResponseBody.name).toBe('UnauthorizedError');
+      expect(secondResponseBody.error_location_code).toBe('CONTROLLER:SESSIONS:POST_HANDLER:TOTP_CODE_INVALID');
     });
   });
 });
