@@ -163,7 +163,7 @@ Sem tocar em `secret` (o envelope versionado vai no valor).
 
 ### 10.2 Cifra em repouso
 
-- `TOTP_ENCRYPTION_KEY`: base64 de 32 bytes. `infra/crypto.js` (novo) expõe `encryptTotpSecret`/`decryptTotpSecret` com AES-256-GCM.
+- `TOTP_ENCRYPTION_KEY`: base64 de 32 bytes. `infra/crypto.js` (novo) expõe `encryptTotpSecret`/`decryptTotpSecret` com AES-256-GCM. **Atualização da execução (Task 12):** o plano aprovado usa `infra/totp-crypto.js` com `encryptSecret`/`decryptSecret`/`hashRecoveryCode`/`normalizeRecoveryCode` — os nomes do plano prevalecem sobre os deste documento.
 - Envelope: `v1.<iv_base64>.<tag_base64>.<ciphertext_base64>`.
 - Decifra aceita valor legado sem prefixo `v1.` (base32 em claro). **Recifragem preguiçosa:** após um `verify` bem-sucedido com segredo legado e chave presente, o modelo regrava o valor cifrado. Sem chave configurada: `setup`/`enable` lançam `ServiceError` com ação clara; `verify` de legado continua funcionando (sem recifrar).
 - `.env.example` ganha a variável; `tests/setup.js` define chave fixa de teste.
