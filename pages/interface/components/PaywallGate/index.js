@@ -27,7 +27,10 @@ export default function PaywallGate({ body, clobberPrefix, isPremium, fullBodyUr
     revalidateOnFocus: false,
   });
 
-  const fullBody = typeof data?.body === 'string' ? data.body : null;
+  // O SWRFetcher global (pages/_app.public.js) embrulha toda resposta como
+  // { body: <json>, headers }, e a rota /full devolve { body: '<texto>' }.
+  // Logo o texto completo mora em data.body.body.
+  const fullBody = typeof data?.body?.body === 'string' ? data.body.body : null;
 
   if (!isPremium || fullBody) {
     return <Viewer value={fullBody ?? body} clobberPrefix={clobberPrefix} />;

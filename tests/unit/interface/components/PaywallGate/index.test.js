@@ -54,7 +54,9 @@ describe('PaywallGate', () => {
   });
 
   test('com acesso, renderiza o texto completo', async () => {
-    useSWRMock.mockReturnValue({ data: { body: 'p1\n\np2\n\np3\n\np4' }, error: null });
+    // Forma real do SWRFetcher global: { body: <json da rota> } e a rota /full
+    // responde { body: '<texto>' }. Ler o nível errado precisa quebrar aqui.
+    useSWRMock.mockReturnValue({ data: { body: { body: 'p1\n\np2\n\np3\n\np4' }, headers: {} }, error: null });
     const { container } = render(
       <PaywallGate body={'p1\n\np2\n\np3'} isPremium fullBodyUrl="/full" clobberPrefix="x-" />,
     );
