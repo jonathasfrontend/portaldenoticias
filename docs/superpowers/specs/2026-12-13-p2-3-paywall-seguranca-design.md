@@ -101,7 +101,7 @@ hasFullAccess(user, content, { hasActiveEntitlement }) // dono || review:content
 - Em `read:content`: **depois** do `validator(clonedOutput, { content: 'required' })`, se `paywall.isPremiumContent(output)` e `!paywall.hasFullAccess(user, output, options)`:
   - `filteredOutputValues.body = paywall.truncateBody(filteredOutputValues.body)`
   - `filteredOutputValues.is_premium = true`
-- Em `read:content:list`: por item, mesma lógica; `is_premium` só existe quando truncado.
+- Em `read:content:list`: por item, mesma lógica; `is_premium` só existe quando truncado. **Atualização da execução (Task 8, aprovada em review):** em itens de lista onde o `body` foi excluído pelos `attributes` (home-slots, etc.), o truncamento não se aplica, mas `is_premium` **é** marcado — o cliente precisa saber que o item é premium mesmo sem corpo, e o guard `typeof body === 'string'` evita `TypeError` no `truncateBody(undefined)`. Não "corrigir" isso de volta.
 - `is_premium` é adicionado **após** o validator (o schema não precisa mudar) e sobrevive ao `JSON.parse(JSON.stringify())` final.
 
 Regra de listas: **preview para todo mundo** (anônimo ou assinante). Lista é card, não leitura; não se propaga entitlement aos call sites de `read:content:list`. O assinante lê a matéria inteira na página de detalhe.
