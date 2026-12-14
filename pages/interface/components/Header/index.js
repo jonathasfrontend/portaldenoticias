@@ -213,6 +213,9 @@ export default function HeaderComponent() {
                       </NavList.LeadingVisual>
                       Editar perfil
                     </NavItem>
+
+                    <NavItem href="/conta/seguranca">Segurança</NavItem>
+
                     <NavList.Divider />
                   </NavList.Group>
 
