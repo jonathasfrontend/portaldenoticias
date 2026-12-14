@@ -182,7 +182,7 @@ Sem tocar em `secret` (o envelope versionado vai no valor).
 ### 10.4 Rotas
 
 - **Nova** `POST /api/v1/users/me/totp/setup` — body `{ password }`; valida senha (`user.findOneById` + `authentication.comparePasswords`); 200 `{ secret, uri }`.
-- `POST /api/v1/users/me/totp/enable` — body `{ code }` (contrato novo; sem consumidor atual além de testes).
+- `POST /api/v1/users/me/totp/enable` — body `{ code }` (contrato novo; a rota existente ainda exige `secret` e devolve `uri` até a Task 14 trocá-la — o branch fica com a integração de 2FA vermelha entre T13 e T14, por desenho).
 - `POST /api/v1/users/me/totp/disable` — body `{ password, code }`.
 - **Nova** `GET /api/v1/users/me/totp` — `{ enabled, recovery_codes_remaining }`.
 - Todas: `noCache`, autenticado obrigatório, erros com `errorLocationCode` próprio.
