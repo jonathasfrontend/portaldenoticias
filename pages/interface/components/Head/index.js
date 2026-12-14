@@ -74,6 +74,7 @@ export default function Head({ metadata, children }) {
     canonical,
     headline,
     isReply,
+    isAccessibleForFree,
   } = metadata || {};
 
   const canonicalUrl = canonical
@@ -98,6 +99,16 @@ export default function Head({ metadata, children }) {
           ...(author ? { author: { '@type': 'Person', name: author } } : {}),
           ...(section ? { section } : {}),
           ...(url || canonical ? { mainEntityOfPage: url ?? canonicalUrl } : {}),
+          ...(isAccessibleForFree === false
+            ? {
+                isAccessibleForFree: false,
+                hasPart: {
+                  '@type': 'WebPageElement',
+                  isAccessibleForFree: false,
+                  cssSelector: '.paywall',
+                },
+              }
+            : {}),
           publisher: {
             '@type': 'Organization',
             name: 'TabNews',

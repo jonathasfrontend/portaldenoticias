@@ -25,6 +25,7 @@ import webserver from 'infra/webserver.js';
 import authorization from 'models/authorization.js';
 import content from 'models/content.js';
 import correction from 'models/correction.js';
+import paywall from 'models/paywall.js';
 import removeMarkdown from 'models/remove-markdown.js';
 import section from 'models/section.js';
 import user from 'models/user.js';
@@ -489,6 +490,7 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
       ? undefined
       : `${webserver.host}/${secureContentFound.owner_username}/${secureContentFound.slug}`,
     noIndex: secureContentFound.type === 'ad',
+    isAccessibleForFree: !paywall.isPremiumContent(secureContentFound),
   };
 
   let secureRootContentFound = null;

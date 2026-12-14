@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import orchestrator from 'tests/orchestrator.js';
 import RequestBuilder from 'tests/request-builder';
 
@@ -99,5 +101,29 @@ describe('SEO jornalístico', () => {
 
     expect(html).toContain(`rel="canonical"`);
     expect(html).toContain(`/${user.username}/${contentObject.slug}"`);
+  });
+
+  test('matéria premium serve preview no HTML estático', async () => {
+    const owner = await orchestrator.createUser({
+      email: `seo-premium-${randomUUID()}@example.com`,
+      password: 'ValidPassword',
+    });
+
+    const contentObject = await orchestrator.createContent({
+      owner_id: owner.id,
+      title: 'Análise premium SEO',
+      body: 'p1\n\np2\n\np3\n\np4',
+      kind: 'analysis',
+      status: 'published',
+    });
+
+    const html = await fetch(`${orchestrator.webserverUrl}/${owner.username}/${contentObject.slug}`).then((r) =>
+      r.text(),
+    );
+
+    expect(html).toContain('p3');
+    expect(html).not.toContain('p4');
+    expect(html).toContain('"isAccessibleForFree":false');
+    expect(html).toContain('.paywall');
   });
 });

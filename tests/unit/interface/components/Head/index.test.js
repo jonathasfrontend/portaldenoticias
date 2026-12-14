@@ -105,6 +105,43 @@ describe('Head', () => {
     );
   });
 
+  it('marca matéria premium como paywall no JSON-LD', () => {
+    const { container } = render(
+      <Head
+        metadata={{
+          title: 'Análise',
+          type: 'article',
+          headline: 'Análise',
+          published_time: '2026-01-01',
+          isAccessibleForFree: false,
+        }}
+      />,
+    );
+
+    const jsonLd = JSON.parse(container.querySelector('script[type="application/ld+json"]').textContent);
+
+    expect(jsonLd.isAccessibleForFree).toBe(false);
+    expect(jsonLd.hasPart.cssSelector).toBe('.paywall');
+  });
+
+  it('omite o paywall do JSON-LD quando o conteúdo é acessível', () => {
+    const { container } = render(
+      <Head
+        metadata={{
+          title: 'Notícia',
+          type: 'article',
+          headline: 'Notícia',
+          published_time: '2026-01-01',
+        }}
+      />,
+    );
+
+    const jsonLd = JSON.parse(container.querySelector('script[type="application/ld+json"]').textContent);
+
+    expect(jsonLd.isAccessibleForFree).toBeUndefined();
+    expect(jsonLd.hasPart).toBeUndefined();
+  });
+
   it('não deve injetar JSON-LD fora de matéria', () => {
     const { container } = render(
       <Head metadata={{ type: 'website', title: 'Página', published_time: '2026-12-01T10:00:00.000Z' }} />,

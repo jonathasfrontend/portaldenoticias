@@ -275,9 +275,8 @@ function ViewMode({ setComponentMode, contentObject, isPageRootOwner, viewFrame 
         <PaywallGate
           body={contentObject.body}
           clobberPrefix={`${contentObject.owner_username}-content-`}
-          isPremium={
-            !contentObject.parent_id && contentObject.kind === 'analysis' && contentObject.status === 'published'
-          }
+          isPremium={contentObject.is_premium === true}
+          fullBodyUrl={`/api/v1/contents/${contentObject.owner_username}/${contentObject.slug}/full`}
         />
       </Box>
       {contentObject.source_url && (

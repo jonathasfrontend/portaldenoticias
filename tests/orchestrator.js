@@ -295,6 +295,7 @@ async function createContent(contentObject) {
       body: contentObject?.body || faker.lorem.paragraphs(5),
       status: contentObject?.status || 'draft',
       type: contentObject?.type || 'content',
+      kind: contentObject?.kind || undefined,
       source_url: contentObject?.source_url || undefined,
     },
     {
