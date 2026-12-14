@@ -79,4 +79,5 @@ test('cookie de sessão inválido não quebra a leitura pública', async () => {
   expect(response.status).toBe(200);
   const body = await response.json();
   expect(body.is_premium).toBe(true);
+  expect(response.headers.get('cache-control')).toContain('no-store');
 });
