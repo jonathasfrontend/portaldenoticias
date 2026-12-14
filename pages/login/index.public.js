@@ -2,7 +2,7 @@ import { email, password, useForm } from '@tabnews/forms';
 import { tryParseUrl } from '@tabnews/helpers';
 import { FormField } from '@tabnews/ui';
 import { useRouter } from 'next/router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Box, ButtonWithLoader, DefaultLayout, Flash, Heading, Link, Text } from '@/TabNewsUI';
 import { createErrorMessage, useUser } from 'pages/interface';
@@ -45,6 +45,11 @@ function LoginForm() {
   const { getFieldProps, handleSubmit, state, updateState } = useForm(formConfig);
   const globalErrorMessage = state.globalMessage.error;
 
+  // Estado fora do useForm: o campo só aparece quando o servidor exige 2FA e
+  // aceita TOTP (6 dígitos) ou código de recuperação (XXXX-XXXX).
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState('');
+
   async function onSubmit(data) {
     updateState({
       globalMessage: { error: null },
@@ -53,6 +58,12 @@ function LoginForm() {
 
     const { email, password } = data;
 
+    const body = { email, password };
+
+    if (needsCode && code.trim() !== '') {
+      body.code = code.trim();
+    }
+
     try {
       const response = await fetch(`/api/v1/sessions`, {
         method: 'POST',
@@ -60,10 +71,7 @@ function LoginForm() {
           Accept: 'application/json',
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          email: email,
-          password: password,
-        }),
+        body: JSON.stringify(body),
       });
 
       const responseBody = await response.json();
@@ -78,6 +86,19 @@ function LoginForm() {
 
         updateState({
           [key]: { error: createErrorMessage(responseBody) },
+          loading: { value: false },
+        });
+        return;
+      }
+
+      if (
+        response.status === 401 &&
+        (responseBody.error_location_code?.endsWith('TOTP_CODE_REQUIRED') ||
+          responseBody.error_location_code?.endsWith('TOTP_CODE_INVALID'))
+      ) {
+        setNeedsCode(true);
+        updateState({
+          globalMessage: { error: createErrorMessage(responseBody) },
           loading: { value: false },
         });
         return;
@@ -99,6 +120,19 @@ function LoginForm() {
     <form style={{ width: '100%' }} onSubmit={handleSubmit(onSubmit)}>
       <FormField {...getFieldProps('email')} />
       <FormField {...getFieldProps('password')} />
+
+      {needsCode && (
+        <FormField
+          label="Código de verificação"
+          name="code"
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
+          maxLength={9}
+          inputMode="text"
+          autoComplete="one-time-code"
+          placeholder="123456 ou XXXX-XXXX"
+        />
+      )}
 
       {globalErrorMessage && (
         <Flash variant="danger" sx={{ mt: 3 }}>
