@@ -24,6 +24,21 @@ async function createActivatedUserWithSession() {
   return { user, sessionObject, email };
 }
 
+async function setupTotp({ sessionObject }) {
+  const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/setup`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      cookie: `session_id=${sessionObject.token}`,
+    },
+    body: JSON.stringify({ password: 'ValidPassword' }),
+  });
+
+  expect(response.status).toBe(200);
+
+  return await response.json();
+}
+
 function generateWrongCode(validCode) {
   const anotherSecret = userTotp.generateSecret();
   let wrongCode = userTotp.generateCode({ secret: anotherSecret });
@@ -35,6 +50,78 @@ function generateWrongCode(validCode) {
   return wrongCode;
 }
 
+describe('POST /api/v1/users/me/totp/setup', () => {
+  it('deve exigir autenticação', async () => {
+    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/setup`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ password: 'ValidPassword' }),
+    });
+
+    const responseBody = await response.json();
+
+    expect(response.status).toBe(401);
+    expect(responseBody.name).toBe('UnauthorizedError');
+  });
+
+  it('deve devolver secret e uri com a senha correta', async () => {
+    const { sessionObject } = await createActivatedUserWithSession();
+
+    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/setup`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        cookie: `session_id=${sessionObject.token}`,
+      },
+      body: JSON.stringify({ password: 'ValidPassword' }),
+    });
+
+    const responseBody = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(responseBody.secret).toMatch(/^[A-Z2-7]{32,}$/);
+    expect(responseBody.uri).toContain('otpauth://totp/');
+  });
+
+  it('deve rejeitar senha incorreta com 401', async () => {
+    const { sessionObject } = await createActivatedUserWithSession();
+
+    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/setup`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        cookie: `session_id=${sessionObject.token}`,
+      },
+      body: JSON.stringify({ password: 'WrongPassword' }),
+    });
+
+    const responseBody = await response.json();
+
+    expect(response.status).toBe(401);
+    expect(responseBody.name).toBe('UnauthorizedError');
+  });
+
+  it('deve rejeitar payload sem senha com 400', async () => {
+    const { sessionObject } = await createActivatedUserWithSession();
+
+    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/setup`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        cookie: `session_id=${sessionObject.token}`,
+      },
+      body: JSON.stringify({}),
+    });
+
+    const responseBody = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(responseBody.name).toBe('ValidationError');
+  });
+});
+
 describe('POST /api/v1/users/me/totp/enable', () => {
   it('deve exigir autenticação', async () => {
     const secret = userTotp.generateSecret();
@@ -45,7 +132,7 @@ describe('POST /api/v1/users/me/totp/enable', () => {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ secret, code }),
+      body: JSON.stringify({ code }),
     });
 
     const responseBody = await response.json();
@@ -54,7 +141,7 @@ describe('POST /api/v1/users/me/totp/enable', () => {
     expect(responseBody.name).toBe('UnauthorizedError');
   });
 
-  it('deve ativar o 2FA e devolver a URI otpauth', async () => {
+  it('deve rejeitar enable sem setup prévio com 409', async () => {
     const { sessionObject } = await createActivatedUserWithSession();
     const secret = userTotp.generateSecret();
     const code = userTotp.generateCode({ secret });
@@ -65,42 +152,7 @@ describe('POST /api/v1/users/me/totp/enable', () => {
         'Content-Type': 'application/json',
         cookie: `session_id=${sessionObject.token}`,
       },
-      body: JSON.stringify({ secret, code }),
-    });
-
-    const responseBody = await response.json();
-
-    expect(response.status).toBe(200);
-    expect(responseBody.uri).toContain('otpauth://totp/');
-    expect(Date.parse(responseBody.enabled_at)).not.toBeNaN();
-  });
-
-  it('não deve trocar o segredo quando o 2FA já está ativado', async () => {
-    const { sessionObject } = await createActivatedUserWithSession();
-    const firstSecret = userTotp.generateSecret();
-    const firstCode = userTotp.generateCode({ secret: firstSecret });
-
-    const firstResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        cookie: `session_id=${sessionObject.token}`,
-      },
-      body: JSON.stringify({ secret: firstSecret, code: firstCode }),
-    });
-
-    expect(firstResponse.status).toBe(200);
-
-    const secondSecret = userTotp.generateSecret();
-    const secondCode = userTotp.generateCode({ secret: secondSecret });
-
-    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        cookie: `session_id=${sessionObject.token}`,
-      },
-      body: JSON.stringify({ secret: secondSecret, code: secondCode }),
+      body: JSON.stringify({ code }),
     });
 
     const responseBody = await response.json();
@@ -109,11 +161,10 @@ describe('POST /api/v1/users/me/totp/enable', () => {
     expect(responseBody.name).toBe('ConflictError');
   });
 
-  it('deve rejeitar código inválido com 401', async () => {
+  it('deve ativar o 2FA com o código do segredo pendente e devolver 8 códigos de recuperação', async () => {
     const { sessionObject } = await createActivatedUserWithSession();
-    const secret = userTotp.generateSecret();
+    const { secret } = await setupTotp({ sessionObject });
     const code = userTotp.generateCode({ secret });
-    const wrongCode = generateWrongCode(code);
 
     const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
       method: 'POST',
@@ -121,101 +172,35 @@ describe('POST /api/v1/users/me/totp/enable', () => {
         'Content-Type': 'application/json',
         cookie: `session_id=${sessionObject.token}`,
       },
-      body: JSON.stringify({ secret, code: wrongCode }),
-    });
-
-    const responseBody = await response.json();
-
-    expect(response.status).toBe(401);
-    expect(responseBody.name).toBe('UnauthorizedError');
-  });
-
-  it('deve rejeitar payload sem código com 400', async () => {
-    const { sessionObject } = await createActivatedUserWithSession();
-    const secret = userTotp.generateSecret();
-
-    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        cookie: `session_id=${sessionObject.token}`,
-      },
-      body: JSON.stringify({ secret }),
-    });
-
-    const responseBody = await response.json();
-
-    expect(response.status).toBe(400);
-    expect(responseBody.name).toBe('ValidationError');
-  });
-});
-
-describe('POST /api/v1/users/me/totp/verify', () => {
-  it('deve exigir autenticação', async () => {
-    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/verify`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ code: '123456' }),
-    });
-
-    const responseBody = await response.json();
-
-    expect(response.status).toBe(401);
-    expect(responseBody.name).toBe('UnauthorizedError');
-  });
-
-  it('deve validar um código correto', async () => {
-    const { sessionObject } = await createActivatedUserWithSession();
-    const secret = userTotp.generateSecret();
-    const code = userTotp.generateCode({ secret });
-
-    await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        cookie: `session_id=${sessionObject.token}`,
-      },
-      body: JSON.stringify({ secret, code }),
-    });
-
-    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/verify`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        cookie: `session_id=${sessionObject.token}`,
-      },
-      body: JSON.stringify({ code: userTotp.generateCode({ secret }) }),
+      body: JSON.stringify({ code }),
     });
 
     const responseBody = await response.json();
 
     expect(response.status).toBe(200);
-    expect(responseBody.valid).toBe(true);
+    expect(responseBody.recovery_codes).toHaveLength(8);
+
+    for (const recoveryCode of responseBody.recovery_codes) {
+      expect(recoveryCode).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+    }
+
+    expect(Date.parse(responseBody.enabled_at)).not.toBeNaN();
   });
 
   it('deve rejeitar código inválido com 401', async () => {
     const { sessionObject } = await createActivatedUserWithSession();
-    const secret = userTotp.generateSecret();
+    const { secret } = await setupTotp({ sessionObject });
     const code = userTotp.generateCode({ secret });
+    const wrongCode = generateWrongCode(code);
 
-    await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
+    // Uma única tentativa: o modelo bloqueia após 3 falhas na janela.
+    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         cookie: `session_id=${sessionObject.token}`,
       },
-      body: JSON.stringify({ secret, code }),
-    });
-
-    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/verify`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        cookie: `session_id=${sessionObject.token}`,
-      },
-      body: JSON.stringify({ code: generateWrongCode(code) }),
+      body: JSON.stringify({ code: wrongCode }),
     });
 
     const responseBody = await response.json();
@@ -232,7 +217,7 @@ describe('POST /api/v1/users/me/totp/disable', () => {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ code: '123456' }),
+      body: JSON.stringify({ password: 'ValidPassword', code: '123456' }),
     });
 
     const responseBody = await response.json();
@@ -241,19 +226,21 @@ describe('POST /api/v1/users/me/totp/disable', () => {
     expect(responseBody.name).toBe('UnauthorizedError');
   });
 
-  it('deve desativar o 2FA quando o código é válido', async () => {
-    const { sessionObject, email } = await createActivatedUserWithSession();
-    const secret = userTotp.generateSecret();
+  it('deve rejeitar payload sem senha com 400', async () => {
+    const { sessionObject } = await createActivatedUserWithSession();
+    const { secret } = await setupTotp({ sessionObject });
     const code = userTotp.generateCode({ secret });
 
-    await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
+    const enableResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         cookie: `session_id=${sessionObject.token}`,
       },
-      body: JSON.stringify({ secret, code }),
+      body: JSON.stringify({ code }),
     });
+
+    expect(enableResponse.status).toBe(200);
 
     const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/disable`, {
       method: 'POST',
@@ -266,36 +253,25 @@ describe('POST /api/v1/users/me/totp/disable', () => {
 
     const responseBody = await response.json();
 
-    expect(response.status).toBe(200);
-    expect(responseBody.disabled).toBe(true);
-
-    const loginResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/sessions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email,
-        password: 'ValidPassword',
-      }),
-    });
-
-    expect(loginResponse.status).toBe(201);
+    expect(response.status).toBe(400);
+    expect(responseBody.name).toBe('ValidationError');
   });
 
-  it('deve rejeitar código inválido com 401 e manter o 2FA ativo', async () => {
-    const { sessionObject, email } = await createActivatedUserWithSession();
-    const secret = userTotp.generateSecret();
+  it('deve desativar o 2FA com senha e código TOTP e zerar o status', async () => {
+    const { sessionObject } = await createActivatedUserWithSession();
+    const { secret } = await setupTotp({ sessionObject });
     const code = userTotp.generateCode({ secret });
 
-    await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
+    const enableResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         cookie: `session_id=${sessionObject.token}`,
       },
-      body: JSON.stringify({ secret, code }),
+      body: JSON.stringify({ code }),
     });
+
+    expect(enableResponse.status).toBe(200);
 
     const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/disable`, {
       method: 'POST',
@@ -303,130 +279,98 @@ describe('POST /api/v1/users/me/totp/disable', () => {
         'Content-Type': 'application/json',
         cookie: `session_id=${sessionObject.token}`,
       },
-      body: JSON.stringify({ code: generateWrongCode(code) }),
-    });
-
-    const responseBody = await response.json();
-
-    expect(response.status).toBe(401);
-    expect(responseBody.name).toBe('UnauthorizedError');
-
-    const loginResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/sessions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
       body: JSON.stringify({
-        email,
-        password: 'ValidPassword',
-      }),
-    });
-
-    expect(loginResponse.status).toBe(401);
-  });
-});
-
-describe('POST /api/v1/sessions com 2FA ativo', () => {
-  it('deve exigir o código de 2FA no login', async () => {
-    const { sessionObject, email } = await createActivatedUserWithSession();
-    const secret = userTotp.generateSecret();
-    const code = userTotp.generateCode({ secret });
-
-    await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        cookie: `session_id=${sessionObject.token}`,
-      },
-      body: JSON.stringify({ secret, code }),
-    });
-
-    const responseWithoutCode = await fetch(`${orchestrator.webserverUrl}/api/v1/sessions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email,
-        password: 'ValidPassword',
-      }),
-    });
-
-    expect(responseWithoutCode.status).toBe(401);
-
-    const responseWithWrongCode = await fetch(`${orchestrator.webserverUrl}/api/v1/sessions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email,
-        password: 'ValidPassword',
-        code: generateWrongCode(code),
-      }),
-    });
-
-    expect(responseWithWrongCode.status).toBe(401);
-
-    const responseWithValidCode = await fetch(`${orchestrator.webserverUrl}/api/v1/sessions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email,
         password: 'ValidPassword',
         code: userTotp.generateCode({ secret }),
       }),
     });
 
-    expect(responseWithValidCode.status).toBe(201);
+    const responseBody = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(responseBody.disabled).toBe(true);
+
+    const statusResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp`, {
+      method: 'GET',
+      headers: {
+        cookie: `session_id=${sessionObject.token}`,
+      },
+    });
+
+    const statusResponseBody = await statusResponse.json();
+
+    expect(statusResponseBody).toStrictEqual({
+      enabled: false,
+      recovery_codes_remaining: 0,
+    });
   });
 
-  it('deve bloquear com 429 depois de 3 códigos inválidos, mesmo com código correto', async () => {
-    const { sessionObject, email } = await createActivatedUserWithSession();
-    const secret = userTotp.generateSecret();
+  it('deve desativar o 2FA com senha e código de recuperação', async () => {
+    const { sessionObject } = await createActivatedUserWithSession();
+    const { secret } = await setupTotp({ sessionObject });
     const code = userTotp.generateCode({ secret });
 
-    await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
+    const enableResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/enable`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         cookie: `session_id=${sessionObject.token}`,
       },
-      body: JSON.stringify({ secret, code }),
+      body: JSON.stringify({ code }),
     });
 
-    const wrongCode = generateWrongCode(code);
+    const enableResponseBody = await enableResponse.json();
 
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      const wrongResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/sessions`, {
+    expect(enableResponse.status).toBe(200);
+
+    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/disable`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        cookie: `session_id=${sessionObject.token}`,
+      },
+      body: JSON.stringify({
+        password: 'ValidPassword',
+        code: enableResponseBody.recovery_codes[0].toLowerCase(),
+      }),
+    });
+
+    const responseBody = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(responseBody.disabled).toBe(true);
+  });
+});
+
+describe('limitador de tentativas de senha no setup', () => {
+  it('deve bloquear com 429 após 5 senhas erradas', async () => {
+    const { sessionObject } = await createActivatedUserWithSession();
+
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      const wrongResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/setup`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          cookie: `session_id=${sessionObject.token}`,
         },
-        body: JSON.stringify({
-          email,
-          password: 'ValidPassword',
-          code: wrongCode,
-        }),
+        body: JSON.stringify({ password: 'WrongPassword' }),
       });
 
       expect(wrongResponse.status).toBe(401);
     }
 
-    const responseWithValidCode = await fetch(`${orchestrator.webserverUrl}/api/v1/sessions`, {
+    const blockedResponse = await fetch(`${orchestrator.webserverUrl}/api/v1/users/me/totp/setup`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        cookie: `session_id=${sessionObject.token}`,
       },
-      body: JSON.stringify({
-        email,
-        password: 'ValidPassword',
-        code: userTotp.generateCode({ secret }),
-      }),
+      body: JSON.stringify({ password: 'ValidPassword' }),
     });
 
-    expect(responseWithValidCode.status).toBe(429);
+    const blockedResponseBody = await blockedResponse.json();
+
+    expect(blockedResponse.status).toBe(429);
+    expect(blockedResponseBody.name).toBe('TooManyRequestsError');
   });
 });

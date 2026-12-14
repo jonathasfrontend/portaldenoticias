@@ -28,7 +28,6 @@ function requireAuthenticatedUser(request, response, next) {
 
 function postValidationHandler(request, response, next) {
   const cleanValues = validator(request.body, {
-    secret: 'required',
     code: 'required',
   });
 
@@ -39,17 +38,14 @@ function postValidationHandler(request, response, next) {
 
 async function postHandler(request, response) {
   const authenticatedUser = request.context.user;
-  const { secret, code } = request.body;
 
   const result = await userTotp.enable({
     userId: authenticatedUser.id,
-    secret,
-    code,
-    username: authenticatedUser.username,
+    code: request.body.code,
   });
 
   return response.status(200).json({
-    uri: result.uri,
+    recovery_codes: result.recoveryCodes,
     enabled_at: result.enabledAt,
   });
 }

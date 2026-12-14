@@ -159,10 +159,15 @@ const schemas = {
 
   code: function () {
     return Joi.object({
+      // Aceita o código TOTP de 6 dígitos ou o código de recuperação no
+      // formato XXXX-XXXX (case-insensitive, amigável ao alfabeto Crockford).
       code: Joi.string()
         .trim()
-        .pattern(/^[0-9]{6}$/)
-        .messages({ 'string.pattern.base': '{#label} deve conter 6 dígitos numéricos.' })
+        .pattern(/^[0-9]{6}$|^[0-9A-Z]{4}-[0-9A-Z]{4}$/i)
+        .messages({
+          'string.pattern.base':
+            '{#label} deve ser um código de 6 dígitos ou um código de recuperação no formato XXXX-XXXX.',
+        })
         .when('$required.code', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
     });
   },

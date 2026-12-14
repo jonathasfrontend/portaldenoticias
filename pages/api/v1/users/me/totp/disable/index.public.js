@@ -1,10 +1,12 @@
 import { createRouter } from 'next-connect';
 
-import { UnauthorizedError } from 'errors';
+import { TooManyRequestsError, UnauthorizedError } from 'errors';
+import attemptLimiter from 'infra/attempt-limiter.js';
 import authentication from 'models/authentication.js';
 import cacheControl from 'models/cache-control';
 import controller from 'models/controller.js';
 import userTotp from 'models/user-totp.js';
+import user from 'models/user.js';
 import validator from 'models/validator.js';
 
 export default createRouter()
@@ -28,6 +30,7 @@ function requireAuthenticatedUser(request, response, next) {
 
 function postValidationHandler(request, response, next) {
   const cleanValues = validator(request.body, {
+    password: 'required',
     code: 'required',
   });
 
@@ -39,10 +42,26 @@ function postValidationHandler(request, response, next) {
 async function postHandler(request, response) {
   const authenticatedUser = request.context.user;
 
+  const { success } = await attemptLimiter.consume(`totp:${authenticatedUser.id}`);
+
+  if (!success) {
+    throw new TooManyRequestsError({
+      message: `Você excedeu o limite de tentativas de senha.`,
+      action: `Aguarde alguns minutos antes de tentar novamente.`,
+      errorLocationCode: 'CONTROLLER:USERS:ME:TOTP:DISABLE:TOO_MANY_ATTEMPTS',
+    });
+  }
+
+  const userFound = await user.findOneById(authenticatedUser.id);
+
+  await authentication.comparePasswords(request.body.password, userFound.password);
+
   await userTotp.disable({
     userId: authenticatedUser.id,
     code: request.body.code,
   });
+
+  await attemptLimiter.reset(`totp:${authenticatedUser.id}`);
 
   return response.status(200).json({ disabled: true });
 }
