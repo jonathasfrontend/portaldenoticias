@@ -1,12 +1,7 @@
 import { getStaticPropsRevalidate } from 'next-swr';
 
 import { ContentList, DefaultLayout, RecentTabNav } from '@/TabNewsUI';
-import webserver from 'infra/webserver';
-import ad from 'models/advertisement';
-import authorization from 'models/authorization.js';
-import content from 'models/content.js';
-import user from 'models/user.js';
-import validator from 'models/validator.js';
+import { getRecentStaticProps } from 'queries/recentQueries';
 
 export default function Home({ adFound, contentListFound, pagination }) {
   return (
@@ -33,23 +28,8 @@ export function getStaticPaths() {
   };
 }
 
-export const getStaticProps = getStaticPropsRevalidate(async (context) => {
-  const userTryingToGet = user.createAnonymous();
-
-  context.params = context.params ? context.params : {};
-
-  try {
-    context.params = validator(context.params, {
-      page: 'optional',
-      per_page: 'optional',
-    });
-  } catch (error) {
-    return {
-      notFound: true,
-    };
-  }
-
-  const results = await content.findWithStrategy({
+export const getStaticProps = getStaticPropsRevalidate(
+  getRecentStaticProps({
     strategy: 'new',
     where: {
       parent_id: null,
@@ -59,35 +39,7 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
     attributes: {
       exclude: ['body'],
     },
-    page: context.params.page,
-    per_page: context.params.per_page,
-  });
-
-  const contentListFound = results.rows;
-
-  if (contentListFound.length === 0 && context.params.page !== 1 && !webserver.isBuildTime) {
-    const lastValidPage = `/recentes/pagina/${results.pagination.lastPage || 1}`;
-    const revalidate = context.params.page > results.pagination.lastPage + 1 ? 10 : 1;
-
-    return {
-      redirect: {
-        destination: lastValidPage,
-      },
-      revalidate,
-    };
-  }
-
-  const secureContentValues = authorization.filterOutput(userTryingToGet, 'read:content:list', contentListFound);
-
-  const adsFound = await ad.getRandom(1);
-  const secureAdValues = authorization.filterOutput(userTryingToGet, 'read:ad:list', adsFound);
-
-  return {
-    props: {
-      adFound: secureAdValues[0] ?? null,
-      contentListFound: secureContentValues,
-      pagination: results.pagination,
-    },
+    basePath: '/recentes/pagina',
     revalidate: 60,
-  };
-});
+  }),
+);
