@@ -99,28 +99,6 @@ async function findAllByUserId(userId, options = {}) {
   return results.rows;
 }
 
-async function isFollowing(userId, targetType, targetId, options = {}) {
-  const cleanValues = validateFollowInput(userId, { target_type: targetType, target_id: targetId });
-
-  const query = {
-    text: `
-      SELECT
-        id
-      FROM
-        follows
-      WHERE
-        user_id = $1
-        AND target_type = $2
-        AND target_id = $3
-      LIMIT 1
-      ;`,
-    values: [cleanValues.user_id, cleanValues.target_type, cleanValues.target_id],
-  };
-
-  const results = await database.query(query, options);
-  return results.rows.length > 0;
-}
-
 function validateFollowInput(userId, postedFollow) {
   if (!userId) {
     throw new ValidationError({
@@ -196,5 +174,4 @@ export default Object.freeze({
   follow,
   unfollow,
   findAllByUserId,
-  isFollowing,
 });

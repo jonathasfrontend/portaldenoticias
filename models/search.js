@@ -4,8 +4,6 @@ import section from 'models/section.js';
 import validator from 'models/validator.js';
 import queries from 'queries/searchQueries';
 
-const DEFAULT_PER_PAGE = 30;
-
 async function search(values = {}) {
   const cleanValues = validator(values, {
     q: 'optional',
@@ -58,9 +56,6 @@ async function search(values = {}) {
   };
 }
 
-const defaultPerPage = DEFAULT_PER_PAGE;
-
 export default Object.freeze({
   search,
-  defaultPerPage,
 });
