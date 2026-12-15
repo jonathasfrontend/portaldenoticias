@@ -50,11 +50,11 @@ O Jonathas aprovou o modelo **B** para o paywall: corte no servidor na geração
 
 ## 6. Abordagens consideradas (paywall)
 
-| Opção | O que é | Trade-off |
-| --- | --- | --- |
-| **A — manter client-side** | Estado atual; corte só no navegador | Zero trabalho, SEO máximo, **proteção zero**. Paywall decorativo; API e HTML vazam. Só faz sentido se assinatura for simbólica. |
+| Opção                                                     | O que é                                                                              | Trade-off                                                                                                                                        |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **A — manter client-side**                                | Estado atual; corte só no navegador                                                  | Zero trabalho, SEO máximo, **proteção zero**. Paywall decorativo; API e HTML vazam. Só faz sentido se assinatura for simbólica.                  |
 | **B — corte no servidor + fetch autenticado (escolhida)** | `getStaticProps` e API entregam preview; assinante busca o resto em rota autenticada | Proteção real, ISR/CDN preservados. Google indexa preview (mitigado com `isAccessibleForFree: false` + `hasPart`). Assinante tem um fetch extra. |
-| **C — `getServerSideProps` por sessão** | HTML completo só para quem tem entitlement, renderizado por request | Proteção real, mas mata ISR/CDN: toda visita vira query no Postgres. Pior custo/benefício para portal de notícia. |
+| **C — `getServerSideProps` por sessão**                   | HTML completo só para quem tem entitlement, renderizado por request                  | Proteção real, mas mata ISR/CDN: toda visita vira query no Postgres. Pior custo/benefício para portal de notícia.                                |
 
 **Decisão do Jonathas:** B.
 
@@ -86,10 +86,10 @@ API pura, sem I/O:
 ```js
 const PREVIEW_PARAGRAPHS = 3;
 
-isPremiumContent(content) // !content.parent_id && content.kind === 'analysis'
-                          // && ['published','corrected'].includes(content.status)
-truncateBody(body, paragraphs = PREVIEW_PARAGRAPHS) // split /\n{2,}/, slice, join
-hasFullAccess(user, content, { hasActiveEntitlement }) // dono || review:content || entitlement
+isPremiumContent(content); // !content.parent_id && content.kind === 'analysis'
+// && ['published','corrected'].includes(content.status)
+truncateBody(body, (paragraphs = PREVIEW_PARAGRAPHS)); // split /\n{2,}/, slice, join
+hasFullAccess(user, content, { hasActiveEntitlement }); // dono || review:content || entitlement
 ```
 
 `hasFullAccess` não importa `authorization` (evita ciclo): usa `user.features?.includes('review:content')`.
@@ -219,14 +219,14 @@ Fechar o 2FA sem caminho de recuperação deixa o usuário sem conta se perder o
 
 ## 11. Desenho — Bloco 3: endurecimentos SEC-010..015
 
-| ID | Correção | Arquivos |
-| --- | --- | --- |
-| SEC-010 | Upsert de push por `endpoint` só atualiza quando `user_id` é o mesmo (`WHERE push_subscriptions.user_id = EXCLUDED.user_id`); 0 linhas → `ConflictError` 409 | `models/push-subscription.js` |
-| SEC-011 | **Já corrigido** na P2.1/P2.2 (exige `type = 'news'`, status publicado/corrigido e dono ou `review:content`). Só conferir cobertura e marcar fechado no catálogo | `pages/api/v1/contents/[username]/[slug]/live/index.public.js`, `docs/audit/03_CATALOGO_DE_BUGS.md` |
-| SEC-012 | `TRUSTED_PROXIES` (CSV de CIDRs). Fora de serverless, só confiar em `x-forwarded-for` quando o peer (`socket.remoteAddress`) estiver na lista; senão usar o peer. Em serverless, mantém Vercel/Cloudflare. Lista vazia = não confiar no header (fail-closed) | `models/ip.js`, `.env.example` |
-| SEC-013 | `sameSite: 'lax'` explícito no cookie de sessão (set e clear) | `models/session.js` |
-| SEC-014 | Prefixos de navegação nunca cacheados: `/api/`, `/login`, `/cadastro`, `/painel`, `/conta`, `/perfil`, `/assinatura`, `/recuperar-senha`, `/mudar-senha`. Logout envia `postMessage({ type: 'CLEAR_CACHE' })`; SW apaga `RUNTIME_CACHE`. O `logout` do `useUser` também limpa o cache SWR (`mutate(() => true, undefined, { revalidate: false })`) e navega para `/login` — hoje ele só apaga o `localStorage`, então o texto premium já carregado continua na tela/cache | `public/sw.js`, `pages/interface/hooks/useUser/index.js` |
-| SEC-015 | `provider` com enum fechado (`stripe`, `pagarme`, `dev`); `dev` só fora de produção. Usuário inexistente no webhook já retorna 422 | `models/validator.js`, `models/billing.js` |
+| ID      | Correção                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Arquivos                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| SEC-010 | Upsert de push por `endpoint` só atualiza quando `user_id` é o mesmo (`WHERE push_subscriptions.user_id = EXCLUDED.user_id`); 0 linhas → `ConflictError` 409                                                                                                                                                                                                                                                                                                              | `models/push-subscription.js`                                                                       |
+| SEC-011 | **Já corrigido** na P2.1/P2.2 (exige `type = 'news'`, status publicado/corrigido e dono ou `review:content`). Só conferir cobertura e marcar fechado no catálogo                                                                                                                                                                                                                                                                                                          | `pages/api/v1/contents/[username]/[slug]/live/index.public.js`, `docs/audit/03_CATALOGO_DE_BUGS.md` |
+| SEC-012 | `TRUSTED_PROXIES` (CSV de CIDRs). Fora de serverless, só confiar em `x-forwarded-for` quando o peer (`socket.remoteAddress`) estiver na lista; senão usar o peer. Em serverless, mantém Vercel/Cloudflare. Lista vazia = não confiar no header (fail-closed)                                                                                                                                                                                                              | `models/ip.js`, `.env.example`                                                                      |
+| SEC-013 | `sameSite: 'lax'` explícito no cookie de sessão (set e clear)                                                                                                                                                                                                                                                                                                                                                                                                             | `models/session.js`                                                                                 |
+| SEC-014 | Prefixos de navegação nunca cacheados: `/api/`, `/login`, `/cadastro`, `/painel`, `/conta`, `/perfil`, `/assinatura`, `/recuperar-senha`, `/mudar-senha`. Logout envia `postMessage({ type: 'CLEAR_CACHE' })`; SW apaga `RUNTIME_CACHE`. O `logout` do `useUser` também limpa o cache SWR (`mutate(() => true, undefined, { revalidate: false })`) e navega para `/login` — hoje ele só apaga o `localStorage`, então o texto premium já carregado continua na tela/cache | `public/sw.js`, `pages/interface/hooks/useUser/index.js`                                            |
+| SEC-015 | `provider` com enum fechado (`stripe`, `pagarme`, `dev`); `dev` só fora de produção. Usuário inexistente no webhook já retorna 422                                                                                                                                                                                                                                                                                                                                        | `models/validator.js`, `models/billing.js`                                                          |
 
 Fora deste bloco: SEC-008 (rate limit precisa de env de produção) e SEC-003 (provider dev em produção) são configuração de deploy, não código.
 
@@ -239,7 +239,7 @@ Fora deste bloco: SEC-008 (rate limit precisa de env de produção) e SEC-003 (p
 Novo `queries/recentQueries.js`:
 
 ```js
-getRecentPageProps({ strategy, where, attributes, basePath, revalidate, redirectRevalidate })
+getRecentPageProps({ strategy, where, attributes, basePath, revalidate, redirectRevalidate });
 ```
 
 Responsabilidades: validar `page`/`per_page`, chamar `content.findWithStrategy`, redirecionar página vazia para a última válida, `filterOutput('read:content:list')`, sortear anúncio, montar `{ adFound, contentListFound, pagination }`.
@@ -279,17 +279,17 @@ Migration no Neon: só depois do gate final e com confirmação explícita do Jo
 
 ## 15. Riscos e mitigação
 
-| Risco | Mitigação |
-| --- | --- |
-| SEO: Googlebot indexa preview | JSON-LD `isAccessibleForFree: false` + `hasPart`; título/subtítulo/lead completos |
-| Assinante vê preview antes do texto completo | Renderizar preview durante o fetch (sem skeleton/layout shift), substituição no lugar |
-| Testes antigos esperando `body` completo em analysis | Atualizar fixtures; novos casos explícitos |
-| `qrcode` como dependência nova | Lib pequena, sem pós-install, usada só na tela de segurança |
-| Cifra sem chave configurada | `ServiceError` com ação clara; legado continua verificável |
-| Cookie sem `sameSite` em sessões antigas | Novo atributo aplicado no próximo login/renew |
-| `TRUSTED_PROXIES` mal configurado em self-host | Fail-closed (ignora header) e documentação no `.env.example` |
+| Risco                                                           | Mitigação                                                                                              |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| SEO: Googlebot indexa preview                                   | JSON-LD `isAccessibleForFree: false` + `hasPart`; título/subtítulo/lead completos                      |
+| Assinante vê preview antes do texto completo                    | Renderizar preview durante o fetch (sem skeleton/layout shift), substituição no lugar                  |
+| Testes antigos esperando `body` completo em analysis            | Atualizar fixtures; novos casos explícitos                                                             |
+| `qrcode` como dependência nova                                  | Lib pequena, sem pós-install, usada só na tela de segurança                                            |
+| Cifra sem chave configurada                                     | `ServiceError` com ação clara; legado continua verificável                                             |
+| Cookie sem `sameSite` em sessões antigas                        | Novo atributo aplicado no próximo login/renew                                                          |
+| `TRUSTED_PROXIES` mal configurado em self-host                  | Fail-closed (ignora header) e documentação no `.env.example`                                           |
 | Usuário fecha a tela antes de guardar os códigos de recuperação | Aviso explícito antes do `enable`, botão de copiar, e o estado “ativado” mostra quantos códigos restam |
-| Suíte de integração zera o banco local | Rodar seed ao final da validação |
+| Suíte de integração zera o banco local                          | Rodar seed ao final da validação                                                                       |
 
 ## 16. Deixado para o builder
 

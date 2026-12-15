@@ -37,10 +37,12 @@
 ### Task 1: SEC-013 — cookie de sessão com `sameSite` explícito
 
 **Files:**
+
 - Modify: `models/session.js:25-35`, `models/session.js:79-89`
 - Test: `tests/unit/models/session.test.js` (novo)
 
 **Interfaces:**
+
 - Produces: `session.setSessionIdCookieInResponse(token, response)` e `session.clearSessionIdCookie(response)` inalterados, agora com `SameSite=Lax`.
 
 - [ ] **Step 1: Escrever o teste**
@@ -95,10 +97,12 @@ git commit -m "fix(sec): define SameSite=Lax explícito no cookie de sessão (SE
 ### Task 2: SEC-010 — push não pode ser reatribuído entre usuários
 
 **Files:**
+
 - Modify: `models/push-subscription.js:44-70`
 - Test: `tests/integration/api/v1/push/subscriptions/post.test.js` (novo)
 
 **Interfaces:**
+
 - Consumes: rota `POST /api/v1/push/subscriptions` (já existe, exige `read:session`).
 - Produces: `createOrUpdate(...)` lança `ConflictError` (409) quando o `endpoint` pertence a outro usuário.
 
@@ -177,11 +181,13 @@ git commit -m "fix(sec): impede reatribuição de inscrição push entre usuári
 ### Task 3: SEC-012 — extração de IP fail-closed em self-host
 
 **Files:**
+
 - Modify: `models/ip.js:15-30`
 - Modify: `.env.example`
 - Test: `tests/unit/models/ip.test.js` (novo)
 
 **Interfaces:**
+
 - `ip.extractFromRequest(request)` inalterado. Nova env `TRUSTED_PROXIES` (CSV de CIDRs).
 - Fora de serverless: só confia em `x-forwarded-for` quando `request.socket.remoteAddress` pertence a `TRUSTED_PROXIES`; senão retorna o peer.
 
@@ -238,10 +244,12 @@ git commit -m "fix(sec): extração de IP fail-closed em self-host (SEC-012)"
 ### Task 4: SEC-015 — `provider` com enum fechado
 
 **Files:**
+
 - Modify: `models/validator.js:1303-1312` (schema `provider`) e o `billing_webhook` (~linha 1280)
 - Test: `tests/unit/models/validator.test.js`
 
 **Interfaces:**
+
 - `validator({ provider: 'x' }, { provider: 'optional' })` rejeita fora de `['dev']`.
 - `validator({ billing_webhook: {...} }, { billing_webhook: 'required' })` rejeita `provider` fora de `['dev']`.
 - Fonte da verdade continua em `models/billing.js` (`SUPPORTED_PROVIDERS`); ao integrar gateway real, atualizar os dois pontos.
@@ -299,12 +307,14 @@ git commit -m "fix(sec): restringe provider de cobrança ao enum suportado (SEC-
 ### Task 5: SEC-014 — service worker não cacheia rotas de conta; logout limpa tudo
 
 **Files:**
+
 - Modify: `public/sw.js` (fetch handler + message listener)
 - Create: `pages/interface/hooks/useUser/clear-session.js`
 - Modify: `pages/interface/hooks/useUser/index.js:75-88`
 - Test: `tests/unit/interface/hooks/clear-session.test.js` (novo)
 
 **Interfaces:**
+
 - Produces: `clearClientSession({ mutateFn, swController })` — limpa SWR (`mutateFn(() => true, undefined, { revalidate: false })`) e envia `{ type: 'CLEAR_CACHE' }` ao `swController`.
 - `logout` chama `clearClientSession({ mutateFn: mutate, swController: navigator.serviceWorker?.controller })`, depois `router.replace('/login')`.
 - SW ignora cache para navegações com prefixo `/api/`, `/login`, `/cadastro`, `/painel`, `/conta`, `/perfil`, `/assinatura`, `/recuperar-senha`, `/mudar-senha`.
@@ -353,10 +363,12 @@ git commit -m "fix(sec): SW sem cache de rotas de conta e logout limpando SWR/SW
 ### Task 6: SEC-011 — registrar correção já existente no catálogo
 
 **Files:**
+
 - Modify: `docs/audit/06_AUDITORIA_SEGURANCA.md` (entrada SEC-011)
 - Modify: `docs/audit/09_PLANO_DE_CORRECAO.md` (status da P2.3)
 
 **Interfaces:**
+
 - Nenhuma mudança de código.
 
 - [ ] **Step 1: Confirmar cobertura**
@@ -381,10 +393,12 @@ git commit -m "docs(audit): SEC-011 corrigido na P2.1/P2.2"
 ### Task 7: `models/paywall.js`
 
 **Files:**
+
 - Create: `models/paywall.js`
 - Test: `tests/unit/models/paywall.test.js` (novo)
 
 **Interfaces:**
+
 - Produces: `paywall.isPremiumContent(content)`, `paywall.truncateBody(body, paragraphs = 3)`, `paywall.hasFullAccess(user, content, { hasActiveEntitlement } = {})`, `paywall.PREVIEW_PARAGRAPHS`.
 
 - [ ] **Step 1: Escrever os testes**
@@ -392,7 +406,13 @@ git commit -m "docs(audit): SEC-011 corrigido na P2.1/P2.2"
 ```js
 import paywall from 'models/paywall.js';
 
-const analysis = { parent_id: null, kind: 'analysis', status: 'published', owner_id: 'owner-1', body: 'a\n\nb\n\nc\n\nd\n\ne' };
+const analysis = {
+  parent_id: null,
+  kind: 'analysis',
+  status: 'published',
+  owner_id: 'owner-1',
+  body: 'a\n\nb\n\nc\n\nd\n\ne',
+};
 const anonymous = { id: undefined, features: [] };
 
 test('analysis publicado é premium; draft, news e comentário não são', () => {
@@ -440,10 +460,12 @@ git commit -m "feat(paywall): modelo puro de conteúdo premium e preview"
 ### Task 8: `filterOutput` com opção de entitlement e truncamento
 
 **Files:**
+
 - Modify: `models/authorization.js` (import + `filterOutput` assinatura + blocos `read:content` e `read:content:list`)
 - Test: `tests/unit/models/authorization.test.js` (adicionar `describe('filterOutput paywall')`)
 
 **Interfaces:**
+
 - Consumes: `paywall` (Task 7).
 - Produces: `filterOutput(user, feature, output, options = { hasActiveEntitlement: boolean })`; para analysis publicado sem acesso, `body` truncado e `is_premium: true`; com acesso, `body` intacto e sem `is_premium`.
 
@@ -511,11 +533,13 @@ git commit -m "feat(paywall): trunca conteúdo premium no filterOutput (HTML, AP
 ### Task 9: GET público de conteúdo com sessão tolerante, entitlement e cache por usuário
 
 **Files:**
+
 - Modify: `models/authentication.js` (`injectAnonymousOrUser` + novo `injectOptionalUser`)
 - Modify: `pages/api/v1/contents/[username]/[slug]/index.public.js:20-65`
 - Test: `tests/integration/api/v1/contents/[username]/[slug]/paywall.test.js` (novo)
 
 **Interfaces:**
+
 - Consumes: `authorization.filterOutput(..., { hasActiveEntitlement })` (Task 8); `entitlement.findActiveByUserId(userId)`; `authentication.injectOptionalUser` (sessão inválida → anônimo, nunca 401).
 - Produces: GET devolve `body` truncado + `is_premium` para quem não tem acesso; completo para dono e assinante. `Cache-Control` `no-cache, no-store...` para autenticado e `public, s-maxage=10...` para anônimo.
 
@@ -544,7 +568,10 @@ async function createAnalysis(owner) {
 }
 
 test('anônimo recebe preview e is_premium', async () => {
-  const owner = await orchestrator.createUser({ email: `paywall-${randomUUID()}@example.com`, password: 'ValidPassword' });
+  const owner = await orchestrator.createUser({
+    email: `paywall-${randomUUID()}@example.com`,
+    password: 'ValidPassword',
+  });
   const content = await createAnalysis(owner);
 
   const response = await fetch(`${orchestrator.webserverUrl}/api/v1/contents/${owner.username}/${content.slug}`);
@@ -556,9 +583,15 @@ test('anônimo recebe preview e is_premium', async () => {
 });
 
 test('assinante recebe o texto completo', async () => {
-  const owner = await orchestrator.createUser({ email: `paywall-owner-${randomUUID()}@example.com`, password: 'ValidPassword' });
+  const owner = await orchestrator.createUser({
+    email: `paywall-owner-${randomUUID()}@example.com`,
+    password: 'ValidPassword',
+  });
   const content = await createAnalysis(owner);
-  const subscriber = await orchestrator.createUser({ email: `paywall-sub-${randomUUID()}@example.com`, password: 'ValidPassword' });
+  const subscriber = await orchestrator.createUser({
+    email: `paywall-sub-${randomUUID()}@example.com`,
+    password: 'ValidPassword',
+  });
   await orchestrator.activateUser(subscriber);
   await entitlement.grant({ user_id: subscriber.id, plan: 'monthly', provider: 'dev', provider_ref: randomUUID() });
   const sessionObject = await orchestrator.createSession(subscriber);
@@ -573,7 +606,10 @@ test('assinante recebe o texto completo', async () => {
 });
 
 test('cookie de sessão inválido não quebra a leitura pública', async () => {
-  const owner = await orchestrator.createUser({ email: `paywall-stale-${randomUUID()}@example.com`, password: 'ValidPassword' });
+  const owner = await orchestrator.createUser({
+    email: `paywall-stale-${randomUUID()}@example.com`,
+    password: 'ValidPassword',
+  });
   const content = await createAnalysis(owner);
 
   const response = await fetch(`${orchestrator.webserverUrl}/api/v1/contents/${owner.username}/${content.slug}`, {
@@ -609,10 +645,12 @@ git commit -m "feat(paywall): GET de conteúdo com sessão tolerante, entitlemen
 ### Task 10: rota autenticada `/full`
 
 **Files:**
+
 - Create: `pages/api/v1/contents/[username]/[slug]/full/index.public.js`
 - Test: `tests/integration/api/v1/contents/[username]/[slug]/paywall.test.js` (adicionar `describe`)
 
 **Interfaces:**
+
 - Consumes: `authentication.injectAnonymousOrUser`, `entitlement.findActiveByUserId`, `authorization.can(user, 'review:content', content)`.
 - Produces: `GET /api/v1/contents/[username]/[slug]/full` → 200 `{ body }`; 401 anônimo; 403 autenticado sem direito; 404 fora de `published/corrected`; `Cache-Control` no-store.
 
@@ -621,36 +659,57 @@ git commit -m "feat(paywall): GET de conteúdo com sessão tolerante, entitlemen
 ```js
 describe('GET /api/v1/contents/[username]/[slug]/full', () => {
   test('anônimo recebe 401', async () => {
-    const owner = await orchestrator.createUser({ email: `full-anon-${randomUUID()}@example.com`, password: 'ValidPassword' });
+    const owner = await orchestrator.createUser({
+      email: `full-anon-${randomUUID()}@example.com`,
+      password: 'ValidPassword',
+    });
     const content = await createAnalysis(owner);
     const response = await fetch(`${orchestrator.webserverUrl}/api/v1/contents/${owner.username}/${content.slug}/full`);
     expect(response.status).toBe(401);
   });
 
   test('autenticado sem entitlement recebe 403', async () => {
-    const owner = await orchestrator.createUser({ email: `full-nosub-${randomUUID()}@example.com`, password: 'ValidPassword' });
+    const owner = await orchestrator.createUser({
+      email: `full-nosub-${randomUUID()}@example.com`,
+      password: 'ValidPassword',
+    });
     const content = await createAnalysis(owner);
-    const reader = await orchestrator.createUser({ email: `full-reader-${randomUUID()}@example.com`, password: 'ValidPassword' });
+    const reader = await orchestrator.createUser({
+      email: `full-reader-${randomUUID()}@example.com`,
+      password: 'ValidPassword',
+    });
     await orchestrator.activateUser(reader);
     const sessionObject = await orchestrator.createSession(reader);
 
-    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/contents/${owner.username}/${content.slug}/full`, {
-      headers: { cookie: `session_id=${sessionObject.token}` },
-    });
+    const response = await fetch(
+      `${orchestrator.webserverUrl}/api/v1/contents/${owner.username}/${content.slug}/full`,
+      {
+        headers: { cookie: `session_id=${sessionObject.token}` },
+      },
+    );
     expect(response.status).toBe(403);
   });
 
   test('assinante recebe o body completo', async () => {
-    const owner = await orchestrator.createUser({ email: `full-owner-${randomUUID()}@example.com`, password: 'ValidPassword' });
+    const owner = await orchestrator.createUser({
+      email: `full-owner-${randomUUID()}@example.com`,
+      password: 'ValidPassword',
+    });
     const content = await createAnalysis(owner);
-    const subscriber = await orchestrator.createUser({ email: `full-sub-${randomUUID()}@example.com`, password: 'ValidPassword' });
+    const subscriber = await orchestrator.createUser({
+      email: `full-sub-${randomUUID()}@example.com`,
+      password: 'ValidPassword',
+    });
     await orchestrator.activateUser(subscriber);
     await entitlement.grant({ user_id: subscriber.id, plan: 'monthly', provider: 'dev', provider_ref: randomUUID() });
     const sessionObject = await orchestrator.createSession(subscriber);
 
-    const response = await fetch(`${orchestrator.webserverUrl}/api/v1/contents/${owner.username}/${content.slug}/full`, {
-      headers: { cookie: `session_id=${sessionObject.token}` },
-    });
+    const response = await fetch(
+      `${orchestrator.webserverUrl}/api/v1/contents/${owner.username}/${content.slug}/full`,
+      {
+        headers: { cookie: `session_id=${sessionObject.token}` },
+      },
+    );
     const body = await response.json();
     expect(response.status).toBe(200);
     expect(body.body).toBe('p1\n\np2\n\np3\n\np4');
@@ -683,6 +742,7 @@ git commit -m "feat(paywall): rota autenticada para o texto completo"
 ### Task 11: UI do paywall e JSON-LD
 
 **Files:**
+
 - Modify: `pages/interface/components/PaywallGate/index.js`
 - Modify: `pages/interface/components/Content/index.js:275-281`
 - Modify: `pages/interface/components/Head/index.js` (bloco `jsonLd`)
@@ -692,6 +752,7 @@ git commit -m "feat(paywall): rota autenticada para o texto completo"
 - Test: `tests/integration/seo.test.js` (adicionar caso de analysis)
 
 **Interfaces:**
+
 - Consumes: `is_premium` (Task 8) e `/full` (Task 10).
 - Produces: `PaywallGate({ body, clobberPrefix, isPremium, fullBodyUrl })`; `metadata.isAccessibleForFree === false` gera `isAccessibleForFree` e `hasPart.cssSelector = '.paywall'` no JSON-LD; bloco do CTA tem `className="paywall"`.
 
@@ -716,7 +777,9 @@ test('com acesso, renderiza o texto completo', () => {
 ```js
 // Head: metadata com isAccessibleForFree false
 test('marca matéria premium como paywall no JSON-LD', () => {
-  render(<Head title="Análise" type="article" headline="Análise" published_time="2026-01-01" isAccessibleForFree={false} />);
+  render(
+    <Head title="Análise" type="article" headline="Análise" published_time="2026-01-01" isAccessibleForFree={false} />,
+  );
   const jsonLd = JSON.parse(container.querySelector('script[type="application/ld+json"]').textContent);
   expect(jsonLd.isAccessibleForFree).toBe(false);
   expect(jsonLd.hasPart.cssSelector).toBe('.paywall');
@@ -726,9 +789,16 @@ test('marca matéria premium como paywall no JSON-LD', () => {
 ```js
 // seo.test.js: analysis publicado não expõe o corpo inteiro no HTML
 test('matéria premium serve preview no HTML estático', async () => {
-  const owner = await orchestrator.createUser({ email: `seo-premium-${randomUUID()}@example.com`, password: 'ValidPassword' });
+  const owner = await orchestrator.createUser({
+    email: `seo-premium-${randomUUID()}@example.com`,
+    password: 'ValidPassword',
+  });
   const content = await orchestrator.createContent({
-    owner_id: owner.id, title: 'Análise premium SEO', body: 'p1\n\np2\n\np3\n\np4', kind: 'analysis', status: 'published',
+    owner_id: owner.id,
+    title: 'Análise premium SEO',
+    body: 'p1\n\np2\n\np3\n\np4',
+    kind: 'analysis',
+    status: 'published',
   });
   const html = await fetch(`${orchestrator.webserverUrl}/${owner.username}/${content.slug}`).then((r) => r.text());
   expect(html).toContain('p3');
@@ -764,6 +834,7 @@ git commit -m "feat(paywall): teaser no cliente, fetch autenticado e JSON-LD isA
 ### Task 12: migrations e cifra
 
 **Files:**
+
 - Create: `infra/migrations/1766000000014_add_totp_hardening.js`
 - Create: `infra/migrations/1766000000015_add_totp_recovery_codes.js`
 - Create: `infra/totp-crypto.js`
@@ -771,6 +842,7 @@ git commit -m "feat(paywall): teaser no cliente, fetch autenticado e JSON-LD isA
 - Test: `tests/unit/infra/totp-crypto.test.js` (novo)
 
 **Interfaces:**
+
 - Produces: `encryptSecret(plain)`, `decryptSecret(value)`, `hashRecoveryCode(code)`, `normalizeRecoveryCode(code)`; env `TOTP_ENCRYPTION_KEY` (base64 de 32 bytes).
 
 - [ ] **Step 1: Escrever os testes**
@@ -821,16 +893,19 @@ git commit -m "feat(totp): cifra de segredo e tabela de códigos de recuperaçã
 ### Task 13: `models/user-totp.js` endurecido
 
 **Files:**
+
 - Modify: `models/user-totp.js` (reescrita)
 - Test: `tests/unit/models/user-totp.test.js` (reescrita)
 
 **Interfaces:**
+
 - Produces: `createSetup({ userId, username })` → `{ secret, uri }`; `enable({ userId, code })` → `{ enabledAt, recoveryCodes }`; `verify({ userId, code })` → `true`; `disable({ userId, code })`; `getStatus({ userId })` → `{ enabled, recoveryCodesRemaining }`.
 - Mantém exportados `generateSecret`, `buildUri`, `generateCode`, `isValidCode` (usados por testes de integração).
 
 - [ ] **Step 1: Escrever os testes**
 
 Casos (mock de `infra/database.js` como no arquivo atual):
+
 - `createSetup` grava segredo cifrado (`v1.`) com `enabled_at NULL` e retorna URI `otpauth://totp/`.
 - `createSetup` com linha já habilitada → `ConflictError`.
 - `enable` com código válido do segredo pendente → `enabledAt` e 8 códigos `XXXX-XXXX`.
@@ -863,6 +938,7 @@ git commit -m "feat(totp): segredo gerado no servidor, cifrado, com recuperaçã
 ### Task 14: rotas de 2FA e limitador de senha
 
 **Files:**
+
 - Create: `infra/attempt-limiter.js`
 - Create: `pages/api/v1/users/me/totp/index.public.js` (GET status)
 - Create: `pages/api/v1/users/me/totp/setup/index.public.js`
@@ -872,6 +948,7 @@ git commit -m "feat(totp): segredo gerado no servidor, cifrado, com recuperaçã
 - Test: `tests/integration/api/v1/users/me/totp/post.test.js` (reescrita) e `get.test.js` (novo)
 
 **Interfaces:**
+
 - Produces: `attemptLimiter.consume(key, { limit = 5, windowSeconds = 300 })` → `{ success: boolean }`; `attemptLimiter.reset(key)`.
 - Rotas: `POST /totp/setup` `{ password }`; `POST /totp/enable` `{ code }`; `POST /totp/disable` `{ password, code }`; `GET /totp` → `{ enabled, recovery_codes_remaining }`.
 
@@ -879,6 +956,7 @@ git commit -m "feat(totp): segredo gerado no servidor, cifrado, com recuperaçã
 
 Unit do limitador: 5 `consume` liberam, o 6º retorna `{ success: false }`; `reset` libera de novo.
 Integração:
+
 - `GET /totp` sem 2FA → `{ enabled: false, recovery_codes_remaining: 0 }`.
 - `POST /setup` com senha correta → 200 com `secret` e `uri`; senha errada → 401.
 - `POST /enable` com código do segredo pendente → 200 com 8 códigos; sem setup → 409; código errado → 401.
@@ -908,10 +986,12 @@ git commit -m "feat(totp): rotas de setup/status/disable com senha e limitador d
 ### Task 15: login aceita código de recuperação
 
 **Files:**
+
 - Modify: `pages/api/v1/sessions/index.public.js` (`validateSecondFactorCode`)
 - Test: `tests/integration/api/v1/sessions/post.test.js`
 
 **Interfaces:**
+
 - Consumes: `userTotp.verify({ userId, code })` (Task 13) — detecta TOTP vs recuperação.
 - Produces: login sem código com 2FA ativo → 401 `TOTP_CODE_REQUIRED`; código de recuperação válido → 201; reutilizado → 401.
 
@@ -958,10 +1038,12 @@ git commit -m "feat(totp): login aceita código de recuperação de uso único"
 ### Task 16: campo de código no login
 
 **Files:**
+
 - Modify: `pages/login/index.public.js`
 - Test: `tests/unit/interface/pages/login.test.js` (novo)
 
 **Interfaces:**
+
 - Produces: ao receber 401 com `error_location_code` terminando em `TOTP_CODE_REQUIRED`/`TOTP_CODE_INVALID`, exibe campo “Código de 6 dígitos” e reenvia com `code`.
 
 - [ ] **Step 1: Escrever o teste**
@@ -1009,12 +1091,14 @@ git commit -m "feat(totp): campo de código de verificação no login"
 ### Task 17: tela `/conta/seguranca`
 
 **Files:**
+
 - Create: `pages/conta/seguranca/index.public.js`
 - Modify: `pages/interface/components/Header/index.js` (menu do usuário)
 - Modify: `package.json` (dependência `qrcode`, aprovada no design)
 - Test: `tests/unit/interface/pages/conta-seguranca.test.js` (novo)
 
 **Interfaces:**
+
 - Consumes: `GET/POST /api/v1/users/me/totp*` (Task 14).
 - Produces: fluxo de ativação (senha → QR + segredo → código → 8 códigos exibidos uma vez) e de desativação (senha + código); link “Segurança” no menu.
 
@@ -1022,7 +1106,9 @@ git commit -m "feat(totp): campo de código de verificação no login"
 
 ```js
 test('exibe o fluxo de ativação quando o 2FA está desativado', async () => {
-  global.fetch = vi.fn().mockResolvedValue({ status: 200, json: async () => ({ enabled: false, recovery_codes_remaining: 0 }) });
+  global.fetch = vi
+    .fn()
+    .mockResolvedValue({ status: 200, json: async () => ({ enabled: false, recovery_codes_remaining: 0 }) });
   render(<Seguranca />);
   expect(await screen.findByRole('button', { name: 'Ativar autenticação em dois fatores' })).toBeInTheDocument();
 });
@@ -1033,7 +1119,9 @@ test('após ativar, mostra os códigos de recuperação uma vez', async () => {
 });
 
 test('com 2FA ativo, mostra status e botão desativar', async () => {
-  global.fetch = vi.fn().mockResolvedValue({ status: 200, json: async () => ({ enabled: true, recovery_codes_remaining: 6 }) });
+  global.fetch = vi
+    .fn()
+    .mockResolvedValue({ status: 200, json: async () => ({ enabled: true, recovery_codes_remaining: 6 }) });
   render(<Seguranca />);
   expect(await screen.findByText('6 códigos de recuperação restantes')).toBeInTheDocument();
 });
@@ -1065,6 +1153,7 @@ git commit -m "feat(totp): tela de segurança com QR, códigos de recuperação 
 ### Task 18: consolidar as páginas de "Recentes"
 
 **Files:**
+
 - Create: `queries/recentQueries.js`
 - Modify: `pages/recentes/pagina/[page]/index.public.js`
 - Modify: `pages/recentes/todos/[page]/index.public.js`
@@ -1074,6 +1163,7 @@ git commit -m "feat(totp): tela de segurança com QR, códigos de recuperação 
 - Test: `tests/unit/queries/recentQueries.test.js` (novo)
 
 **Interfaces:**
+
 - Produces: `getRecentStaticProps({ strategy, where, attributes, basePath, revalidate, redirectRevalidate = { near: 1, far: 10 } })` → função `async (context)` com `{ props | redirect | notFound }`. `filterOutput('read:content:list')` é aplicado dentro do helper.
 
 - [ ] **Step 1: Escrever o teste**
@@ -1122,11 +1212,13 @@ git commit -m "refactor(recentes): getStaticProps compartilhado para as páginas
 ### Task 19: remover exportações mortas (ARCH-006)
 
 **Files:**
+
 - Modify: `models/follow.js` (`isFollowing` + export)
 - Modify: `models/search.js` (`defaultPerPage` + export)
 - Test: `tests/unit/models/follow.test.js` e `tests/unit/models/search.test.js` (remover casos, se existirem)
 
 **Interfaces:**
+
 - Remove `follow.isFollowing` e `search.defaultPerPage`; nenhum outro símbolo muda.
 
 - [ ] **Step 1: Confirmar zero chamadores**
@@ -1155,11 +1247,13 @@ git commit -m "refactor: remove exportações sem chamadores (ARCH-006)"
 ### Task 20: baseline medido
 
 **Files:**
+
 - Create: `infra/scripts/lighthouse-baseline.mjs`
 - Modify: `package.json` (`"lighthouse": "node infra/scripts/lighthouse-baseline.mjs"`; devDeps `lighthouse` e `chrome-launcher`)
 - Generated: `docs/audit/lighthouse/*.json`, `docs/audit/10_LIGHTHOUSE_BASELINE.md`
 
 **Interfaces:**
+
 - Produces: script que roda mobile e desktop em `/` e numa matéria publicada, grava JSON e um resumo em markdown.
 
 - [ ] **Step 1: Implementar o script**
