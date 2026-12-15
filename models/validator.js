@@ -1309,8 +1309,7 @@ const schemas = {
     return Joi.object({
       provider: Joi.string()
         .trim()
-        .valid('dev')
-        .default('dev')
+        .valid('dev', 'stripe') // sem .default('dev'): o default é resolvido no billing
         .when('$required.provider', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
     });
   },
