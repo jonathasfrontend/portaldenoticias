@@ -1,7 +1,14 @@
 import crypto from 'node:crypto';
 
-import { ConflictError, ServiceError, UnauthorizedError, ValidationError } from 'errors';
-import { createCheckoutSession, resolveApiBaseUrl } from 'infra/stripe.js';
+import { ConflictError, NotFoundError, ServiceError, UnauthorizedError, ValidationError } from 'errors';
+import logger from 'infra/logger.js';
+import {
+  createCheckoutSession,
+  resolveApiBaseUrl,
+  retrieveInvoice,
+  retrieveSubscription,
+  verifyWebhookSignature as verifyStripeWebhookSignature,
+} from 'infra/stripe.js';
 import webserver from 'infra/webserver.js';
 import entitlement from 'models/entitlement.js';
 import user from 'models/user.js';
@@ -196,7 +203,17 @@ async function processWebhook(payload, options = {}) {
 }
 
 async function throwIfUserDoesNotExist(userId) {
-  const userFound = await user.findOneById(userId);
+  let userFound = null;
+
+  try {
+    userFound = await user.findOneById(userId);
+  } catch (error) {
+    // `user.findOneById` lança `NotFoundError` para usuário inexistente; o
+    // contrato do webhook é o 422 abaixo, não o 404 do model.
+    if (!(error instanceof NotFoundError)) {
+      throw error;
+    }
+  }
 
   if (!userFound) {
     throw new ValidationError({
@@ -209,10 +226,259 @@ async function throwIfUserDoesNotExist(userId) {
   }
 }
 
+const STRIPE_WEBHOOK_HEADER = 'stripe-signature';
+
+function pickFirst(...values) {
+  return values.find((value) => value !== undefined && value !== null);
+}
+
+function extractSubscriptionIdFromInvoice(event) {
+  const object = event.data?.object ?? {};
+
+  return pickFirst(object.subscription, object.parent?.subscription_details?.subscription) ?? null;
+}
+
+function extractInvoiceMetadata(event) {
+  const object = event.data?.object ?? {};
+
+  return (
+    pickFirst(
+      object.parent?.subscription_details?.metadata,
+      object.subscription_details?.metadata,
+      object.lines?.data?.[0]?.metadata,
+      object.metadata,
+    ) ?? null
+  );
+}
+
+function stripeRetrieveOptions(options = {}) {
+  return {
+    secretKey: process.env.STRIPE_SECRET_KEY,
+    apiBaseUrl: resolveApiBaseUrl(),
+    apiVersion: process.env.STRIPE_API_VERSION,
+    fetchImpl: options.fetchImpl,
+  };
+}
+
+// Metadata ruim (produto/conta externa) não é 422: o webhook responde 200
+// ignorado com log para não gerar retry storm (spec §8/§9.3).
+function cleanStripeMetadata(metadata) {
+  try {
+    return validator({ user_id: metadata?.user_id, plan: metadata?.plan }, { user_id: 'required', plan: 'required' });
+  } catch {
+    return null;
+  }
+}
+
+// Fim de período presente nos dados (item → raiz → linha da fatura); na
+// ausência, fallback determinístico por evento (replay não muda nada).
+function resolveExpiresAt({ event, subscription, plan }) {
+  const object = event.data?.object ?? {};
+  const periodEnd = pickFirst(
+    subscription?.items?.data?.[0]?.current_period_end,
+    subscription?.current_period_end,
+    object.lines?.data?.[0]?.period?.end,
+  );
+
+  if (periodEnd) {
+    return new Date(Number(periodEnd) * 1000);
+  }
+
+  const createdAtSeconds = Number(event.created ?? Math.floor(Date.now() / 1000));
+
+  return new Date(createdAtSeconds * 1000 + entitlement.PLAN_DURATION_DAYS[plan] * 86_400_000);
+}
+
+function logIgnored(eventType, reason) {
+  logger.warn({
+    message: 'Webhook Stripe ignorado.',
+    payload: { event_type: eventType, reason },
+  });
+}
+
+async function processStripeWebhook(rawBody, signatureHeader, options = {}) {
+  verifyStripeWebhookSignature(rawBody, signatureHeader, options);
+
+  let event;
+
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    throw new ValidationError({
+      message: 'O corpo do webhook do Stripe não é um JSON válido.',
+      action: 'Verifique o payload enviado pelo gateway.',
+      errorLocationCode: 'MODEL:BILLING:PROCESS_STRIPE_WEBHOOK:INVALID_JSON',
+      key: 'body',
+      statusCode: 422,
+    });
+  }
+
+  if (event.type === 'invoice.paid') {
+    return await handleStripeInvoicePaid(event, options);
+  }
+
+  if (event.type === 'customer.subscription.deleted') {
+    return await handleStripeSubscriptionDeleted(event, options);
+  }
+
+  if (event.type === 'charge.refunded') {
+    return await handleStripeChargeRefunded(event, options);
+  }
+
+  logIgnored(event.type, 'unknown-event');
+  return { received: true, ignored: true, event_type: 'ignored' };
+}
+
+async function handleStripeInvoicePaid(event, options) {
+  const subscriptionId = extractSubscriptionIdFromInvoice(event);
+
+  if (!subscriptionId) {
+    logIgnored(event.type, 'not-a-subscription-invoice');
+    return { received: true, ignored: true, event_type: event.type, reason: 'not-a-subscription-invoice' };
+  }
+
+  let metadata = extractInvoiceMetadata(event);
+  let subscription = null;
+
+  if (!metadata?.user_id || !metadata?.plan) {
+    subscription = await retrieveSubscription(subscriptionId, stripeRetrieveOptions(options));
+
+    if (!subscription) {
+      logIgnored(event.type, 'subscription-not-found');
+      return { received: true, ignored: true, event_type: event.type, reason: 'subscription-not-found' };
+    }
+
+    if (['canceled', 'incomplete_expired'].includes(subscription.status)) {
+      logIgnored(event.type, 'subscription-not-active');
+      return { received: true, ignored: true, event_type: event.type, reason: 'subscription-not-active' };
+    }
+
+    metadata = pickFirst(subscription.metadata, subscription.items?.data?.[0]?.metadata) ?? null;
+  }
+
+  const cleanMetadata = cleanStripeMetadata(metadata);
+
+  if (!cleanMetadata) {
+    // Assinatura de outro produto/conta: 200 ignorado evita retry storm.
+    logIgnored(event.type, 'metadata-missing');
+    return { received: true, ignored: true, event_type: event.type, reason: 'metadata-missing' };
+  }
+
+  const cleanValues = validator(
+    {
+      user_id: cleanMetadata.user_id,
+      plan: cleanMetadata.plan,
+      provider: 'stripe',
+      provider_ref: subscriptionId,
+    },
+    { user_id: 'required', plan: 'required', provider: 'required', provider_ref: 'required' },
+  );
+
+  await throwIfUserDoesNotExist(cleanValues.user_id);
+
+  const { entitlement: entitlementFound, duplicated } = await entitlement.grant(
+    {
+      ...cleanValues,
+      expires_at: resolveExpiresAt({ event, subscription, plan: cleanValues.plan }),
+    },
+    options,
+  );
+
+  return { received: true, event_type: event.type, duplicated, entitlement: entitlementFound };
+}
+
+// Tombstone só quando user_id é UUID válido, usuário existe no banco e plan é
+// válido (evita violação de FK); fora disso cai no UPDATE por provider_ref.
+async function revokeStripeEntitlement({ providerRef, metadata, options }) {
+  const userId = metadata?.user_id;
+  const plan = metadata?.plan;
+
+  if (userId && ['monthly', 'annual'].includes(plan)) {
+    try {
+      const cleanValues = validator({ user_id: userId, plan }, { user_id: 'required', plan: 'required' });
+      const userFound = await user.findOneById(cleanValues.user_id);
+
+      if (userFound) {
+        return entitlement.revokeWithTombstone(
+          { provider: 'stripe', provider_ref: providerRef, user_id: cleanValues.user_id, plan: cleanValues.plan },
+          options,
+        );
+      }
+    } catch (error) {
+      if (!(error instanceof NotFoundError) && !(error instanceof ValidationError)) {
+        throw error;
+      }
+    }
+  }
+
+  return entitlement.revokeByProviderRef('stripe', providerRef, options);
+}
+
+async function handleStripeSubscriptionDeleted(event, options) {
+  const object = event.data?.object ?? {};
+  const revoked = await revokeStripeEntitlement({
+    providerRef: object.id,
+    metadata: object.metadata,
+    options,
+  });
+
+  return { received: true, event_type: event.type, duplicated: !revoked, entitlement: revoked };
+}
+
+async function handleStripeChargeRefunded(event, options) {
+  const object = event.data?.object ?? {};
+  const amount = object.amount ?? 0;
+  const amountRefunded = object.amount_refunded ?? 0;
+  const isFullRefund = object.refunded === true || amountRefunded >= amount;
+
+  if (!isFullRefund) {
+    logIgnored(event.type, 'partial-refund');
+    return { received: true, ignored: true, event_type: event.type, reason: 'partial-refund' };
+  }
+
+  if (!object.invoice) {
+    logIgnored(event.type, 'charge-without-invoice');
+    return { received: true, ignored: true, event_type: event.type, reason: 'charge-without-invoice' };
+  }
+
+  const invoice = await retrieveInvoice(object.invoice, stripeRetrieveOptions(options));
+
+  if (!invoice) {
+    logIgnored(event.type, 'invoice-not-found');
+    return { received: true, ignored: true, event_type: event.type, reason: 'invoice-not-found' };
+  }
+
+  const subscriptionId = pickFirst(invoice.subscription, invoice.parent?.subscription_details?.subscription);
+
+  if (!subscriptionId) {
+    logIgnored(event.type, 'not-a-subscription-refund');
+    return { received: true, ignored: true, event_type: event.type, reason: 'not-a-subscription-refund' };
+  }
+
+  const subscription = await retrieveSubscription(subscriptionId, stripeRetrieveOptions(options));
+
+  if (!subscription) {
+    // 404: revoga apenas por provider_ref (UPDATE).
+    const revoked = await entitlement.revokeByProviderRef('stripe', subscriptionId, options);
+
+    return { received: true, event_type: event.type, duplicated: !revoked, entitlement: revoked };
+  }
+
+  const revoked = await revokeStripeEntitlement({
+    providerRef: subscriptionId,
+    metadata: pickFirst(subscription.metadata, subscription.items?.data?.[0]?.metadata),
+    options,
+  });
+
+  return { received: true, event_type: event.type, duplicated: !revoked, entitlement: revoked };
+}
+
 export default Object.freeze({
+  STRIPE_WEBHOOK_HEADER,
   SUPPORTED_PROVIDERS,
   WEBHOOK_SIGNATURE_HEADER,
   createCheckout,
+  processStripeWebhook,
   processWebhook,
   signWebhookPayload,
   verifyWebhookSignature,
