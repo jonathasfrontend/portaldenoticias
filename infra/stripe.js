@@ -111,5 +111,167 @@ function verifyWebhookSignature(
   }
 }
 
-export { resolveApiBaseUrl, signWebhookPayload, verifyWebhookSignature };
-export default Object.freeze({ resolveApiBaseUrl, signWebhookPayload, verifyWebhookSignature });
+async function stripeRequest({
+  method,
+  path,
+  secretKey,
+  apiBaseUrl,
+  apiVersion,
+  body,
+  headers: extraHeaders = {},
+  fetchImpl = globalThis.fetch,
+  errorLocationCode,
+}) {
+  try {
+    // `Authorization` sempre prevalece; extras (ex.: `Idempotency-Key`) são mesclados.
+    const headers = {
+      ...extraHeaders,
+      Authorization: `Basic ${Buffer.from(`${secretKey}:`).toString('base64')}`,
+    };
+
+    if (apiVersion) {
+      headers['Stripe-Version'] = apiVersion;
+    }
+
+    const response = await fetchImpl(`${apiBaseUrl}${path}`, {
+      method,
+      headers,
+      body,
+      signal: AbortSignal.timeout(10_000),
+    });
+
+    const rawBody = await response.text();
+
+    let parsed = null;
+
+    try {
+      parsed = JSON.parse(rawBody);
+    } catch {
+      parsed = null;
+    }
+
+    if (response.status === 404) {
+      return { notFound: true };
+    }
+
+    if (!response.ok || parsed === null) {
+      // Contexto sanitizado: nunca a chave nem o corpo inteiro da resposta.
+      throw new ServiceError({
+        message: 'A API do Stripe respondeu com erro.',
+        action: 'Verifique as credenciais e o status do serviço Stripe; o Stripe retenta eventos com 502.',
+        errorLocationCode,
+        statusCode: 502,
+        context: {
+          status: response.status,
+          stripe_error_code: parsed?.error?.code ?? null,
+          request_id: parsed?.request_id ?? null,
+        },
+      });
+    }
+
+    return parsed;
+  } catch (error) {
+    if (error instanceof ServiceError) {
+      throw error;
+    }
+
+    throw new ServiceError({
+      message: 'Não foi possível falar com a API do Stripe.',
+      action: 'Verifique a conectividade de saída; o Stripe retenta eventos com 502.',
+      errorLocationCode,
+      statusCode: 502,
+      cause: error.stack,
+    });
+  }
+}
+
+async function createCheckoutSession({
+  secretKey,
+  priceId,
+  userId,
+  plan,
+  successUrl,
+  cancelUrl,
+  apiBaseUrl,
+  apiVersion,
+  idempotencyKey,
+  fetchImpl,
+}) {
+  const fields = new URLSearchParams({
+    mode: 'subscription',
+    'line_items[0][price]': priceId,
+    'line_items[0][quantity]': '1',
+    success_url: successUrl,
+    cancel_url: cancelUrl,
+    client_reference_id: userId,
+    'metadata[user_id]': userId,
+    'metadata[plan]': plan,
+    'subscription_data[metadata][user_id]': userId,
+    'subscription_data[metadata][plan]': plan,
+  });
+
+  const headers = {};
+
+  if (idempotencyKey) {
+    headers['Idempotency-Key'] = idempotencyKey;
+  }
+
+  const session = await stripeRequest({
+    method: 'POST',
+    path: '/v1/checkout/sessions',
+    secretKey,
+    apiBaseUrl,
+    apiVersion,
+    body: fields.toString(),
+    headers,
+    fetchImpl,
+    errorLocationCode: 'INFRA:STRIPE:CREATE_CHECKOUT_SESSION:API_ERROR',
+  });
+
+  return { id: session.id, url: session.url };
+}
+
+async function retrieveSubscription(subscriptionId, opts = {}) {
+  const result = await stripeRequest({
+    method: 'GET',
+    path: `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`,
+    secretKey: opts.secretKey,
+    apiBaseUrl: opts.apiBaseUrl ?? resolveApiBaseUrl(),
+    apiVersion: opts.apiVersion,
+    fetchImpl: opts.fetchImpl,
+    errorLocationCode: 'INFRA:STRIPE:RETRIEVE_SUBSCRIPTION:API_ERROR',
+  });
+
+  return result.notFound ? null : result;
+}
+
+async function retrieveInvoice(invoiceId, opts = {}) {
+  const result = await stripeRequest({
+    method: 'GET',
+    path: `/v1/invoices/${encodeURIComponent(invoiceId)}`,
+    secretKey: opts.secretKey,
+    apiBaseUrl: opts.apiBaseUrl ?? resolveApiBaseUrl(),
+    apiVersion: opts.apiVersion,
+    fetchImpl: opts.fetchImpl,
+    errorLocationCode: 'INFRA:STRIPE:RETRIEVE_INVOICE:API_ERROR',
+  });
+
+  return result.notFound ? null : result;
+}
+
+export {
+  createCheckoutSession,
+  retrieveInvoice,
+  retrieveSubscription,
+  resolveApiBaseUrl,
+  signWebhookPayload,
+  verifyWebhookSignature,
+};
+export default Object.freeze({
+  createCheckoutSession,
+  retrieveInvoice,
+  retrieveSubscription,
+  resolveApiBaseUrl,
+  signWebhookPayload,
+  verifyWebhookSignature,
+});
