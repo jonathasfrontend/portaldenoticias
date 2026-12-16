@@ -42,6 +42,14 @@ async function readRawBody(request, response, next) {
 }
 
 async function postHandler(request, response) {
+  const stripeSignature = request.headers[billing.STRIPE_WEBHOOK_HEADER];
+
+  if (stripeSignature) {
+    const result = await billing.processStripeWebhook(request.rawBody, stripeSignature);
+
+    return response.status(200).json(result);
+  }
+
   const signature = request.headers[billing.WEBHOOK_SIGNATURE_HEADER];
 
   billing.verifyWebhookSignature(request.rawBody, signature);
