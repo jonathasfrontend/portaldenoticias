@@ -1,14 +1,40 @@
 import crypto from 'node:crypto';
 
-import { ServiceError, UnauthorizedError, ValidationError } from 'errors';
+import { ConflictError, ServiceError, UnauthorizedError, ValidationError } from 'errors';
+import { createCheckoutSession, resolveApiBaseUrl } from 'infra/stripe.js';
+import webserver from 'infra/webserver.js';
 import entitlement from 'models/entitlement.js';
 import user from 'models/user.js';
 import validator from 'models/validator.js';
 
-// Gateways reais ainda não foram escolhidos (decisão de negócio da Fase 2).
 // `dev` simula a contratação localmente e o webhook assinado é a interface
-// estável para quando um gateway for plugado.
-const SUPPORTED_PROVIDERS = new Set(['dev']);
+// estável; `stripe` é o gateway real (Task 1/3 em infra/stripe.js).
+const SUPPORTED_PROVIDERS = new Set(['dev', 'stripe']);
+
+const STRIPE_PRICE_ENV_BY_PLAN = Object.freeze({
+  monthly: 'STRIPE_PRICE_MONTHLY',
+  annual: 'STRIPE_PRICE_ANNUAL',
+});
+
+function assertStripeCheckoutConfig(plan) {
+  const missingVariables = ['STRIPE_SECRET_KEY', STRIPE_PRICE_ENV_BY_PLAN[plan]].filter((name) => !process.env[name]);
+
+  if (missingVariables.length > 0) {
+    throw new ServiceError({
+      message: 'O gateway Stripe não está configurado neste ambiente.',
+      action: `Defina as variáveis ${missingVariables.join(', ')} no ambiente para habilitar o checkout.`,
+      errorLocationCode: 'MODEL:BILLING:CREATE_CHECKOUT:STRIPE_CONFIG_MISSING',
+      statusCode: 503,
+      context: { missing_variables: missingVariables },
+    });
+  }
+}
+
+function buildStripeIdempotencyKey(userId, plan) {
+  // Determinística por usuário/plano/dia UTC: colapsa duplo clique e abas
+  // múltiplas antes do webhook (spec §9.3).
+  return `checkout:${userId}:${plan}:${new Date().toISOString().slice(0, 10)}`;
+}
 
 const WEBHOOK_SIGNATURE_HEADER = 'x-tabnews-signature';
 
@@ -46,11 +72,12 @@ function verifyWebhookSignature(rawBody, signature) {
   }
 }
 
-async function createCheckout(currentUser, postedCheckout) {
+async function createCheckout(currentUser, postedCheckout, options = {}) {
   // O gate de provider roda antes do validator: o erro 422 do billing é o
   // contrato voltado ao usuário (mensagem acionável); o enum Joi em
   // models/validator.js permanece como defesa em profundidade (SEC-015).
-  const provider = postedCheckout?.provider ?? 'dev';
+  // O default não vive no Joi (`BILLING_PROVIDER` atropelado por `.default`).
+  const provider = postedCheckout?.provider ?? process.env.BILLING_PROVIDER ?? 'dev';
 
   if (!SUPPORTED_PROVIDERS.has(provider)) {
     throw new ValidationError({
@@ -76,6 +103,37 @@ async function createCheckout(currentUser, postedCheckout) {
       errorLocationCode: 'MODEL:BILLING:CREATE_CHECKOUT:DEV_PROVIDER_IN_PRODUCTION',
       statusCode: 503,
     });
+  }
+
+  // Guarda de assinatura ativa ANTES de qualquer ramo de gateway (spec §9.3).
+  const activeEntitlement = await entitlement.findActiveByUserId(currentUser.id, options);
+
+  if (activeEntitlement) {
+    throw new ConflictError({
+      message: 'Você já possui uma assinatura ativa.',
+      action: 'Aguarde a expiração ou cancele a assinatura atual antes de contratar novamente.',
+      errorLocationCode: 'MODEL:BILLING:CREATE_CHECKOUT:ENTITLEMENT_ALREADY_ACTIVE',
+    });
+  }
+
+  if (provider === 'stripe') {
+    assertStripeCheckoutConfig(cleanValues.plan);
+
+    const session = await createCheckoutSession({
+      secretKey: process.env.STRIPE_SECRET_KEY,
+      priceId: process.env[STRIPE_PRICE_ENV_BY_PLAN[cleanValues.plan]],
+      userId: currentUser.id,
+      plan: cleanValues.plan,
+      successUrl: `${webserver.host}/assinatura?checkout=sucesso`,
+      cancelUrl: `${webserver.host}/assinatura?checkout=cancelado`,
+      apiBaseUrl: resolveApiBaseUrl(),
+      apiVersion: process.env.STRIPE_API_VERSION,
+      idempotencyKey: buildStripeIdempotencyKey(currentUser.id, cleanValues.plan),
+      fetchImpl: options.fetchImpl,
+    });
+
+    // Sem `entitlement` aqui: a concessão acontece só no webhook do gateway.
+    return { provider, plan: cleanValues.plan, provider_ref: session.id, checkout_url: session.url };
   }
 
   const providerRef = `${provider}_${crypto.randomUUID()}`;
@@ -105,6 +163,16 @@ async function processWebhook(payload, options = {}) {
       billing_webhook: 'required',
     },
   ).billing_webhook;
+
+  // Webhook legado `dev` também é bloqueado em produção (SEC-003).
+  if (cleanValues.provider === 'dev' && process.env.NODE_ENV === 'production') {
+    throw new ServiceError({
+      message: 'O webhook do provider de desenvolvimento não pode ser usado em produção.',
+      action: 'Configure o webhook do gateway real (Stripe) antes de habilitar em produção.',
+      errorLocationCode: 'MODEL:BILLING:PROCESS_WEBHOOK:DEV_PROVIDER_IN_PRODUCTION',
+      statusCode: 503,
+    });
+  }
 
   if (cleanValues.event_type === 'subscription.refunded' || cleanValues.event_type === 'subscription.canceled') {
     const revoked = await entitlement.revokeByProviderRef(cleanValues.provider, cleanValues.provider_ref, options);
