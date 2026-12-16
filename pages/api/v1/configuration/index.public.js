@@ -13,7 +13,12 @@ export default createRouter()
   .handler(controller.handlerOptions);
 
 function getHandler(request, response) {
+  const billingProvider = ['dev', 'stripe'].includes(process.env.BILLING_PROVIDER)
+    ? process.env.BILLING_PROVIDER
+    : 'dev';
+
   return response.status(200).json({
     ab_title_percent: titleVariant.getPercent(),
+    billing_provider: billingProvider,
   });
 }
