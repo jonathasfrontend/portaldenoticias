@@ -162,9 +162,31 @@ describe('infra/stripe — helpers REST', () => {
       .fn()
       .mockResolvedValue(new Response(JSON.stringify({ error: { code: 'card_declined' } }), { status: 402 }));
 
-    await expect(
-      createCheckoutSession({ ...base, priceId: 'price', userId: 'u', plan: 'monthly', fetchImpl }),
-    ).rejects.toMatchObject({ statusCode: 502 });
+    const error = await createCheckoutSession({ ...base, priceId: 'price', userId: 'u', plan: 'monthly', fetchImpl })
+      .then(() => {
+        throw new Error('deveria ter rejeitado');
+      })
+      .catch((caughtError) => caughtError);
+
+    expect(error).toMatchObject({ statusCode: 502 });
+    expect(error.message).not.toContain('sk_test_123');
+  });
+
+  it('createCheckoutSession: 404 no POST (apiBaseUrl errada) vira 502, não sucesso com id indefinido', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('<html>404</html>', { status: 404 }));
+
+    const error = await createCheckoutSession({ ...base, priceId: 'price', userId: 'u', plan: 'monthly', fetchImpl })
+      .then(() => {
+        throw new Error('deveria ter rejeitado');
+      })
+      .catch((caughtError) => caughtError);
+
+    expect(error).toMatchObject({
+      statusCode: 502,
+      errorLocationCode: 'INFRA:STRIPE:CREATE_CHECKOUT_SESSION:INVALID_RESPONSE',
+    });
+    expect(error.message).not.toContain('sk_test_123');
+    expect(error.message).not.toContain('<html>');
   });
 
   it('retrieveSubscription: 404 → null; 5xx/rede → 502', async () => {

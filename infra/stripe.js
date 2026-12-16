@@ -228,6 +228,23 @@ async function createCheckoutSession({
     errorLocationCode: 'INFRA:STRIPE:CREATE_CHECKOUT_SESSION:API_ERROR',
   });
 
+  // 404 em POST (ex.: `apiBaseUrl` mal configurada) ou corpo sem `id`/`url`
+  // não pode virar "sucesso" com `id: undefined`. Mesma sanitização do 502
+  // acima: nunca a chave nem o corpo bruto da resposta.
+  if (session.notFound || !session.id || !session.url) {
+    throw new ServiceError({
+      message: 'A API do Stripe respondeu com uma resposta inválida para a criação do checkout.',
+      action: 'Verifique a "STRIPE_API_BASE_URL" e as credenciais do Stripe; o Stripe retenta eventos com 502.',
+      errorLocationCode: 'INFRA:STRIPE:CREATE_CHECKOUT_SESSION:INVALID_RESPONSE',
+      statusCode: 502,
+      context: {
+        not_found: session.notFound === true,
+        has_session_id: Boolean(session.id),
+        has_session_url: Boolean(session.url),
+      },
+    });
+  }
+
   return { id: session.id, url: session.url };
 }
 
