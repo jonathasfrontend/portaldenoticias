@@ -138,4 +138,46 @@ describe('models/billing — createCheckout com provider stripe', () => {
     });
     expect(entitlement.grant).not.toHaveBeenCalled();
   });
+
+  test('provider não suportado (body ou BILLING_PROVIDER) → 422 PROVIDER_NOT_SUPPORTED', async () => {
+    process.env.NODE_ENV = 'test';
+
+    await expect(billing.createCheckout(user, { plan: 'monthly', provider: 'pix' })).rejects.toMatchObject({
+      statusCode: 422,
+      errorLocationCode: 'MODEL:BILLING:CREATE_CHECKOUT:PROVIDER_NOT_SUPPORTED',
+    });
+
+    // A resolução via ambiente passa pelo mesmo gate de provider (ruling #5).
+    process.env.BILLING_PROVIDER = 'pix';
+    await expect(billing.createCheckout(user, { plan: 'monthly' })).rejects.toMatchObject({
+      statusCode: 422,
+      errorLocationCode: 'MODEL:BILLING:CREATE_CHECKOUT:PROVIDER_NOT_SUPPORTED',
+    });
+  });
+});
+
+// SEC-003: o webhook legado `dev` concede entitlement sem pagamento — em
+// produção precisa falhar antes de qualquer efeito.
+describe('models/billing — processWebhook com provider dev em produção', () => {
+  test('webhook legado dev é bloqueado com 503', async () => {
+    const originalNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+
+    try {
+      await expect(
+        billing.processWebhook({
+          event_type: 'subscription.paid',
+          provider: 'dev',
+          provider_ref: 'dev_x',
+          user_id: '9c3d1a2b-0000-4000-8000-000000000001',
+          plan: 'monthly',
+        }),
+      ).rejects.toMatchObject({
+        statusCode: 503,
+        errorLocationCode: 'MODEL:BILLING:PROCESS_WEBHOOK:DEV_PROVIDER_IN_PRODUCTION',
+      });
+    } finally {
+      process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
 });
