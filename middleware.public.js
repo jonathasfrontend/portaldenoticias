@@ -71,6 +71,19 @@ export async function middleware(request) {
     return NextResponse.next();
   } catch (error) {
     logger.error(snakeize({ message: error.message, ...error }));
+
+    // Fail-closed nas rotas sensíveis (spec §10.2): sem o limitador ativo, um
+    // POST em `/api/v1/users` (ex.) não pode passar sem checagem. Nas demais
+    // rotas o erro é só logado e a request segue (fail-open).
+    if (rateLimit.isSensitiveRoute(request.method, url.pathname)) {
+      return new NextResponse(JSON.stringify({ message: error.message, action: error.action }), {
+        status: 503,
+        headers: {
+          'content-type': 'application/json',
+        },
+      });
+    }
+
     return NextResponse.next();
   }
 }
