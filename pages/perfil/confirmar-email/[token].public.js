@@ -1,8 +1,12 @@
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
-import { Box, Confetti, DefaultLayout, Flash } from '@/TabNewsUI';
+import { Box, DefaultLayout, Flash } from '@/TabNewsUI';
 import { createErrorMessage, useUser } from 'pages/interface';
+
+// Efeito puramente pós-hidratação: mantém react-confetti fora do chunk compartilhado.
+const Confetti = dynamic(() => import('@/Confetti'), { ssr: false });
 
 export default function ConfirmEmail() {
   const router = useRouter();

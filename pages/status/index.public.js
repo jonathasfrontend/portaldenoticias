@@ -1,11 +1,16 @@
+import dynamic from 'next/dynamic';
 import { getStaticPropsRevalidate } from 'next-swr';
 import useSWR from 'swr';
 
-import { BarChart } from '@/Charts';
-import Graph from '@/Graph';
 import { Box, DefaultLayout, Heading, Label, LabelGroup, Truncate } from '@/TabNewsUI';
 import analytics from 'models/analytics.js';
 import { useUser } from 'pages/interface';
+
+// Gráficos (recharts/vis-network) saem do First Load da rota: viram chunks
+// assíncronos carregados na hidratação. SSR mantido (renderizam título/container
+// no HTML estático hoje) — dynamic padrão, sem ssr:false.
+const BarChart = dynamic(() => import('@/Charts').then((mod) => mod.BarChart));
+const Graph = dynamic(() => import('@/Graph'));
 
 export default function Page({ usersCreated, rootContentPublished, childContentPublished, votesGraph, votesTaken }) {
   const { user } = useUser();

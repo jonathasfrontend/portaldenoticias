@@ -1,4 +1,5 @@
 import { truncate } from '@tabnews/helpers';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { getStaticPropsRevalidate } from 'next-swr';
 import { useEffect, useState } from 'react';
@@ -8,7 +9,6 @@ import {
   AdBanner,
   Box,
   Button,
-  Confetti,
   Content,
   CorrectionBlock,
   CorrectionForm,
@@ -31,6 +31,10 @@ import section from 'models/section.js';
 import user from 'models/user.js';
 import { useCollapse } from 'pages/interface';
 import relatedQueries from 'queries/relatedQueries.js';
+
+// Efeito puramente pós-hidratação (só aparece após publicação, via localStorage):
+// mantém react-confetti fora do chunk compartilhado do _app.
+const Confetti = dynamic(() => import('@/Confetti'), { ssr: false });
 
 export default function Post({
   contentFound,

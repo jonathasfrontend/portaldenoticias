@@ -1,11 +1,15 @@
 import { Select } from '@tabnews/ui';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { BarChart } from '@/Charts';
 import { Box, Button, DefaultLayout, Flash, FormControl, Heading, Link, Text, TextInput } from '@/TabNewsUI';
 import { useUser } from 'pages/interface';
+
+// recharts sai do First Load da rota: chunk assíncrono carregado na hidratação.
+// SSR mantido (dynamic padrão) — o gráfico hoje renderiza título/container no HTML.
+const BarChart = dynamic(() => import('@/Charts').then((mod) => mod.BarChart));
 
 // Espelha `pages/api/v1/analytics/editorial`: `create:content:news` não basta.
 const EDITORIAL_FEATURES = ['review:content', 'publish:content', 'manage:sections'];
