@@ -13,15 +13,19 @@ const turnstile = {
   ignore: false,
   queue: [],
   check: () => {},
+  load: () => {}, // Setado pelo componente; carrega o script sob demanda.
 };
 
 export default function Turnstile() {
   const [isInteractive, setIsInteractive] = useState(false);
+  const [shouldLoadScript, setShouldLoadScript] = useState(false);
   const widgetRef = useRef(null);
   const widgetIdRef = useRef(null);
 
   useEffect(() => {
     if (!sitekey || window.onloadTurnstileCallback) return;
+
+    turnstile.load = () => setShouldLoadScript(true);
 
     replaceOriginalFetch();
 
@@ -108,7 +112,9 @@ export default function Turnstile() {
           alignItems: 'center',
           justifyContent: 'center',
         }}></Box>
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit" />
+      {shouldLoadScript && (
+        <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit" />
+      )}
     </Box>
   );
 }
@@ -122,7 +128,10 @@ function replaceOriginalFetch() {
     if (isChallenged(response)) {
       await new Promise((resolve, reject) => {
         turnstile.queue.push({ resolve, reject });
-        if (turnstile.queue.length === 1) turnstile.check();
+        if (turnstile.queue.length === 1) {
+          turnstile.load();
+          turnstile.check();
+        }
       })
         .then(() => (response = originalFetch(...args)))
         .catch((error) => {
