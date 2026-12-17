@@ -2,62 +2,111 @@ import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
 
 import { ServiceError } from 'errors';
-import webserver from 'infra/webserver.js';
 import ip from 'models/ip.js';
 
-async function check(request) {
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-    if (!webserver.isServerlessRuntime) {
-      return { success: true };
-    }
+// Chaves explícitas das rotas sensíveis. O middleware usa este mapa para
+// decidir entre fail-closed (rotas sensíveis) e fail-open (rotas gerais)
+// quando o limitador falha — ver `docs/prd/01-arquitetura.md` §2.
+const SENSITIVE_ROUTES = new Set([
+  'POST /api/v1/sessions',
+  'DELETE /api/v1/sessions',
+  'POST /api/v1/users',
+  'PATCH /api/v1/activation',
+  'POST /api/v1/recovery',
+  'PATCH /api/v1/recovery',
+  'POST /api/v1/contents',
+]);
 
-    throw new ServiceError({
-      message: 'Variáveis de ambiente UPSTASH_REDIS_REST_URL ou UPSTASH_REDIS_REST_TOKEN não encontradas.',
-      action:
-        'Configure as variáveis de ambiente UPSTASH_REDIS_REST_URL e UPSTASH_REDIS_REST_TOKEN para habilitar o serviço de rate-limiting.',
-      context: {
-        upstashRedisRestUrl: process.env.UPSTASH_REDIS_REST_URL ? true : false,
-        upstashRedisRestToken: process.env.UPSTASH_REDIS_REST_TOKEN ? true : false,
-      },
-      errorLocationCode: 'MIDDLEWARE:RATE_LIMIT:CHECK:ENV_MISSING',
-    });
+function isSensitiveRoute(method, path) {
+  return SENSITIVE_ROUTES.has(`${method} ${path}`);
+}
+
+// Instâncias do `Ratelimit` são imutáveis para um dado par `requests:window`,
+// então uma instância por processo basta: evita recriar o cliente Redis e o
+// limiter a cada requisição.
+const ratelimitInstances = new Map();
+
+function getRatelimitInstance(limit) {
+  const cacheKey = `${limit.requests}:${limit.window}`;
+
+  if (!ratelimitInstances.has(cacheKey)) {
+    ratelimitInstances.set(
+      cacheKey,
+      new Ratelimit({
+        redis: Redis.fromEnv(),
+        limiter: Ratelimit.slidingWindow(limit.requests, limit.window),
+      }),
+    );
   }
 
-  const realIp = ip.extractFromRequest(request);
-  const method = request.method;
-  const path = request.nextUrl.pathname;
-  const limit = getLimit(method, path, realIp);
-  if (!limit) return { success: true };
+  return ratelimitInstances.get(cacheKey);
+}
+
+async function check(request) {
+  // 1) O limite é resolvido ANTES de qualquer contato com o Upstash: sem
+  // `rateLimitPaths`, dev/test nunca toca o serviço (spec §10.2).
+  const limit = getLimit(request.method, request.nextUrl.pathname, ip.extractFromRequest(request));
+
+  if (!limit) {
+    return { success: true };
+  }
+
+  // 2) Com limite configurado, credenciais ausentes são erro em qualquer
+  // runtime: limitar sem Upstash é falha de configuração, não fail-open.
+  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
+    throw new ServiceError({
+      message: 'Variáveis de ambiente UPSTASH_REDIS_REST_URL ou UPSTASH_REDIS_REST_TOKEN não encontradas.',
+      action: 'Configure UPSTASH_REDIS_REST_URL e UPSTASH_REDIS_REST_TOKEN ou remova os paths de RATE_LIMITS.',
+      context: {
+        upstashRedisRestUrl: Boolean(process.env.UPSTASH_REDIS_REST_URL),
+        upstashRedisRestToken: Boolean(process.env.UPSTASH_REDIS_REST_TOKEN),
+      },
+      errorLocationCode: 'MIDDLEWARE:RATE_LIMIT:CHECK:ENV_MISSING',
+      statusCode: 503,
+    });
+  }
 
   let timeout;
 
   try {
-    const generalRateLimit = new Ratelimit({
-      redis: Redis.fromEnv(),
-      limiter: Ratelimit.slidingWindow(limit.requests, limit.window),
-    });
-
     const timeoutPromise = new Promise((_, reject) => {
       timeout = setTimeout(() => {
-        reject({ message: 'Upstash não respondeu dentro de 4s.' });
+        reject(new Error('Upstash não respondeu dentro de 4s.'));
       }, 4000);
     });
 
-    return await Promise.race([generalRateLimit.limit(limit.identifier), timeoutPromise]);
+    return await Promise.race([getRatelimitInstance(limit).limit(limit.identifier), timeoutPromise]);
   } catch (error) {
     throw new ServiceError({
       message: error.message,
       action: 'Verifique se o serviço Upstash está disponível.',
       stack: error.stack,
       context: {
-        ip,
-        method,
-        path,
+        method: request.method,
+        path: request.nextUrl.pathname,
       },
       errorLocationCode: 'MIDDLEWARE:RATE_LIMIT:CHECK',
     });
   } finally {
     clearTimeout(timeout);
+  }
+}
+
+function parseRateLimitsFromEnvironment() {
+  if (!process.env.RATE_LIMITS) {
+    return {};
+  }
+
+  try {
+    return JSON.parse(process.env.RATE_LIMITS);
+  } catch (error) {
+    throw new ServiceError({
+      message: 'A variável RATE_LIMITS não é um JSON válido.',
+      action: 'Corrija o JSON de RATE_LIMITS no ambiente.',
+      errorLocationCode: 'MIDDLEWARE:RATE_LIMIT:GET_LIMIT:INVALID_CONFIG',
+      statusCode: 503,
+      cause: error.stack,
+    });
   }
 }
 
@@ -105,7 +154,7 @@ function getLimit(method, path, ip) {
     },
   };
 
-  const configurationFromEnvironment = process.env.RATE_LIMITS ? JSON.parse(process.env.RATE_LIMITS) : {};
+  const configurationFromEnvironment = parseRateLimitsFromEnvironment();
   const configuration = { ...defaultLimits, ...configurationFromEnvironment };
 
   if (!configuration.rateLimitPaths.find((rateLimitPath) => path?.startsWith(rateLimitPath))) {
@@ -126,4 +175,5 @@ function getLimit(method, path, ip) {
 export default Object.freeze({
   check,
   getLimit,
+  isSensitiveRoute,
 });
