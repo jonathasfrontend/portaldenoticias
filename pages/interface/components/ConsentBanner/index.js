@@ -21,10 +21,14 @@ export function writeAnalyticsConsent(value) {
 }
 
 export default function ConsentBanner({ onDecide }) {
-  const [isVisible, setIsVisible] = useState(false);
+  // Visível por padrão: o banner precisa estar no HTML estático (é o LCP
+  // mobile medido); usuários com decisão salva o veem só até a hidratação.
+  const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
-    setIsVisible(readAnalyticsConsent() === null);
+    if (readAnalyticsConsent() !== null) {
+      setIsVisible(false);
+    }
   }, []);
 
   function decide(value) {

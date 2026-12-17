@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 
 import ConsentBanner, { CONSENT_STORAGE_KEY } from 'pages/interface/components/ConsentBanner';
 
@@ -17,6 +18,12 @@ vi.stubGlobal('localStorage', {
 describe('ConsentBanner', () => {
   beforeEach(() => {
     storage.clear();
+  });
+
+  it('aparece no HTML do servidor (SSR) — banner no primeiro paint (LCP)', () => {
+    const html = renderToString(<ConsentBanner />);
+
+    expect(html).toContain('Consentimento de cookies');
   });
 
   it('aparece na primeira visita', () => {

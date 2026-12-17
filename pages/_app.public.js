@@ -34,7 +34,9 @@ async function SWRFetcher(resource, init) {
 }
 
 function MyApp({ Component, pageProps }) {
-  const [analyticsConsent, setAnalyticsConsent] = useState(undefined);
+  // `null` (e não `undefined`): o banner precisa renderizar no HTML estático
+  // e só sumir pós-hidratação se houver decisão salva no localStorage.
+  const [analyticsConsent, setAnalyticsConsent] = useState(null);
 
   useEffect(() => {
     setAnalyticsConsent(readAnalyticsConsent());
