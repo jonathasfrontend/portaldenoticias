@@ -1,6 +1,7 @@
 import healthCheck from 'jobs/health-check.js';
 import ingestFeeds from 'jobs/ingest-feeds.js';
 import content from 'models/content.js';
+import pushSubscription from 'models/push-subscription.js';
 import subscription from 'models/subscription.js';
 
 // Definição central dos jobs recorrentes (ADR-4). Cada entrada é registrada
@@ -48,5 +49,17 @@ const jobDefinitions = [
   },
 ];
 
-export default Object.freeze({ jobDefinitions, timezone });
-export { jobDefinitions, timezone };
+// Jobs sob demanda (sem cron): enfileirados em runtime por rotas/operadores.
+// Semântica at-least-once registrada no ADR-9 (spec §10.1).
+const queueDefinitions = [
+  {
+    name: 'push-broadcast',
+    description: 'Envia broadcast de web push em lotes com concorrência limitada (at-least-once).',
+    handler: (data) => {
+      return pushSubscription.sendToAll(data);
+    },
+  },
+];
+
+export default Object.freeze({ jobDefinitions, queueDefinitions, timezone });
+export { jobDefinitions, queueDefinitions, timezone };

@@ -1,5 +1,5 @@
 import { getConnectionConfig, JOB_RETRY } from 'infra/queue.js';
-import { jobDefinitions, timezone } from 'jobs/index.js';
+import { jobDefinitions, queueDefinitions, timezone } from 'jobs/index.js';
 
 // Fase 3, Item 1 — a fila é configurada em código; aqui garantimos os
 // invariantes que o worker (`infra/worker.js`) depende: nomes únicos, cron
@@ -36,6 +36,23 @@ describe('fila pg-boss — definições de job', () => {
       retryBackoff: true,
       retryDelayMax: 600,
     });
+  });
+});
+
+describe('fila pg-boss — definições sob demanda', () => {
+  test('push-broadcast existe, tem handler e não colide com jobs cron', () => {
+    const queueNames = queueDefinitions.map((definition) => definition.name);
+    const jobNames = jobDefinitions.map((definition) => definition.name);
+
+    expect(queueNames).toContain('push-broadcast');
+
+    const broadcast = queueDefinitions.find((definition) => definition.name === 'push-broadcast');
+
+    expect(typeof broadcast.handler).toBe('function');
+
+    for (const name of queueNames) {
+      expect(jobNames).not.toContain(name);
+    }
   });
 });
 
