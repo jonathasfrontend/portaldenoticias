@@ -73,6 +73,13 @@ function startQueue() {
   return startingPromise;
 }
 
+async function enqueue(queueName, data, options = {}) {
+  const boss = await startQueue();
+  await boss.createQueue(queueName); // idempotente
+
+  return boss.send(queueName, data, { ...JOB_RETRY, ...options });
+}
+
 async function stopQueue() {
   if (!bossInstance) {
     return;
@@ -87,5 +94,5 @@ async function stopQueue() {
   logger.info({ message: 'Fila pg-boss parada.' });
 }
 
-export { JOB_RETRY, getConnectionConfig, startQueue, stopQueue };
-export default Object.freeze({ JOB_RETRY, getConnectionConfig, startQueue, stopQueue });
+export { JOB_RETRY, enqueue, getConnectionConfig, startQueue, stopQueue };
+export default Object.freeze({ JOB_RETRY, enqueue, getConnectionConfig, startQueue, stopQueue });

@@ -1,5 +1,5 @@
 import database from 'infra/database.js';
-import { JOB_RETRY, startQueue, stopQueue } from 'infra/queue.js';
+import { enqueue, JOB_RETRY, startQueue, stopQueue } from 'infra/queue.js';
 
 // Fase 3, Item 1 — critérios de aceite da fila: o job sobrevive ao restart do
 // processo (estado no Postgres) e o retry fica registrado no job. O teste usa
@@ -58,4 +58,24 @@ describe('fila pg-boss', () => {
     expect(job.id).toBe(jobId);
     expect(job.data).toStrictEqual(payload);
   }, 30_000);
+});
+
+describe('enqueue (jobs sob demanda)', () => {
+  test('cria fila se não existir e envia com retry padrão', async () => {
+    const queueName = 'test-queue-enqueue';
+    const jobId = await enqueue(queueName, { hello: 'world' });
+
+    expect(jobId).toBeTruthy();
+
+    const stored = await database.query({
+      text: 'SELECT retry_limit, retry_backoff, state FROM pgboss.job WHERE id = $1;',
+      values: [jobId],
+    });
+
+    expect(stored.rows[0]).toMatchObject({
+      retry_limit: JOB_RETRY.retryLimit,
+      retry_backoff: true,
+      state: 'created',
+    });
+  });
 });
