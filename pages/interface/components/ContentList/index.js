@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import useSWR from 'swr';
 
 import {
@@ -198,24 +198,20 @@ function RenderItem({ contentObject, abTitlePercent, children: adsAfterItem }) {
 }
 
 function ContentTitleLink({ contentObject, abTitlePercent }) {
-  const [title, setTitle] = useState(contentObject.title);
-
-  useEffect(() => {
-    setTitle(contentObject.title);
-
+  // Valor derivado: sem useState/useEffect, o título correto está no primeiro
+  // render (PERF-006). Com percent 0 o controle é mantido e nada troca.
+  const picked = useMemo(() => {
     if (!abTitlePercent || !contentObject.variant) {
-      return;
+      return { title: contentObject.title, variant: 'A' };
     }
 
-    const picked = titleVariant.getTitle({
+    return titleVariant.getTitle({
       contentId: contentObject.id,
       controlTitle: contentObject.title,
       variantTitle: contentObject.variant,
-      userAgent: window.navigator?.userAgent,
+      userAgent: typeof window === 'undefined' ? undefined : window.navigator?.userAgent,
       percent: abTitlePercent,
     });
-
-    setTitle(picked.title);
   }, [abTitlePercent, contentObject.id, contentObject.title, contentObject.variant]);
 
   function handleClick() {
@@ -238,7 +234,7 @@ function ContentTitleLink({ contentObject, abTitlePercent }) {
       sx={{ wordWrap: 'break-word' }}
       href={`/${contentObject.owner_username}/${contentObject.slug}`}
       onClick={handleClick}>
-      {title}
+      {picked.title}
     </Link>
   );
 }
