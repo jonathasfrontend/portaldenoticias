@@ -121,6 +121,51 @@ async function findAll(options = {}) {
   return results.rows;
 }
 
+export const SEND_BATCH_SIZE = 100;
+export const SEND_CONCURRENCY = 10;
+
+export async function runWithConcurrency(items, concurrency, worker) {
+  const results = new Array(items.length);
+  let nextIndex = 0;
+
+  async function runner() {
+    while (nextIndex < items.length) {
+      const index = nextIndex;
+      nextIndex += 1;
+      results[index] = await worker(items[index]);
+    }
+  }
+
+  // allSettled: nenhuma falha de worker derruba o lote (falha individual já é
+  // tratada dentro do worker; isto é a segunda barreira).
+  await Promise.allSettled(Array.from({ length: Math.min(concurrency, items.length) }, runner));
+
+  return results;
+}
+
+async function sendOne(subscription, payload, options) {
+  try {
+    await webpushSendNotification(
+      {
+        endpoint: subscription.endpoint,
+        keys: {
+          p256dh: subscription.p256dh,
+          auth: subscription.auth,
+        },
+      },
+      JSON.stringify(payload),
+    );
+
+    return 'sent';
+  } catch (error) {
+    if (error.statusCode === 404 || error.statusCode === 410) {
+      await removeExpiredSubscription(subscription.endpoint, options);
+    }
+
+    return 'failed';
+  }
+}
+
 async function sendToAll(payload, options = {}) {
   if (!configureVapid()) {
     return { sent: 0, failed: 0, skipped: 'vapid-not-configured' };
@@ -131,25 +176,17 @@ async function sendToAll(payload, options = {}) {
   let sent = 0;
   let failed = 0;
 
-  for (const subscription of subscriptionsFound) {
-    try {
-      await webpushSendNotification(
-        {
-          endpoint: subscription.endpoint,
-          keys: {
-            p256dh: subscription.p256dh,
-            auth: subscription.auth,
-          },
-        },
-        JSON.stringify(payload),
-      );
+  for (let index = 0; index < subscriptionsFound.length; index += SEND_BATCH_SIZE) {
+    const batch = subscriptionsFound.slice(index, index + SEND_BATCH_SIZE);
+    const outcomes = await runWithConcurrency(batch, SEND_CONCURRENCY, (subscription) =>
+      sendOne(subscription, payload, options),
+    );
 
-      sent++;
-    } catch (error) {
-      failed++;
-
-      if (error.statusCode === 404 || error.statusCode === 410) {
-        await removeExpiredSubscription(subscription.endpoint, options);
+    for (const outcome of outcomes) {
+      if (outcome === 'sent') {
+        sent++;
+      } else {
+        failed++;
       }
     }
   }
@@ -175,4 +212,7 @@ export default Object.freeze({
   removeByEndpoint,
   findAll,
   sendToAll,
+  runWithConcurrency,
+  SEND_BATCH_SIZE,
+  SEND_CONCURRENCY,
 });

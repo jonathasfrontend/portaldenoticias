@@ -1,10 +1,10 @@
 import { createRouter } from 'next-connect';
 
+import { enqueue } from 'infra/queue.js';
 import authentication from 'models/authentication.js';
 import authorization from 'models/authorization.js';
 import cacheControl from 'models/cache-control';
 import controller from 'models/controller.js';
-import pushSubscription from 'models/push-subscription.js';
 import validator from 'models/validator.js';
 
 export default createRouter()
@@ -28,11 +28,11 @@ function postValidationHandler(request, response, next) {
 }
 
 async function postHandler(request, response) {
-  const result = await pushSubscription.sendToAll({
+  const jobId = await enqueue('push-broadcast', {
     title: request.body.title,
     body: request.body.body,
     url: request.body.push_url,
   });
 
-  return response.status(200).json(result);
+  return response.status(202).json({ queued: true, job_id: jobId });
 }
