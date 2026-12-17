@@ -40,7 +40,7 @@ export default function HeroCard({ title, href, imageUrl, imageAlt, caption, cre
           sx={{
             display: 'block',
             width: '100%',
-            maxHeight: '480px',
+            aspectRatio: '16 / 9',
             objectFit: 'cover',
             borderRadius: '6px',
             backgroundColor: 'canvas.subtle',

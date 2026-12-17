@@ -54,4 +54,15 @@ describe('HeroCard', () => {
     expect(container.querySelector('a')).toBeNull();
     expect(container.textContent).toBe('Só título');
   });
+
+  it('reserva proporção 16/9 via CSS (sem CLS na imagem externa)', () => {
+    const { container } = render(<HeroCard imageUrl="https://example.com/foto.jpg" />);
+
+    const hasAspectRatio = Array.from(document.querySelectorAll('style')).some((style) =>
+      style.textContent.includes('aspect-ratio'),
+    );
+
+    expect(container.querySelector('img')).toBeTruthy();
+    expect(hasAspectRatio).toBe(true);
+  });
 });
