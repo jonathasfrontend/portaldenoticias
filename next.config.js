@@ -1,8 +1,14 @@
 /**
- * CSP estática (sem nonce): 24 páginas deste projeto são pré-renderizadas via
- * getStaticProps e um nonce precisa ser único por requisição — incompatível com
- * HTML estático. 'unsafe-inline' em script-src é o custo consciente dessa
- * restrição; 'unsafe-eval' fica restrito ao desenvolvimento.
+ * CSP estática (sem nonce): as páginas pré-renderizadas via getStaticProps
+ * (53 arquivos .html medidos no build de 2026-12-17, base e1d78e3) não aceitam
+ * nonce por requisição — incompatível com HTML estático. Varredura do HTML
+ * gerado (.next/server/pages): exatamente 1 script inline executável por
+ * página, byte a byte idêntico nas 53 páginas — o script de tema `id="theme"`
+ * (147 bytes, sem src). Por isso 'unsafe-inline' saiu de script-src e entrou o
+ * hash do bloco fixo; 'style-src' mantém 'unsafe-inline' (styled-components
+ * injeta <style> em runtime); 'unsafe-eval' fica restrito ao desenvolvimento.
+ * Único outro script inline do projeto é o JSON-LD
+ * (type="application/ld+json"), que não é executável e não dispara CSP.
  */
 function buildContentSecurityPolicy() {
   const isDevelopment = process.env.NODE_ENV === 'development';
@@ -19,7 +25,9 @@ function buildContentSecurityPolicy() {
     'form-action': ["'self'"],
     'script-src': [
       "'self'",
-      "'unsafe-inline'",
+      // Hash do único script inline executável do HTML pré-renderizado
+      // (`id="theme"`), idêntico nas 53 páginas estáticas — ver topo.
+      "'sha256-h/PPCPPASPVslHinUU3xFBRUW5qjomjYbI1elnNfpRM='",
       ...(isDevelopment ? ["'unsafe-eval'"] : []),
       'https://challenges.cloudflare.com',
       'https://cse.google.com',
