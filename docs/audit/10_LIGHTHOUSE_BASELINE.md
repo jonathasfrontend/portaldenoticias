@@ -1,6 +1,10 @@
 # 10 — Baseline de Lighthouse
 
-## Pós-P3 — Bloco 2 (medição atual)
+> **Status no P3 — Bloco 3 (docs):** esta etapa não rodou Lighthouse. Os números finais do gate
+> do P3 (nova medição via `npm run lighthouse` na Task 6 de fechamento) serão registrados aqui.
+> A referência vigente segue sendo a medição do Bloco 2 abaixo.
+
+## Pós-P3 — Bloco 2 (última medição executada)
 
 - **Data da medição:** 2026-12-18T01:56:42.473Z (horário local: 17/12/2026, 22:56:42)
 - **Build:** git `a2995ef` (branch `fase-2`), build de produção servido por `next start`
