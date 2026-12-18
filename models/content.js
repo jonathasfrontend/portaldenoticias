@@ -8,6 +8,7 @@ import authorization from 'models/authorization.js';
 import balance from 'models/balance.js';
 import pagination from 'models/pagination.js';
 import prestige from 'models/prestige';
+import ranking from 'models/ranking.js';
 import revision from 'models/revision.js';
 import section from 'models/section.js';
 import user from 'models/user.js';
@@ -264,7 +265,7 @@ async function findWithStrategy(options = {}) {
     if (options.strategy === 'relevant_global') {
       results.rows = contentList;
     } else {
-      results.rows = rankContentListByRelevance(contentList);
+      results.rows = ranking.rankContentListByRelevance(contentList);
     }
 
     values.total_rows = results.rows[0]?.total_rows;
@@ -1256,7 +1257,7 @@ async function findTree(options = {}) {
       }
 
       if (node.children) {
-        node.children = rankContentListByRelevance(node.children);
+        node.children = ranking.rankContentListByRelevance(node.children);
         node.children.forEach((child) => {
           count += recursiveInjectChildrenDeepCount(child);
         });
@@ -1276,44 +1277,6 @@ function whereOwnerUsername($n) {
       LOWER(username) = LOWER(${$n})
     LIMIT 1)
   `;
-}
-
-function rankContentListByRelevance(contentList) {
-  const rankedContentList = contentList.map(injectScoreProperty).sort(sortByScore);
-
-  return rankedContentList;
-
-  function injectScoreProperty(contentObject) {
-    return {
-      ...contentObject,
-      score: getContentScore(contentObject),
-    };
-  }
-
-  function sortByScore(first, second) {
-    return second.score - first.score;
-  }
-}
-
-// Inspired by:
-// https://medium.com/hacking-and-gonzo/how-hacker-news-ranking-algorithm-works-1d9b0cf2c08d
-// https://medium.com/hacking-and-gonzo/how-reddit-ranking-algorithms-work-ef111e33d0d9
-const ageBaseInMilliseconds = 1000 * 60 * 60 * 6; // 6 hours
-const boostPeriodInMilliseconds = 1000 * 60 * 10; // 10 minutes
-const offset = 0.5;
-
-function getContentScore(contentObject) {
-  if (contentObject.status !== 'published') {
-    return -10;
-  }
-
-  const tabcoins = contentObject.tabcoins;
-  const ageInMilliseconds = Date.now() - new Date(contentObject.published_at);
-  const initialBoost = ageInMilliseconds < boostPeriodInMilliseconds ? 3 : 1;
-  const gravity = Math.exp(-ageInMilliseconds / ageBaseInMilliseconds);
-  const score = (tabcoins - offset) * initialBoost;
-  const finalScore = tabcoins > 0 ? score * (1 + gravity) : score * (1 - gravity);
-  return finalScore;
 }
 
 // Fidelidade ao TRD da Fase 1 (`05-fase-1-redacao.md` item 2):
