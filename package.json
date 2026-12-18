@@ -50,6 +50,8 @@
     "@tabnews/config": "0.6.0",
     "@testing-library/dom": "10.4.0",
     "@testing-library/react": "16.3.0",
+    "@types/node": "26.6.12",
+    "@types/react": "18.3.33",
     "axe-core": "^4.14.1",
     "chrome-launcher": "^1.2.3",
     "concurrently": "9.1.2",
@@ -62,6 +64,7 @@
     "lint-staged": "16.0.0",
     "react-email": "4.0.15",
     "set-cookie-parser": "2.7.1",
+    "typescript": "5.8.3",
     "uuid": "9.0.1"
   },
   "scripts": {
@@ -84,6 +87,7 @@
     "postconcurrently": "npm run services:stop",
     "test": "npm run concurrently -- --hide next -- run",
     "test:watch": "vitest watch",
+    "typecheck": "tsc --noEmit",
     "test:watch:services": "npm run concurrently -- -- watch",
     "lint": "npm run lint:eslint && npm run lint:prettier",
     "lint:eslint": "eslint . --max-warnings 0",

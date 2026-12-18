@@ -59,8 +59,10 @@ async function getHandler(request, response) {
 
   const statuses = request.query.status ? [request.query.status] : [...EDITORIAL_QUEUE_STATUSES];
 
+  /** @type {import('models/contracts/editorial.js').EditorialContentList} */
   const editorialContents = await editorial.findEditorialQueue(statuses);
 
+  /** @type {import('models/contracts/editorial.js').EditorialContentList} */
   const secureOutputValues = authorization.filterOutput(userTryingToGet, 'read:content:list', editorialContents);
 
   return response.status(200).json(secureOutputValues);

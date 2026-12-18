@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "jsx": "preserve",
+    "baseUrl": ".",
+    "types": [],
+    "paths": {
+      "@/*": ["pages/interface/components/*"]
+    }
+  },
+  "include": [
+    "models/contracts/editorial.js",
+    "pages/api/v1/editorial/contents/index.public.js",
+    "pages/interface/components/EditorialPanel/index.js"
+  ]
+}

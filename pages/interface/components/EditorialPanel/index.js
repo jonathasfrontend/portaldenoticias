@@ -1,19 +1,27 @@
+// @ts-check
+
 import { useState } from 'react';
 import useSWR from 'swr';
 
 import { Box, Button, Flash, Heading, Link, SegmentedControl, Text, Viewer } from '@/TabNewsUI';
 import { createErrorMessage, useUser } from 'pages/interface';
 
+/** @typedef {import('models/contracts/editorial.js').EditorialContent} EditorialContent */
+/** @typedef {import('models/contracts/editorial.js').EditorialContentList} EditorialContentList */
+/** @typedef {{ id: string, created_at: string, editor_username: string }} Revision */
+/** @typedef {'in_review'|'scheduled'|'published'} PanelTab */
+
 // Abas do painel. Cada aba consome a fila editorial com o status próprio:
 // a API devolve por padrão `draft/in_review/scheduled` e aceita
 // `?status=published` para a aba de publicadas (BUG-006).
+/** @type {Record<string, string>} */
 const QUEUE_LABELS = {
   in_review: 'Revisão',
   scheduled: 'Agendadas',
   published: 'Publicadas',
 };
 
-const TAB_KEYS = Object.keys(QUEUE_LABELS);
+const TAB_KEYS = /** @type {PanelTab[]} */ (Object.keys(QUEUE_LABELS));
 
 const KIND_LABELS = {
   news: 'Notícia',
@@ -24,6 +32,7 @@ const KIND_LABELS = {
 
 const BODY_EXCERPT_LENGTH = 280;
 
+/** @param {string} value */
 function formatDateTime(value) {
   const date = new Date(value);
 
@@ -34,6 +43,7 @@ function formatDateTime(value) {
   return date.toLocaleString('pt-BR');
 }
 
+/** @param {string} value @param {number} [maxLength] */
 function excerpt(value, maxLength = BODY_EXCERPT_LENGTH) {
   if (typeof value !== 'string') {
     return '';
@@ -48,14 +58,16 @@ function excerpt(value, maxLength = BODY_EXCERPT_LENGTH) {
 }
 
 export default function EditorialPanel() {
-  const { user, isLoading: userLoading } = useUser();
-  const [activeTab, setActiveTab] = useState('in_review');
-  const [message, setMessage] = useState(null);
-  const [busyId, setBusyId] = useState(null);
+  const { user, isLoading: userLoading } = /** @type {{ user: { features: string[] } | null, isLoading: boolean }} */ (
+    useUser()
+  );
+  const [activeTab, setActiveTab] = useState(/** @type {PanelTab} */ ('in_review'));
+  const [message, setMessage] = useState(/** @type {{ variant: string, text: string } | null} */ (null));
+  const [busyId, setBusyId] = useState(/** @type {string | null} */ (null));
   // P1.1 — revisão real: corpo completo + histórico por item, sob demanda.
-  const [expandedId, setExpandedId] = useState(null);
-  const [revisionsById, setRevisionsById] = useState({});
-  const [revisionsLoadingId, setRevisionsLoadingId] = useState(null);
+  const [expandedId, setExpandedId] = useState(/** @type {string | null} */ (null));
+  const [revisionsById, setRevisionsById] = useState(/** @type {Record<string, Revision[]>} */ ({}));
+  const [revisionsLoadingId, setRevisionsLoadingId] = useState(/** @type {string | null} */ (null));
 
   // Fila de trabalho (padrão da API) e lista de publicadas (consulta própria).
   const {
@@ -82,7 +94,12 @@ export default function EditorialPanel() {
     revalidateOnFocus: false,
   });
 
-  const sectionsById = new Map((sectionsData?.body ?? []).map((section) => [section.id, section]));
+  const sectionsById = new Map(
+    (sectionsData?.body ?? []).map(
+      (/** @type {{ id: string, name: string }} */ section) =>
+        /** @type {[string, { id: string, name: string }]} */ ([section.id, section]),
+    ),
+  );
 
   const canReview = user?.features?.includes('review:content');
   const canPublish = user?.features?.includes('publish:content');
@@ -90,15 +107,28 @@ export default function EditorialPanel() {
   const activeError = activeTab === 'published' ? publishedError : queueError;
   const activeIsLoading = activeTab === 'published' ? publishedLoading : queueLoading;
 
+  /** @type {EditorialContentList} */
+  const queueContents = queue?.body ?? [];
+  /** @type {EditorialContentList} */
+  const publishedContents = publishedQueue?.body ?? [];
+
   const contentsByStatus = {
-    in_review: (queue?.body ?? [])
+    in_review: queueContents
       .filter((contentObject) => contentObject.status === 'in_review')
-      .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)),
-    scheduled: (queue?.body ?? [])
+      .sort((a, b) => /** @type {any} */ (new Date(b.updated_at)) - /** @type {any} */ (new Date(a.updated_at))),
+    scheduled: queueContents
       .filter((contentObject) => contentObject.status === 'scheduled')
-      .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at)),
-    published: (publishedQueue?.body ?? [])
-      .sort((a, b) => new Date(b.published_at) - new Date(a.published_at))
+      .sort(
+        (a, b) =>
+          /** @type {any} */ (new Date(/** @type {any} */ (a.scheduled_at))) -
+          /** @type {any} */ (new Date(/** @type {any} */ (b.scheduled_at))),
+      ),
+    published: publishedContents
+      .sort(
+        (a, b) =>
+          /** @type {any} */ (new Date(/** @type {any} */ (b.published_at))) -
+          /** @type {any} */ (new Date(/** @type {any} */ (a.published_at))),
+      )
       .slice(0, 20),
   };
 
@@ -108,6 +138,7 @@ export default function EditorialPanel() {
     published: contentsByStatus.published.length,
   };
 
+  /** @param {EditorialContent} contentObject */
   async function handleToggleBody(contentObject) {
     if (expandedId === contentObject.id) {
       setExpandedId(null);
@@ -136,6 +167,7 @@ export default function EditorialPanel() {
     }
   }
 
+  /** @param {EditorialContent} contentObject @param {string} status */
   async function handleAction(contentObject, status) {
     setMessage(null);
     setBusyId(contentObject.id);
@@ -178,7 +210,7 @@ export default function EditorialPanel() {
     return <Flash variant="warning">Faça login para acessar o painel editorial.</Flash>;
   }
 
-  const hasEditorialFeature = user.features.some((feature) =>
+  const hasEditorialFeature = user.features.some((/** @type {string} */ feature) =>
     ['create:content:news', 'review:content', 'publish:content'].includes(feature),
   );
 
