@@ -3,8 +3,8 @@ import { createRouter } from 'next-connect';
 import { assertCronSecret } from 'infra/jobs.js';
 import { revalidateContentPaths } from 'infra/revalidation.js';
 import cacheControl from 'models/cache-control';
-import content from 'models/content.js';
 import controller from 'models/controller.js';
+import editorial from 'models/editorial.js';
 import user from 'models/user.js';
 
 export default createRouter()
@@ -18,7 +18,7 @@ export default createRouter()
 async function getHandler(request, response) {
   assertCronSecret(request);
 
-  const publishedContents = await content.publishScheduled();
+  const publishedContents = await editorial.publishScheduled();
 
   // Matérias que acabaram de sair do agendado entram na CDN na hora, com o
   // mesmo hook do PATCH/POST (P1.4). Falha de revalidação não derruba o job.

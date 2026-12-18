@@ -1,6 +1,6 @@
 import healthCheck from 'jobs/health-check.js';
 import ingestFeeds from 'jobs/ingest-feeds.js';
-import content from 'models/content.js';
+import editorial from 'models/editorial.js';
 import pushSubscription from 'models/push-subscription.js';
 import subscription from 'models/subscription.js';
 
@@ -17,7 +17,7 @@ const jobDefinitions = [
     cron: process.env.PUBLISH_SCHEDULED_CRON ?? '* * * * *',
     tz: timezone,
     handler: () => {
-      return content.publishScheduled().then((publishedContentIds) => ({ published: publishedContentIds }));
+      return editorial.publishScheduled().then((publishedContentIds) => ({ published: publishedContentIds }));
     },
   },
   {

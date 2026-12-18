@@ -8,6 +8,7 @@ import authorization from 'models/authorization.js';
 import cacheControl from 'models/cache-control';
 import content from 'models/content.js';
 import controller from 'models/controller.js';
+import editorial from 'models/editorial.js';
 import entitlement from 'models/entitlement.js';
 import event from 'models/event.js';
 import validator from 'models/validator.js';
@@ -172,7 +173,7 @@ async function patchHandler(request, response) {
     contentToBeUpdated,
   );
 
-  content.validateStatusTransition(contentToBeUpdated, filteredBodyValues, userTryingToPatch);
+  editorial.validateStatusTransition(contentToBeUpdated, filteredBodyValues, userTryingToPatch);
 
   const transaction = await database.transaction();
 

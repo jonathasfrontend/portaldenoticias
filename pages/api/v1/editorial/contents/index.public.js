@@ -1,11 +1,12 @@
 import { createRouter } from 'next-connect';
 
+import { EDITORIAL_PANEL_STATUSES, EDITORIAL_QUEUE_STATUSES } from 'constants/content-status.js';
 import { ForbiddenError, UnprocessableEntityError } from 'errors';
 import authentication from 'models/authentication.js';
 import authorization from 'models/authorization.js';
 import cacheControl from 'models/cache-control';
-import content from 'models/content.js';
 import controller from 'models/controller.js';
+import editorial from 'models/editorial.js';
 import validator from 'models/validator.js';
 
 export default createRouter()
@@ -39,7 +40,7 @@ function getValidationHandler(request, response, next) {
 
   // O validador global de status aceita também `deleted`/`firewall`, que não
   // pertencem à fila editorial (BUG-030). O whitelist abaixo delimita a rota.
-  if (cleanValues.status && !['draft', 'in_review', 'scheduled', 'published'].includes(cleanValues.status)) {
+  if (cleanValues.status && !EDITORIAL_PANEL_STATUSES.includes(cleanValues.status)) {
     throw new UnprocessableEntityError({
       message: `"${cleanValues.status}" não é um status da fila editorial.`,
       action: 'Utilize draft, in_review, scheduled ou published.',
@@ -56,9 +57,9 @@ function getValidationHandler(request, response, next) {
 async function getHandler(request, response) {
   const userTryingToGet = request.context.user;
 
-  const statuses = request.query.status ? [request.query.status] : ['draft', 'in_review', 'scheduled'];
+  const statuses = request.query.status ? [request.query.status] : [...EDITORIAL_QUEUE_STATUSES];
 
-  const editorialContents = await content.findEditorialQueue(statuses);
+  const editorialContents = await editorial.findEditorialQueue(statuses);
 
   const secureOutputValues = authorization.filterOutput(userTryingToGet, 'read:content:list', editorialContents);
 
