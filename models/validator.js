@@ -1,6 +1,7 @@
 import { trimEnd, trimStart } from '@tabnews/helpers';
 import Joi from 'joi';
 
+import { CONTENT_STATUSES } from 'constants/content-status.js';
 import { ValidationError } from 'errors';
 import webserver from 'infra/webserver';
 import removeMarkdown from 'models/remove-markdown';
@@ -338,7 +339,7 @@ const schemas = {
     return Joi.object({
       status: Joi.string()
         .trim()
-        .valid('draft', 'in_review', 'scheduled', 'published', 'corrected', 'deleted', 'firewall')
+        .valid(...CONTENT_STATUSES)
         .when('$required.status', { is: 'required', then: Joi.required(), otherwise: Joi.optional() }),
     });
   },
