@@ -83,42 +83,44 @@ Navegador ──► Next.js 15.3.2 (React 18.3.1 + SWR)
 > `infra/migrations/` (até `1766000000015_add_totp_recovery_codes.js`). O que antes era
 > "alvo" das fases 0A–3 agora é real; o que segue futuro está marcado. A fonte de verdade
 > são as migrations — conferência re-executável com `docker exec postgres-dev psql -U postgres -d postgres_dev`.
+> A 28ª tabela, `pgmigrations`, é bookkeeping do `node-pg-migrate` e fica fora do schema de aplicação.
 
 ### 3.1 Tabelas legadas (pré-fases)
 
 Base herdada do TabNews, sem mudança estrutural nas fases 0A–3:
 
-| Tabela                                                   | Migração de origem                                                                       | Nota                                 |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------ |
-| `users`                                                  | `1632278997051` (+ `1662663951003`, `1688768453152`, `1693859094620`)                    | `features TEXT[]` carrega permissões |
-| `activate_account_tokens`                                | `1643395493467` (+ `1742688128056` coluna `email`)                                       |                                      |
-| `sessions`                                               | `1643506329419`                                                                          |                                      |
-| `contents` (base)                                        | `1649621949432` (+ `1654104499933` `deleted_at`, `1684412419408` `path`)                 | colunas editoriais na §3.2           |
-| `reset_password_tokens`                                  | `1653426303599`                                                                          |                                      |
-| `events`                                                 | `1654703651489`                                                                          | firewall (ADR de moderação)          |
-| `email_confirmation_tokens`                              | `1662569439391`                                                                          |                                      |
-| `content_tabcoin_operations` / `user_tabcoin_operations` | `1711833444337` (`balance_operations` de `1655868441752` foi dropada em `1712744727715`) | TabCoins de conteúdo/usuário         |
-| `ad_tabcash_operations`                                  | `1721243449839` (enums `ad_balance_type_enum`, `originator_type_enum`)                   | anúncios                             |
+| Tabela                                                   | Migração de origem                                                                       | Nota                                                   |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `users`                                                  | `1632278997051` (+ `1662663951003`, `1688768453152`, `1693859094620`)                    | `features TEXT[]` carrega permissões                   |
+| `activate_account_tokens`                                | `1643395493467` (+ `1742688128056` coluna `email`)                                       |                                                        |
+| `sessions`                                               | `1643506329419`                                                                          |                                                        |
+| `contents` (base)                                        | `1649621949432` (+ `1654104499933` `deleted_at`, `1684412419408` `path`)                 | colunas editoriais na §3.2                             |
+| `reset_password_tokens`                                  | `1653426303599`                                                                          |                                                        |
+| `events`                                                 | `1654703651489`                                                                          | firewall (ADR de moderação)                            |
+| `email_confirmation_tokens`                              | `1662569439391`                                                                          |                                                        |
+| `content_tabcoin_operations` / `user_tabcoin_operations` | `1711833444337` (`balance_operations` de `1655868441752` foi dropada em `1712744727715`) | TabCoins de conteúdo/usuário                           |
+| `user_tabcash_operations`                                | `1711833444337`                                                                          | TabCash de usuário (monetização — `models/balance.js`) |
+| `ad_tabcash_operations`                                  | `1721243449839` (enums `ad_balance_type_enum`, `originator_type_enum`)                   | anúncios                                               |
 
 ### 3.2 `contents` — colunas editoriais (vigentes)
 
-| Coluna               | Tipo                                    | Migração        | Nota                                                                                    |
-| -------------------- | --------------------------------------- | --------------- | --------------------------------------------------------------------------------------- |
-| `section_id`         | `UUID REFERENCES sections(id) SET NULL` | `1765000000000` | editoria                                                                                |
-| `kind`               | `TEXT` (check)                          | `1765000000001` | gênero: `news`, `analysis`, `opinion`, `tutorial`                                       |
-| `hero_image_url`     | `TEXT`                                  | `1765000000002` | **URL externa `http`/`https`.** Não é FK — não existe tabela de mídia (ver ADR-3)       |
-| `hero_image_alt`     | `TEXT`                                  | `1765000000002` | obrigatório quando há capa (check `contents_hero_image_alt_required`)                   |
-| `caption`            | `TEXT`                                  | `1765000000002` | legenda da imagem                                                                       |
-| `credit`             | `TEXT`                                  | `1765000000002` | crédito fotográfico                                                                     |
-| `subtitle`           | `TEXT`                                  | `1765000000002` | linha fina                                                                              |
-| `summary`            | `TEXT`                                  | `1765000000002` | resumo para listagem                                                                    |
-| `scheduled_at`       | `TIMESTAMPTZ`                           | `1766000000001` | agendamento (índice parcial `contents_scheduled_at_idx`)                                |
-| `editorial_priority` | `INTEGER DEFAULT 0`                     | `1766000000002` | ordenação manual na capa                                                                |
-| `is_breaking`        | `BOOLEAN NOT NULL DEFAULT false`        | `1766000000003` | plantão (índice parcial em publicado)                                                   |
-| `search_tsv`         | `tsvector` gerada                       | `1766000000007` | `to_tsvector('portuguese', title \|\| ' ' \|\| body)` + `pg_trgm`/`unaccent`; ver ADR-5 |
-| `embed_url`          | `TEXT`                                  | `1766000000010` | vídeo/podcast externo (sem hospedagem de mídia)                                         |
-| `variant`            | `TEXT`                                  | `1766000000010` | título alternativo do teste A/B (`AB_TITLE_PERCENT`)                                    |
-| `is_live`            | `BOOLEAN NOT NULL DEFAULT false`        | `1766000000013` | live blog (P2.2)                                                                        |
+| Coluna               | Tipo                                    | Migração        | Nota                                                                                                              |
+| -------------------- | --------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `section_id`         | `UUID REFERENCES sections(id) SET NULL` | `1765000000000` | editoria                                                                                                          |
+| `kind`               | `TEXT` (check)                          | `1765000000001` | gênero: `news`, `analysis`, `opinion`, `tutorial`                                                                 |
+| `hero_image_url`     | `TEXT`                                  | `1765000000002` | **URL externa `http`/`https`.** Não é FK — não existe tabela de mídia (ver ADR-3)                                 |
+| `hero_image_alt`     | `TEXT`                                  | `1765000000002` | obrigatório quando há capa (check `contents_hero_image_alt_required`)                                             |
+| `caption`            | `TEXT`                                  | `1765000000002` | legenda da imagem                                                                                                 |
+| `credit`             | `TEXT`                                  | `1765000000002` | crédito fotográfico                                                                                               |
+| `subtitle`           | `TEXT`                                  | `1765000000002` | linha fina                                                                                                        |
+| `summary`            | `TEXT`                                  | `1765000000002` | resumo para listagem                                                                                              |
+| `scheduled_at`       | `TIMESTAMPTZ`                           | `1766000000001` | agendamento (índice parcial `contents_scheduled_at_idx`)                                                          |
+| `editorial_priority` | `INTEGER DEFAULT 0`                     | `1766000000002` | ordenação manual na capa                                                                                          |
+| `is_breaking`        | `BOOLEAN NOT NULL DEFAULT false`        | `1766000000003` | plantão (índice parcial em publicado)                                                                             |
+| `search_tsv`         | `tsvector` gerada                       | `1766000000007` | `to_tsvector('portuguese', coalesce(title,'') \|\| ' ' \|\| coalesce(body,''))` + `pg_trgm`/`unaccent`; ver ADR-5 |
+| `embed_url`          | `TEXT`                                  | `1766000000010` | vídeo/podcast externo (sem hospedagem de mídia)                                                                   |
+| `variant`            | `TEXT`                                  | `1766000000010` | título alternativo do teste A/B (`AB_TITLE_PERCENT`)                                                              |
+| `is_live`            | `BOOLEAN NOT NULL DEFAULT false`        | `1766000000013` | live blog (P2.2)                                                                                                  |
 
 **`status`** — check vigente com os 7 valores, recriado em `1766000000001`:
 
