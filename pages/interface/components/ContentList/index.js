@@ -240,7 +240,7 @@ function ContentTitleLink({ contentObject, abTitlePercent }) {
 }
 
 function EndOfRelevant({ pagination, paginationBasePath }) {
-  if (paginationBasePath == '/pagina' && !pagination.nextPage) {
+  if (paginationBasePath == '/pagina' && !pagination?.nextPage) {
     return (
       <Box key="end-of-relevant" sx={{ gridColumnStart: 2 }}>
         <Link sx={{ wordWrap: 'break-word' }} href={'/recentes/pagina/1'}>

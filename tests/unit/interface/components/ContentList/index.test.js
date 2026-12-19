@@ -34,8 +34,13 @@ describe('ContentList — título A/B derivado', () => {
     mocks.abTitlePercent = 0;
   });
 
-  // `paginationBasePath` fora de '/pagina': o guard de fim de relevantes lê
-  // `pagination.nextPage` sem checar `pagination` (fora do escopo aqui).
+  // Em '/pagina' sem `pagination` (ex.: render de estado inicial), o guard de
+  // fim de relevantes não pode estourar ao ler `nextPage`.
+  it('sem paginação em /pagina não quebra e mostra o aviso de fim dos relevantes', () => {
+    render(<ContentList contentList={buildList()} paginationBasePath="/pagina" />);
+
+    expect(screen.getByText('Fim dos conteúdos relevantes mais atuais')).toBeTruthy();
+  });
   it('com percent 0 renderiza o título controle imediatamente (zero troca)', () => {
     render(<ContentList contentList={buildList()} paginationBasePath="/recentes" />);
 
