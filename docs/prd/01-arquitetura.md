@@ -39,40 +39,42 @@ Navegador ──► Next.js 15.3.2 (React 18.3.1 + SWR)
 
 ## 2. Superfície da API
 
-28 rotas em `pages/api/v1`. Todas sob `/api/v1`.
+**58 arquivos `.public.js` em `pages/api/v1`:** 56 rotas (`index.public.js`) + 2 respostas internas de rate limit (`_responses/rate-limit-reached*.public.js`). Todas sob `/api/v1`.
 
-| Grupo           | Endpoints                                                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Conteúdo        | `contents`, `contents/[username]`, `contents/[username]/[slug]`, `.../children`, `.../parent`, `.../root`, `.../tabcoins`, `.../thumbnail` |
-| Usuários        | `users`, `users/[username]`, `user`                                                                                                        |
-| Sessão / conta  | `sessions`, `activation`, `email-confirmation`, `recovery`                                                                                 |
-| Moderação       | `events/firewall/[id]`, `moderations/review_firewall/[id]`                                                                                 |
-| Observabilidade | `status`, `status/votes`, `migrations`                                                                                                     |
-| Analítica       | `analytics/root-content-published`, `analytics/child-content-published`, `analytics/users-created`                                         |
-| Monetização     | `sponsored-beta`                                                                                                                           |
-| Distribuição    | `contents/rss`                                                                                                                             |
+| Grupo           | Endpoints                                                                                                                                                                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Conteúdo        | `contents`, `contents/[username]`, `contents/[username]/[slug]`, `.../children`, `.../corrections`, `.../full`, `.../live`, `.../parent`, `.../revisions`, `.../root`, `.../tabcoins`, `.../tags`, `.../thumbnail`, `contents/rss` |
+| Usuários        | `users`, `users/[username]`, `users/[username]/roles`, `user`, `users/me/totp`, `users/me/totp/setup`, `users/me/totp/enable`, `users/me/totp/verify`, `users/me/totp/disable`                                                     |
+| Sessão / conta  | `sessions`, `activation`, `email-confirmation`, `recovery`                                                                                                                                                                         |
+| Editorial       | `editorial/contents`, `search`, `feed`, `follows`, `home-slots`, `sections`, `sections/[id]`, `tags`, `subscriptions`, `sponsored-beta`                                                                                            |
+| Moderação       | `events/firewall/[id]`, `moderations/review_firewall/[id]`                                                                                                                                                                         |
+| Observabilidade | `status`, `status/votes`, `migrations`, `configuration`, `robots`, `sitemap`                                                                                                                                                       |
+| Analítica       | `analytics/root-content-published`, `analytics/child-content-published`, `analytics/users-created`, `analytics/editorial`                                                                                                          |
+| Billing         | `billing/checkout`, `billing/entitlements`, `billing/webhook`                                                                                                                                                                      |
+| Distribuição    | `push/subscriptions`, `push/send`, `jobs/publish-scheduled`, `jobs/newsletter-daily`                                                                                                                                               |
 
 **Endpoints novos por fase** (reconstruído dos TRDs 03–07; rotas novas seguem o padrão `.../index.public.js` — ver §6):
 
-| Fase | Endpoint                                                                                                       |
-| ---- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0A   | `POST /api/v1/users/me/totp/enable`, `POST /api/v1/users/me/totp/verify`, `POST /api/v1/users/me/totp/disable` |
-| 0B   | `POST                                                                                                          | GET /api/v1/contents/[username]/[slug]/corrections`· páginas`/editoria/[slug]`, `/tag/[slug]`, institucionais, `/sitemap.xml` |
-| 1    | `GET /api/v1/search` · `PATCH /api/v1/users/[username]/roles` · `GET                                           | PUT /api/v1/home-slots`·`POST                                                                                                 | GET /api/v1/contents/[username]/[slug]/live`·`POST | DELETE /api/v1/subscriptions`·`POST | PATCH | DELETE /api/v1/push/subscriptions`·`POST /api/v1/push/send`·`GET /api/v1/jobs/publish-scheduled`·`GET /api/v1/jobs/newsletter-daily`· páginas`/painel`, `/busca` |
-| 2    | `GET /api/v1/feed` · `POST                                                                                     | DELETE /api/v1/follows`·`POST /api/v1/billing/checkout`·`POST /api/v1/billing/webhook`·`GET /api/v1/analytics/editorial`      |
-| 3    | nenhum HTTP novo — rotas cron da Fase 1 migram para jobs `pg-boss`                                             |
+| Fase | Endpoint                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0A   | `POST /api/v1/users/me/totp/setup`, `GET /api/v1/users/me/totp`, `POST /api/v1/users/me/totp/enable`, `POST /api/v1/users/me/totp/verify`, `POST /api/v1/users/me/totp/disable`                                                                                                                                                                                                                                                  |
+| 0B   | `GET \| POST /api/v1/contents/[username]/[slug]/corrections` · páginas `/editoria/[slug]`, `/tag/[slug]`, institucionais, `/sitemap.xml`                                                                                                                                                                                                                                                                                         |
+| 1    | `GET /api/v1/search` · `PATCH /api/v1/users/[username]/roles` · `GET \| PUT \| DELETE /api/v1/home-slots` · `GET \| POST /api/v1/contents/[username]/[slug]/live` · `POST \| PATCH \| DELETE /api/v1/subscriptions` · `POST \| PATCH \| DELETE /api/v1/push/subscriptions` · `POST /api/v1/push/send` · `GET \| POST /api/v1/jobs/publish-scheduled` · `GET \| POST /api/v1/jobs/newsletter-daily` · páginas `/painel`, `/busca` |
+| 2    | `GET /api/v1/feed` · `POST \| DELETE /api/v1/follows` · `POST /api/v1/billing/checkout` · `GET /api/v1/billing/entitlements` · `POST /api/v1/billing/webhook` · `GET /api/v1/analytics/editorial`                                                                                                                                                                                                                                |
+| 3    | nenhum HTTP novo — rotas cron da Fase 1 migram para jobs `pg-boss`                                                                                                                                                                                                                                                                                                                                                               |
 
-**Limites de rate limit** (`infra/rate-limit.js:64-99`, ativos só com `rateLimitPaths` configurado — ver `03-fase-0A-divida.md` item 1):
+**Limites de rate limit** (`infra/rate-limit.js:117-155` em `defaultLimits`; as 7 rotas sensíveis com fail-closed estão em `SENSITIVE_ROUTES`, `infra/rate-limit.js:10-18`; ativos só com `rateLimitPaths` configurado — ver `03-fase-0A-divida.md` item 1):
 
-| Rota                                          | Limite                  | Janela |
-| --------------------------------------------- | ----------------------- | ------ | ------ |
-| `general` (qualquer rota em `rateLimitPaths`) | 1000                    | 5 min  |
-| `POST /api/v1/contents`                       | 50                      | 30 min |
-| `POST /api/v1/sessions`                       | 50                      | 30 min |
-| `DELETE /api/v1/sessions`                     | 50                      | 30 min |
-| `POST /api/v1/users`                          | 50                      | 30 min |
-| `POST                                         | PATCH /api/v1/recovery` | 50     | 30 min |
-| `PATCH /api/v1/activation`                    | 50                      | 30 min |
+| Rota                                          | Limite | Janela |
+| --------------------------------------------- | ------ | ------ |
+| `general` (qualquer rota em `rateLimitPaths`) | 1000   | 5 min  |
+| `POST /api/v1/contents`                       | 50     | 30 min |
+| `POST /api/v1/sessions`                       | 50     | 30 min |
+| `DELETE /api/v1/sessions`                     | 50     | 30 min |
+| `POST /api/v1/users`                          | 50     | 30 min |
+| `PATCH /api/v1/activation`                    | 50     | 30 min |
+| `POST /api/v1/recovery`                       | 50     | 30 min |
+| `PATCH /api/v1/recovery`                      | 50     | 30 min |
 
 ---
 
