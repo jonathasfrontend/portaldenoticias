@@ -1,0 +1,29 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const root = path.resolve(import.meta.dirname, '../../..');
+const manifestPath = path.join(import.meta.dirname, 'migration-manifest.json');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+
+describe('migration guard (F1 shell)', () => {
+  it('manifest lista os arquivos migrados das tasks 3-5', () => {
+    expect(manifest).toStrictEqual([
+      'pages/interface/components/ThemeProvider/index.js',
+      'pages/interface/components/ThemeSelector/index.js',
+      'pages/interface/components/TabNewsUI/icons/index.js',
+      'pages/interface/components/Link/index.js',
+      'pages/interface/components/GoToTopButton/index.js',
+      'pages/interface/components/DefaultLayout/index.js',
+      'pages/interface/components/Header/index.js',
+      'pages/interface/components/SearchBox/index.js',
+      'pages/interface/components/SectionNav/index.js',
+    ]);
+  });
+
+  it.each(manifest)('%s nÃ£o contÃ©m @primer/react nem prop sx=', (relativePath) => {
+    const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
+    expect(source).not.toMatch(/@primer\/react/);
+    expect(source).not.toMatch(/\bsx\s*=/);
+  });
+});

@@ -1,0 +1,11 @@
+[
+  "pages/interface/components/ThemeProvider/index.js",
+  "pages/interface/components/ThemeSelector/index.js",
+  "pages/interface/components/TabNewsUI/icons/index.js",
+  "pages/interface/components/Link/index.js",
+  "pages/interface/components/GoToTopButton/index.js",
+  "pages/interface/components/DefaultLayout/index.js",
+  "pages/interface/components/Header/index.js",
+  "pages/interface/components/SearchBox/index.js",
+  "pages/interface/components/SectionNav/index.js"
+]

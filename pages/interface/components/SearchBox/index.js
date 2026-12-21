@@ -1,80 +1,64 @@
 import { useRouter } from 'next/router';
 import { useRef, useState } from 'react';
 
-import { Box, Button, Heading, IconButton, Overlay, TextInput } from '@/TabNewsUI';
+import { cn } from '@/lib/utils';
 import { SearchIcon, XCircleFillIcon } from '@/TabNewsUI/icons';
+import { Button } from '@/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/ui/dialog';
+import { Input } from '@/ui/input';
 
 export default function useSearchBox() {
   const [isOpen, setIsOpen] = useState(false);
-  const buttonRef = useRef();
 
-  function onClickSearchButton(e) {
-    buttonRef.current = e.target;
+  function onClickSearchButton() {
     setIsOpen(true);
   }
 
-  function SearchIconButton({ sx, ...props }) {
+  function SearchIconButton({ className, ...props }) {
     return (
-      <IconButton
+      <button
+        type="button"
         aria-label="Pesquisar"
         onClick={onClickSearchButton}
-        variant="invisible"
-        sx={{
-          display: ['flex', , 'none'],
-          px: '7px',
-          color: 'header.logo',
-          '&:hover': {
-            color: 'header.text',
-            backgroundColor: 'transparent',
-          },
-          '&:focus-visible': {
-            outline: '2px solid #FFF',
-          },
-          ...sx,
-        }}
-        icon={SearchIcon}
-        size="small"
-        {...props}
-      />
-    );
-  }
-
-  function SearchBarButton({ sx, ...props }) {
-    return (
-      <Button
-        onClick={onClickSearchButton}
-        alignContent="flex-start"
-        sx={{
-          display: ['none', , 'flex'],
-          width: [, , '200px', '300px'],
-          px: '13px',
-          color: 'checks.inputPlaceholderText',
-          backgroundColor: 'headerSearch.bg',
-          borderColor: 'headerSearch.border',
-          cursor: 'text',
-          '&:focus-visible': {
-            outline: '2px solid #FFF !important',
-          },
-          ...sx,
-        }}
-        leadingVisual={SearchIcon}
+        className={cn(
+          'inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:hidden',
+          className,
+        )}
         {...props}>
-        Pesquisar
-      </Button>
+        <SearchIcon size={18} />
+      </button>
     );
   }
 
-  function SearchBarMenuItem(props) {
+  function SearchBarButton({ className, ...props }) {
     return (
-      <Box as="li" role="none" sx={{ listStyle: 'none' }}>
-        <Button
-          variant="invisible"
-          onClick={onClickSearchButton}
-          sx={{ width: '100%', justifyContent: 'flex-start' }}
-          {...props}>
-          <SearchIcon /> Pesquisar
-        </Button>
-      </Box>
+      <button
+        type="button"
+        onClick={onClickSearchButton}
+        className={cn(
+          'hidden h-9 w-[200px] items-center gap-2 rounded-full border border-input bg-background px-3 text-sm text-muted-foreground shadow-sm hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:inline-flex lg:w-[300px]',
+          className,
+        )}
+        {...props}>
+        <SearchIcon size={16} />
+        <span>Pesquisar</span>
+      </button>
+    );
+  }
+
+  function SearchBarMenuItem({ className, ...props }) {
+    return (
+      <button
+        type="button"
+        onClick={onClickSearchButton}
+        className={cn(
+          'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+          className,
+        )}
+        {...props}>
+        <SearchIcon size={16} />
+        <span>Pesquisar</span>
+      </button>
     );
   }
 
@@ -83,16 +67,15 @@ export default function useSearchBox() {
     const inputRef = useRef(null);
     const [query, setQuery] = useState('');
 
-    const handleClose = () => {
+    function handleClose() {
       setIsOpen(false);
       setQuery('');
-    };
+    }
 
     function handleSubmit(event) {
       event.preventDefault();
 
       const trimmedQuery = query.trim();
-
       if (!trimmedQuery) {
         inputRef.current?.focus();
         return;
@@ -102,53 +85,39 @@ export default function useSearchBox() {
       router.push(`/busca?q=${encodeURIComponent(trimmedQuery)}`);
     }
 
-    if (!isOpen) return null;
-
     return (
-      <Overlay
-        returnFocusRef={buttonRef}
-        onEscape={handleClose}
-        onClickOutside={handleClose}
-        aria-label="Buscar no TabNews"
-        top={32}
-        left={'50vw'}
-        anchorSide="inside-center"
-        sx={{
-          display: 'flex',
-          position: 'relative',
-          flexDirection: 'column',
-          width: '90vw',
-          maxWidth: '620px',
-          mx: '1px',
-          overflow: 'hidden',
-          borderStyle: 'solid',
-          borderWidth: '1px',
-          borderColor: 'border.default',
-          backgroundColor: 'canvas.overlay',
-          transform: 'translateX(-50%)',
-        }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 3, pb: 2 }}>
-          <Heading sx={{ fontSize: 2, color: 'fg.default' }}>Buscar no TabNews</Heading>
-          <IconButton icon={XCircleFillIcon} variant="invisible" aria-label="Fechar busca" onClick={handleClose} />
-        </Box>
+      <Dialog open={isOpen} onOpenChange={(open) => (open ? setIsOpen(true) : handleClose())}>
+        <DialogContent className="max-w-[620px] gap-0 p-0 [&>button.absolute]:hidden" aria-label="Buscar no TabNews">
+          <div className="flex items-center justify-between p-4 pb-2">
+            <DialogTitle className="text-base font-semibold text-foreground">Buscar no TabNews</DialogTitle>
+            <button
+              type="button"
+              aria-label="Fechar busca"
+              onClick={handleClose}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+              <XCircleFillIcon size={18} />
+            </button>
+          </div>
 
-        <Box as="form" onSubmit={handleSubmit} sx={{ display: 'flex', gap: 2, p: 3, pt: 0 }}>
-          <TextInput
-            ref={inputRef}
-            autoFocus
-            type="search"
-            name="q"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Título, autor ou editoria"
-            aria-label="Termo de busca"
-            sx={{ flex: 1 }}
-          />
-          <Button type="submit" variant="primary" leadingVisual={SearchIcon}>
-            Buscar
-          </Button>
-        </Box>
-      </Overlay>
+          <form onSubmit={handleSubmit} className="flex gap-2 p-4 pt-2">
+            <Input
+              ref={inputRef}
+              autoFocus
+              type="search"
+              name="q"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Título, autor ou editoria"
+              aria-label="Termo de busca"
+              className="flex-1"
+            />
+            <Button type="submit">
+              <SearchIcon size={16} />
+              <span>Buscar</span>
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     );
   }
 

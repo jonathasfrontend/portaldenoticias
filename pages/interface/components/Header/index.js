@@ -1,34 +1,49 @@
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 
+import { cn } from '@/lib/utils';
 import {
-  ActionList,
-  ActionMenu,
-  Box,
-  Button,
   HeaderLink,
-  NavItem,
-  NavList,
-  PrimerHeader,
   PushSubscribe,
   TabCashCount,
   TabCoinCount,
   ThemeSelector,
   ThemeSwitcher,
   Tooltip,
-  Truncate,
   useSearchBox,
 } from '@/TabNewsUI';
+import { CgTab, GearIcon, ListUnorderedIcon, PersonIcon, PlusIcon, SignOutIcon } from '@/TabNewsUI/icons';
+import { Button } from '@/ui/button';
 import {
-  CgTab,
-  GearIcon,
-  ListUnorderedIcon,
-  PersonIcon,
-  PlusIcon,
-  SignOutIcon,
-  ThreeBarsIcon,
-} from '@/TabNewsUI/icons';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/ui/dropdown-menu';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/ui/sheet';
 import { useMediaQuery, useUser } from 'pages/interface';
+
+function getInitials(username) {
+  if (!username) return '?';
+  const parts = String(username).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function MenuLink({ href, children, onClick, className }) {
+  return (
+    <a
+      href={href}
+      onClick={onClick}
+      className={cn(
+        'flex items-center gap-2 rounded-md px-2 py-2 text-sm text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        className,
+      )}>
+      {children}
+    </a>
+  );
+}
 
 export default function HeaderComponent() {
   const isScreenSmall = useMediaQuery('(max-width: 440px)');
@@ -44,203 +59,277 @@ export default function HeaderComponent() {
         ? asPath
         : `/login?redirect=${asPath}`;
 
-  const activeLinkStyle = {
-    textDecoration: 'underline',
-    textUnderlineOffset: 6,
-    ml: 3,
-  };
-
   const canListUsers = user?.features.includes('read:user:list');
 
+  function closeMenu() {
+    setIsOpenMenu(false);
+  }
+
+  const menuContent = (onNavigate) => (
+    <div className="flex flex-col gap-1">
+      <MenuLink href={`/${user.username}`} onClick={onNavigate} className="font-medium">
+        <PersonIcon size={16} />
+        <span className="truncate">{user.username}</span>
+      </MenuLink>
+
+      {canListUsers && (
+        <MenuLink href="/moderacao/usuarios/1" onClick={onNavigate}>
+          <ListUnorderedIcon size={16} />
+          <span>Usuários</span>
+        </MenuLink>
+      )}
+
+      <div className="my-1 h-px bg-border" />
+
+      <MenuLink href="/publicar" onClick={onNavigate}>
+        <PlusIcon size={16} />
+        <span>Novo conteúdo</span>
+      </MenuLink>
+
+      <MenuLink href={`/${user.username}/conteudos/1`} onClick={onNavigate}>
+        <ListUnorderedIcon size={16} />
+        <span>Meus conteúdos</span>
+      </MenuLink>
+
+      <MenuLink href="/feed" onClick={onNavigate}>
+        <ListUnorderedIcon size={16} />
+        <span>Meu feed</span>
+      </MenuLink>
+
+      <MenuLink href="/assinatura" onClick={onNavigate}>
+        <span className="pl-6">Assinatura</span>
+      </MenuLink>
+
+      <MenuLink href="/perfil" onClick={onNavigate}>
+        <GearIcon size={16} />
+        <span>Editar perfil</span>
+      </MenuLink>
+
+      <MenuLink href="/conta/seguranca" onClick={onNavigate}>
+        <span className="pl-6">Segurança</span>
+      </MenuLink>
+
+      <div className="my-1 h-px bg-border" />
+
+      {isScreenSmall && (
+        <>
+          <div className="px-1 py-1">
+            <SearchBarMenuItem />
+          </div>
+          <div className="my-1 h-px bg-border" />
+        </>
+      )}
+
+      <div className="px-2 py-2">
+        <ThemeSelector onSelect={() => onNavigate?.()} className="flex items-center gap-2" />
+      </div>
+
+      <div className="my-1 h-px bg-border" />
+
+      <button
+        type="button"
+        onClick={() => {
+          onNavigate?.();
+          logout();
+        }}
+        className="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-red-600 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:text-red-400">
+        <SignOutIcon size={16} />
+        <span>Deslogar</span>
+      </button>
+    </div>
+  );
+
   return (
-    <PrimerHeader as="header" id="header" sx={{ minWidth: 'max-content', px: [2, null, null, 3], overflow: 'visible' }}>
+    <header
+      id="header"
+      className="sticky top-0 z-40 min-w-max border-b border-border bg-background/85 backdrop-blur-md">
       <SearchBoxOverlay />
-      <Box as="nav" sx={{ display: 'flex', flex: 1, margin: 0, padding: 0 }}>
-        <PrimerHeader.Item sx={{ mr: 0 }}>
-          <HeaderLink href="/" aria-label="Página inicial Relevantes" aria-current={asPath === '/' ? 'page' : false}>
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4">
+        <nav className="flex min-w-0 flex-1 items-center gap-1" aria-label="Principal">
+          <HeaderLink
+            href="/"
+            aria-label="Página inicial Relevantes"
+            aria-current={asPath === '/' ? 'page' : false}
+            className="mr-2 gap-2 text-foreground hover:text-foreground">
             <CgTab size={32} />
-
-            <Box sx={{ ml: 2, display: ['none', 'block'] }}>TabNews</Box>
-
-            <Box sx={asPath === '/' || asPath.startsWith('/pagina') ? activeLinkStyle : { ml: 3 }}>Relevantes</Box>
+            <span className="hidden font-display text-base font-semibold tracking-tight sm:inline">
+              <span>Tab</span>
+              <span className="text-primary">News</span>
+            </span>
           </HeaderLink>
-        </PrimerHeader.Item>
 
-        <PrimerHeader.Item full sx={{ mr: 0 }}>
+          <HeaderLink
+            href="/"
+            aria-current={asPath === '/' ? 'page' : false}
+            className={cn(
+              'ml-1 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:text-foreground',
+              (asPath === '/' || asPath.startsWith('/pagina')) &&
+                'font-medium text-foreground underline underline-offset-[6px]',
+            )}>
+            Relevantes
+          </HeaderLink>
+
           <HeaderLink
             href="/recentes/pagina/1"
             aria-current={asPath === '/recentes/pagina/1' ? 'page' : false}
-            sx={asPath.startsWith('/recentes') ? activeLinkStyle : { ml: 3 }}>
+            className={cn(
+              'rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:text-foreground',
+              asPath.startsWith('/recentes') && 'font-medium text-foreground underline underline-offset-[6px]',
+            )}>
             Recentes
           </HeaderLink>
-        </PrimerHeader.Item>
-      </Box>
+        </nav>
 
-      {!isLoading && !(isScreenSmall && user) && (
-        <PrimerHeader.Item sx={{ ml: 3, mr: [1, , 3] }}>
-          <SearchBarButton />
-          <SearchIconButton />
-        </PrimerHeader.Item>
-      )}
+        {!isLoading && !(isScreenSmall && user) && (
+          <div className="flex items-center">
+            <SearchBarButton />
+            <SearchIconButton />
+          </div>
+        )}
 
-      {!isLoading && !user && (
-        <>
-          <PrimerHeader.Item sx={{ mr: 1 }}>
+        {!isLoading && !user && (
+          <div className="flex items-center gap-2">
             <ThemeSwitcher />
-          </PrimerHeader.Item>
+            {!isScreenSmall && (
+              <>
+                <HeaderLink href={loginUrl} className="px-2 py-1.5">
+                  Login
+                </HeaderLink>
+                <HeaderLink href="/cadastro" className="px-2 py-1.5">
+                  Cadastrar
+                </HeaderLink>
+              </>
+            )}
+            {isScreenSmall && (
+              <HeaderLink href={loginUrl} className="px-2 py-1.5">
+                Entrar
+              </HeaderLink>
+            )}
+          </div>
+        )}
 
-          {!isScreenSmall && (
-            <>
-              <PrimerHeader.Item sx={{ ml: 2 }}>
-                <HeaderLink href={loginUrl}>Login</HeaderLink>
-              </PrimerHeader.Item>
-              <PrimerHeader.Item sx={{ mr: 1 }}>
-                <HeaderLink href="/cadastro">Cadastrar</HeaderLink>
-              </PrimerHeader.Item>
-            </>
-          )}
-
-          {isScreenSmall && (
-            <PrimerHeader.Item sx={{ ml: 2, mr: 1 }}>
-              <HeaderLink href={loginUrl}>Entrar</HeaderLink>
-            </PrimerHeader.Item>
-          )}
-        </>
-      )}
-
-      {user && (
-        <>
-          {!isScreenSmall && (
-            <PrimerHeader.Item sx={{ m: 2 }}>
+        {user && (
+          <div className="flex items-center gap-2">
+            {!isScreenSmall && (
               <Tooltip text="Publicar novo conteúdo" direction="s">
-                <HeaderLink href="/publicar">
-                  <PlusIcon />
+                <HeaderLink
+                  href="/publicar"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label="Publicar novo conteúdo">
+                  <PlusIcon size={18} />
                 </HeaderLink>
               </Tooltip>
-            </PrimerHeader.Item>
-          )}
+            )}
 
-          <PrimerHeader.Item
-            sx={{
-              mr: [0, 2],
-              fontSize: 0,
-              fontWeight: 'bold',
-            }}>
-            <TabCoinCount amount={user.tabcoins} sx={{ color: 'fg.onEmphasis', pl: 2, pr: 1 }} />
-          </PrimerHeader.Item>
+            <div className="flex items-center gap-1 text-xs font-bold text-foreground">
+              <TabCoinCount amount={user.tabcoins} />
+            </div>
 
-          <PrimerHeader.Item
-            sx={{
-              mr: 2,
-              fontSize: 0,
-              fontWeight: 'bold',
-            }}>
-            <TabCashCount amount={user.tabcash} sx={{ color: 'fg.onEmphasis', pr: 1 }} />
-          </PrimerHeader.Item>
+            <div className="flex items-center gap-1 text-xs font-bold text-foreground">
+              <TabCashCount amount={user.tabcash} />
+            </div>
 
-          <PrimerHeader.Item sx={{ mr: 2 }}>
-            <PushSubscribe user={user} />
-          </PrimerHeader.Item>
+            <div className="flex items-center">
+              <PushSubscribe user={user} />
+            </div>
 
-          <PrimerHeader.Item sx={{ mr: 0 }}>
-            <ActionMenu open={isOpenMenu} onOpenChange={setIsOpenMenu}>
-              <ActionMenu.Anchor>
-                <Button
-                  aria-label="Abrir o menu"
-                  variant="invisible"
-                  sx={{
-                    px: 0,
-                    mx: 1,
-                    color: 'header.logo',
-                    '&:hover': {
-                      color: 'header.text',
-                      backgroundColor: 'transparent',
-                    },
-                    '&:focus-visible': { outline: '2px solid #FFF' },
-                  }}
-                  style={{ background: 'transparent' }}>
-                  <ThreeBarsIcon size={24} />
-                </Button>
-              </ActionMenu.Anchor>
-
-              <ActionMenu.Overlay>
-                <NavList>
-                  <NavItem href={`/${user.username}`}>
-                    <NavList.LeadingVisual>
-                      <PersonIcon />
-                    </NavList.LeadingVisual>
-                    <Truncate>{user.username}</Truncate>
-                  </NavItem>
+            {isScreenSmall ? (
+              <Sheet open={isOpenMenu} onOpenChange={setIsOpenMenu}>
+                <SheetTrigger asChild>
+                  <Button
+                    aria-label="Abrir o menu"
+                    variant="ghost"
+                    className="h-9 w-9 rounded-full p-0 text-foreground hover:bg-accent">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground">
+                      {getInitials(user.username)}
+                    </span>
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-[300px] sm:max-w-sm">
+                  <SheetHeader>
+                    <SheetTitle>Menu</SheetTitle>
+                  </SheetHeader>
+                  <div className="mt-4">{menuContent(closeMenu)}</div>
+                </SheetContent>
+              </Sheet>
+            ) : (
+              <DropdownMenu open={isOpenMenu} onOpenChange={setIsOpenMenu}>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    aria-label="Abrir o menu"
+                    variant="ghost"
+                    className="h-9 w-9 rounded-full p-0 text-foreground hover:bg-accent">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground">
+                      {getInitials(user.username)}
+                    </span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64 p-2">
+                  <MenuLink href={`/${user.username}`} onClick={closeMenu} className="font-medium">
+                    <PersonIcon size={16} />
+                    <span className="truncate">{user.username}</span>
+                  </MenuLink>
 
                   {canListUsers && (
-                    <NavList.Group>
-                      <NavItem href="/moderacao/usuarios/1">
-                        <NavList.LeadingVisual>
-                          <ListUnorderedIcon />
-                        </NavList.LeadingVisual>
-                        Usuários
-                      </NavItem>
-                    </NavList.Group>
+                    <MenuLink href="/moderacao/usuarios/1" onClick={closeMenu}>
+                      <ListUnorderedIcon size={16} />
+                      <span>Usuários</span>
+                    </MenuLink>
                   )}
 
-                  <NavList.Group>
-                    <NavItem href="/publicar">
-                      <NavList.LeadingVisual>
-                        <PlusIcon />
-                      </NavList.LeadingVisual>
-                      Novo conteúdo
-                    </NavItem>
+                  <DropdownMenuSeparator />
 
-                    <NavItem href={`/${user.username}/conteudos/1`}>
-                      <NavList.LeadingVisual>
-                        <ListUnorderedIcon />
-                      </NavList.LeadingVisual>
-                      Meus conteúdos
-                    </NavItem>
+                  <MenuLink href="/publicar" onClick={closeMenu}>
+                    <PlusIcon size={16} />
+                    <span>Novo conteúdo</span>
+                  </MenuLink>
 
-                    <NavItem href="/feed">
-                      <NavList.LeadingVisual>
-                        <ListUnorderedIcon />
-                      </NavList.LeadingVisual>
-                      Meu feed
-                    </NavItem>
+                  <MenuLink href={`/${user.username}/conteudos/1`} onClick={closeMenu}>
+                    <ListUnorderedIcon size={16} />
+                    <span>Meus conteúdos</span>
+                  </MenuLink>
 
-                    <NavItem href="/assinatura">Assinatura</NavItem>
+                  <MenuLink href="/feed" onClick={closeMenu}>
+                    <ListUnorderedIcon size={16} />
+                    <span>Meu feed</span>
+                  </MenuLink>
 
-                    <NavItem href="/perfil">
-                      <NavList.LeadingVisual>
-                        <GearIcon />
-                      </NavList.LeadingVisual>
-                      Editar perfil
-                    </NavItem>
+                  <MenuLink href="/assinatura" onClick={closeMenu}>
+                    <span className="pl-6">Assinatura</span>
+                  </MenuLink>
 
-                    <NavItem href="/conta/seguranca">Segurança</NavItem>
+                  <MenuLink href="/perfil" onClick={closeMenu}>
+                    <GearIcon size={16} />
+                    <span>Editar perfil</span>
+                  </MenuLink>
 
-                    <NavList.Divider />
-                  </NavList.Group>
+                  <MenuLink href="/conta/seguranca" onClick={closeMenu}>
+                    <span className="pl-6">Segurança</span>
+                  </MenuLink>
 
-                  {isScreenSmall && (
-                    <>
-                      <SearchBarMenuItem />
-                      <ActionList.Divider />
-                    </>
-                  )}
+                  <DropdownMenuSeparator />
 
-                  <ThemeSelector onSelect={() => setIsOpenMenu(false)} as="li" role="none" sx={{ listStyle: 'none' }} />
-                  <ActionList.Divider />
+                  <div className="px-2 py-2">
+                    <ThemeSelector onSelect={() => closeMenu()} className="flex items-center gap-2" />
+                  </div>
 
-                  <ActionList.Item variant="danger" onSelect={logout}>
-                    <ActionList.LeadingVisual>
-                      <SignOutIcon />
-                    </ActionList.LeadingVisual>
-                    Deslogar
-                  </ActionList.Item>
-                </NavList>
-              </ActionMenu.Overlay>
-            </ActionMenu>
-          </PrimerHeader.Item>
-        </>
-      )}
-    </PrimerHeader>
+                  <DropdownMenuSeparator />
+
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      closeMenu();
+                      logout();
+                    }}
+                    className="cursor-pointer text-red-600 focus:text-red-600 dark:text-red-400">
+                    <SignOutIcon size={16} />
+                    <span>Deslogar</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+        )}
+      </div>
+    </header>
   );
 }

@@ -1,6 +1,6 @@
 import useSWR from 'swr';
 
-import { Box, Link } from '@/TabNewsUI';
+import { Link } from '@/TabNewsUI';
 
 export default function SectionNav({ sections: sectionsFromProps }) {
   const { data } = useSWR('/api/v1/sections', {
@@ -14,26 +14,15 @@ export default function SectionNav({ sections: sectionsFromProps }) {
   }
 
   return (
-    <Box
-      as="nav"
-      aria-label="Editorias"
-      sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: 3,
-        width: '100%',
-        mb: 3,
-        pb: 2,
-        borderBottomWidth: 1,
-        borderBottomStyle: 'solid',
-        borderColor: 'border.default',
-        fontSize: 1,
-      }}>
+    <nav aria-label="Editorias" className="mb-3 flex w-full gap-3 overflow-x-auto border-b border-border pb-2 text-sm">
       {sections.map((section) => (
-        <Link key={section.id} href={`/editoria/${section.slug}`}>
+        <Link
+          key={section.id}
+          href={`/editoria/${section.slug}`}
+          className="whitespace-nowrap text-muted-foreground no-underline hover:text-foreground hover:underline">
           {section.name}
         </Link>
       ))}
-    </Box>
+    </nav>
   );
 }
