@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { extractCspScriptHash, extractInlineExecutableScripts } from 'infra/scripts/verify-inline-scripts.mjs';
 
