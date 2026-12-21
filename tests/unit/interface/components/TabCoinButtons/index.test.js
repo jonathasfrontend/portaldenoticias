@@ -17,14 +17,14 @@ describe('TabCoinButtons', () => {
     vi.clearAllMocks();
   });
 
-  it('conteǧdo draft renderiza bot��es desabilitados', () => {
+  it('conteúdo draft renderiza botões desabilitados', () => {
     const { container } = render(<TabCoinButtons content={{ id: 'c1', status: 'draft' }} />);
     expect(container.querySelectorAll('button').length).toBe(0);
     // DisabledButtons renders chevrons without interactive buttons
     expect(container.textContent).toBe('');
   });
 
-  it('published renderiza dois bot��es com aria-label atuais e clique chama fetch esperado', async () => {
+  it('published renderiza dois botões com aria-label atuais e clique chama fetch esperado', async () => {
     const fetchMock = vi.fn(() =>
       Promise.resolve({
         status: 201,

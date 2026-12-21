@@ -10,7 +10,7 @@ vi.mock('@/ui/tooltip', () => ({
 import Tooltip from 'pages/interface/components/Tooltip';
 
 describe('Tooltip', () => {
-  it('renderiza trigger e conteǧdo acess��vel', () => {
+  it('renderiza trigger e conteúdo acessível', () => {
     render(
       <Tooltip label="Achei relevante">
         <button type="button">acao</button>

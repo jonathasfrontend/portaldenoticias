@@ -1,8 +1,8 @@
 export { default as AdBanner } from '@/AdBanner';
 export { default as ButtonWithLoader } from '@/ButtonWithLoader';
 export { default as CharacterCount } from '@/CharacterCount';
-// Confetti NÃƒO Ã© re-exportado aqui: react-confetti cairia no chunk compartilhado
-// do _app (evidÃªncia Task 10). Consumidores importam via next/dynamic.
+// Confetti NÒO é re-exportado aqui: react-confetti cairia no chunk compartilhado
+// do _app (evidência Task 10). Consumidores importam via next/dynamic.
 export { default as Content } from '@/Content';
 export { default as ContentList } from '@/ContentList';
 export { default as CorrectionBlock } from '@/CorrectionBlock';
