@@ -1,25 +1,16 @@
-import { useRouter } from 'next/router';
+﻿import { useRouter } from 'next/router';
 import { useState } from 'react';
 import useSWR from 'swr';
 
-import {
-  Box,
-  ButtonWithLoader,
-  DefaultLayout,
-  Flash,
-  FormControl,
-  Heading,
-  Link,
-  Select,
-  Text,
-  TextInput,
-  useConfirm,
-} from '@/TabNewsUI';
+import { DefaultLayout, Link, useConfirm } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
+import { Card, CardContent } from '@/ui/card';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/select';
 import { createErrorMessage, useUser } from 'pages/interface';
 
-// P1.2 — Home builder: o editor fixa a manchete (hero) e os destaques
-// usando a API que já existe (PUT/DELETE /api/v1/home-slots, gate
-// `publish:content`). A home lê os slots e renderiza o HeroCard clicável.
 const EDITORIAL_SLOT_KEYS = [
   { value: 'hero', label: 'Manchete principal (hero)' },
   ...[1, 2, 3, 4, 5].map((number) => ({
@@ -41,7 +32,11 @@ export default function PainelCapaPage() {
   return (
     <DefaultLayout metadata={{ title: 'Capa da home' }}>
       {!isLoading && !canManage && user && (
-        <Flash variant="danger">Somente quem possui o papel de publicação (`publish:content`) edita a capa.</Flash>
+        <Alert variant="destructive">
+          <AlertDescription>
+            Somente quem possui o papel de publicação (`publish:content`) edita a capa.
+          </AlertDescription>
+        </Alert>
       )}
       {canManage && <CapaEditor />}
     </DefaultLayout>
@@ -157,122 +152,113 @@ function CapaEditor() {
   }
 
   return (
-    <Box sx={{ width: '100%' }}>
-      <Heading as="h1" sx={{ mb: 2 }}>
-        Capa da home
-      </Heading>
-
-      <Text as="p" sx={{ mb: 4, color: 'fg.muted' }}>
-        Fixa a manchete principal e os destaques da home. O ranking por TabCoins continua no resto da página.
-      </Text>
+    <div className="w-full space-y-6">
+      <div className="space-y-2">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">Capa da home</h1>
+        <p className="text-sm text-muted-foreground">
+          Fixa a manchete principal e os destaques da home. O ranking por TabCoins continua no resto da página.
+        </p>
+      </div>
 
       {message && (
-        <Flash variant={message.variant} sx={{ mb: 3 }}>
-          {message.text}
-        </Flash>
+        <Alert variant={message.variant === 'danger' ? 'destructive' : 'default'}>
+          <AlertDescription>{message.text}</AlertDescription>
+        </Alert>
       )}
 
       {slotsError && (
-        <Flash variant="danger" sx={{ mb: 3 }}>
-          Não foi possível carregar os slots: {createErrorMessage(slotsError)}
-        </Flash>
+        <Alert variant="destructive">
+          <AlertDescription>Não foi possível carregar os slots: {createErrorMessage(slotsError)}</AlertDescription>
+        </Alert>
       )}
 
-      <Box
-        as="form"
-        onSubmit={handleSubmit}
-        sx={{ display: 'flex', flexDirection: 'column', gap: 3, mb: 4, maxWidth: '560px' }}>
-        <FormControl id="slot_key">
-          <FormControl.Label>Slot</FormControl.Label>
-          <Select value={slotKey} onChange={(event) => setSlotKey(event.target.value)} block>
-            {EDITORIAL_SLOT_KEYS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
+      <Card>
+        <CardContent className="p-4">
+          <form onSubmit={handleSubmit} className="grid max-w-[560px] gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="slot_key">Slot</Label>
+              <Select value={slotKey} onValueChange={setSlotKey}>
+                <SelectTrigger id="slot_key" aria-label="Slot">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {EDITORIAL_SLOT_KEYS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="content_url">URL da matéria</Label>
+              <Input
+                id="content_url"
+                value={contentUrl}
+                onChange={(event) => setContentUrl(event.target.value)}
+                placeholder="https://www.tabnews.com.br/autor/slug-da-materia"
+              />
+              <p className="text-xs text-muted-foreground">A matéria precisa estar publicada.</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="expires_at">Expira em (opcional)</Label>
+              <Input
+                id="expires_at"
+                type="date"
+                value={expiresAt}
+                onChange={(event) => setExpiresAt(event.target.value)}
+              />
+            </div>
+
+            <div>
+              <Button type="submit" disabled={isSubmitting || !contentUrl}>
+                {isSubmitting ? 'Salvando...' : 'Definir slot'}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <div className="space-y-3">
+        <h2 className="font-display text-2xl font-semibold tracking-tight">Slots ativos</h2>
+
+        {slotsLoading ? (
+          <p className="text-sm text-muted-foreground">Carregando slots...</p>
+        ) : slots.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nenhum slot definido — a home usa só o ranking orgânico.</p>
+        ) : (
+          <ul className="m-0 grid list-none gap-2 p-0">
+            {slots.map((slot) => (
+              <li key={slot.slot_key}>
+                <Card>
+                  <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                    <div>
+                      <p className="font-semibold">{slot.slot_key}</p>
+                      <Link href={`/${slot.content.owner_username}/${slot.content.slug}`}>
+                        {slot.content.title ?? slot.content.slug}
+                      </Link>
+                      {slot.expires_at && (
+                        <p className="text-xs text-muted-foreground">
+                          Expira em {new Date(slot.expires_at).toLocaleDateString('pt-BR')}
+                        </p>
+                      )}
+                    </div>
+
+                    {!slot.slot_key.startsWith('ad_') && (
+                      <Button variant="destructive" size="sm" type="button" onClick={() => handleRemove(slot.slot_key)}>
+                        Remover
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              </li>
             ))}
-          </Select>
-        </FormControl>
-
-        <FormControl id="content_url">
-          <FormControl.Label>URL da matéria</FormControl.Label>
-          <TextInput
-            contrast
-            value={contentUrl}
-            onChange={(event) => setContentUrl(event.target.value)}
-            placeholder="https://www.tabnews.com.br/autor/slug-da-materia"
-            block
-          />
-          <FormControl.Caption>A matéria precisa estar publicada.</FormControl.Caption>
-        </FormControl>
-
-        <FormControl id="expires_at">
-          <FormControl.Label>Expira em (opcional)</FormControl.Label>
-          <TextInput type="date" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} />
-        </FormControl>
-
-        <Box>
-          <ButtonWithLoader
-            type="submit"
-            variant="primary"
-            isLoading={isSubmitting}
-            disabled={isSubmitting || !contentUrl}>
-            {isSubmitting ? 'Salvando...' : 'Definir slot'}
-          </ButtonWithLoader>
-        </Box>
-      </Box>
-
-      <Heading as="h2" sx={{ fontSize: 2, mb: 2 }}>
-        Slots ativos
-      </Heading>
-
-      {slotsLoading ? (
-        <Text>Carregando slots...</Text>
-      ) : slots.length === 0 ? (
-        <Text sx={{ color: 'fg.muted' }}>Nenhum slot definido — a home usa só o ranking orgânico.</Text>
-      ) : (
-        <Box as="ul" sx={{ display: 'grid', gap: 2, padding: 0, margin: 0, listStyle: 'none' }}>
-          {slots.map((slot) => (
-            <Box
-              as="li"
-              key={slot.slot_key}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 3,
-                p: 3,
-                borderWidth: 1,
-                borderStyle: 'solid',
-                borderColor: 'border.default',
-                borderRadius: '6px',
-                flexWrap: 'wrap',
-              }}>
-              <Box>
-                <Text sx={{ fontWeight: 'semibold', display: 'block' }}>{slot.slot_key}</Text>
-                <Link href={`/${slot.content.owner_username}/${slot.content.slug}`}>
-                  {slot.content.title ?? slot.content.slug}
-                </Link>
-                {slot.expires_at && (
-                  <Text as="p" sx={{ fontSize: 0, color: 'fg.muted', m: 0 }}>
-                    Expira em {new Date(slot.expires_at).toLocaleDateString('pt-BR')}
-                  </Text>
-                )}
-              </Box>
-
-              {!slot.slot_key.startsWith('ad_') && (
-                <ButtonWithLoader
-                  variant="danger"
-                  size="small"
-                  type="button"
-                  onClick={() => handleRemove(slot.slot_key)}>
-                  Remover
-                </ButtonWithLoader>
-              )}
-            </Box>
-          ))}
-        </Box>
-      )}
-    </Box>
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }
 

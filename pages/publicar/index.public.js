@@ -1,8 +1,9 @@
-import { useRouter } from 'next/router';
+﻿import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 import useSWR from 'swr';
 
-import { Box, Content, DefaultLayout, Flash, Link } from '@/TabNewsUI';
+import { Content, DefaultLayout, Link } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
 import { useUser } from 'pages/interface';
 
 export default function Post() {
@@ -23,16 +24,16 @@ export default function Post() {
   return (
     <DefaultLayout metadata={{ title: 'Publicar novo conteúdo' }}>
       {contents?.length === 0 && (
-        <Box sx={{ width: '100%', mb: 3 }}>
-          <Flash variant="warning">
-            Você está prestes a publicar seu primeiro conteúdo.{' '}
-            <Link href={`/${user.username}`}>Confira como está seu perfil.</Link>
-          </Flash>
-        </Box>
+        <div className="mb-3 w-full">
+          <Alert>
+            <AlertDescription>
+              Você está prestes a publicar seu primeiro conteúdo.{' '}
+              <Link href={`/${user.username}`}>Confira como está seu perfil.</Link>
+            </AlertDescription>
+          </Alert>
+        </div>
       )}
 
-      {/* O fluxo editorial (rascunho, revisão, agendamento e campos editoriais)
-          vive dentro do próprio editor (`Content` em modo edit). */}
       <Content mode="edit" />
     </DefaultLayout>
   );

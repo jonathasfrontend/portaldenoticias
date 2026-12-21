@@ -1,22 +1,17 @@
+﻿import { Loader2 } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Network } from 'vis-network';
 
-import {
-  AnchoredOverlay,
-  Box,
-  Button,
-  Checkbox,
-  FormControl,
-  IconButton,
-  Link,
-  Spinner,
-  Text,
-  useTheme,
-} from '@/TabNewsUI';
+import { Link, useTheme } from '@/TabNewsUI';
 import { FaPause, FaPlay } from '@/TabNewsUI/icons';
+import { Button } from '@/ui/button';
+import { Checkbox } from '@/ui/checkbox';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
 import useUser from 'pages/interface/hooks/useUser';
 
-const border = '2px solid rgba(102, 102, 102, .5)'; // To be consistent with Charts style
+const border = '2px solid rgba(102, 102, 102, .5)';
 
 function Graph({ title, data, simulationTimeout = 200 }) {
   const containerRef = useRef(null);
@@ -32,7 +27,7 @@ function Graph({ title, data, simulationTimeout = 200 }) {
     physics: true,
   });
 
-  const { theme } = useTheme();
+  const { theme, resolvedColorMode } = useTheme();
   const fontColor = theme.colors.fg.default;
 
   useEffect(() => {
@@ -65,9 +60,9 @@ function Graph({ title, data, simulationTimeout = 200 }) {
           },
           locale: 'pt',
           groups: {
-            users: { shape: 'icon', icon: { code: '👤' } },
-            nuked: { shape: 'icon', icon: { code: '❌' } },
-            IPs: { shape: 'icon', icon: { code: '🌐' } },
+            users: { shape: 'icon', icon: { code: '\u{1F464}' } },
+            nuked: { shape: 'icon', icon: { code: '\u{1F6AB}' } },
+            IPs: { shape: 'icon', icon: { code: '\u{1F310}' } },
           },
           interaction: { hover: true },
         },
@@ -85,7 +80,7 @@ function Graph({ title, data, simulationTimeout = 200 }) {
 
   useEffect(() => {
     network?.setOptions({ nodes: { font: { color: fontColor } } });
-  }, [fontColor, network]);
+  }, [fontColor, network, resolvedColorMode]);
 
   useEffect(() => {
     if (!network) return;
@@ -137,26 +132,22 @@ function Graph({ title, data, simulationTimeout = 200 }) {
   }, [config, isSelected, network, simulationTimeout]);
 
   return (
-    <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center">
-        <h2>{title}</h2>
+    <div>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-xl font-semibold tracking-tight">{title}</h2>
         <Menu config={config} setConfig={setConfig} />
-      </Box>
-      <Box border={border} borderRadius={6} overflow="hidden">
-        <Box
+      </div>
+      <div className="overflow-hidden rounded-md" style={{ border }}>
+        <div
           ref={containerRef}
-          display="flex"
-          justifyContent="center"
-          alignItems="center"
-          width="100%"
-          height="70vh"
-          borderBottom={border}>
-          <Spinner size="large" />
-        </Box>
+          className="flex h-[70vh] w-full items-center justify-center"
+          style={{ borderBottom: border }}>
+          <Loader2 className="size-8 animate-spin text-muted-foreground" aria-label="Carregando grafo" />
+        </div>
         <StatusBar status={status} />
         <Legend />
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 
@@ -272,8 +263,8 @@ function getStatusProps(event, network) {
       if (!sharedIpsMap.has(ip)) {
         sharedIpsMap.set(ip, new Set());
 
-        to.edges.forEach(({ from }) => {
-          const username = from.options.username;
+        to.edges.forEach(({ from: fromNode }) => {
+          const username = fromNode.options.username;
           if (username && username !== userSelected) {
             sharedIpsMap.get(ip).add(username);
           }
@@ -309,19 +300,21 @@ function getStatusProps(event, network) {
 
 function StatusBar({ status }) {
   return (
-    <Box display="flex" minHeight={30} justifyContent="center" borderBottom={border} flexWrap="wrap">
+    <div
+      className="flex min-h-[30px] flex-wrap justify-center gap-x-1 px-2 py-1 text-sm"
+      style={{ borderBottom: border }}>
       <DefaultStatusMessage status={status} />
       <UserSelected userSelected={status?.userSelected} />
       <JoinSharedNetworks {...status} />
       <JoinInteractions {...status} />
-    </Box>
+    </div>
   );
 }
 
 function DefaultStatusMessage({ status }) {
   if (status) return null;
 
-  return <Text>Selecione um nó ou aresta</Text>;
+  return <span className="text-muted-foreground">Selecione um nó ou aresta</span>;
 }
 
 function UserSelected({ userSelected }) {
@@ -336,13 +329,13 @@ function JoinSharedNetworks({ userSelected, positives, negatives, shared }) {
   return shared.map((sharedFrom, i) => {
     return (
       <Fragment key={i}>
-        {userSelected ? <Text>compartilha sua rede</Text> : <Text>Rede compartilhada</Text>}
-        {sharedFrom.size === 1 && <Text>&nbsp;com&nbsp;</Text>}
-        {sharedFrom.size > 1 && <Text>&nbsp;entre&nbsp;</Text>}
+        {userSelected ? <span>compartilha sua rede</span> : <span>Rede compartilhada</span>}
+        {sharedFrom.size === 1 && <span>&nbsp;com&nbsp;</span>}
+        {sharedFrom.size > 1 && <span>&nbsp;entre&nbsp;</span>}
         <JoinLinksWithCommaOrAnd paths={[...sharedFrom]} />
-        {i + 2 < shared.length && <Text>,&nbsp;</Text>}
-        {i + 2 === shared.length && <Text>&nbsp;e&nbsp;</Text>}
-        {i + 1 === shared.length && !!(positives || negatives) && <Text>&nbsp;|&nbsp;</Text>}
+        {i + 2 < shared.length && <span>,&nbsp;</span>}
+        {i + 2 === shared.length && <span>&nbsp;e&nbsp;</span>}
+        {i + 1 === shared.length && !!(positives || negatives) && <span>&nbsp;|&nbsp;</span>}
       </Fragment>
     );
   });
@@ -355,8 +348,8 @@ function JoinLinksWithCommaOrAnd({ paths }) {
     <Link key={path + i} href={`/${path}`}>
       {path}
     </Link>,
-    i + 2 < paths.length && <Text key={i}>,&nbsp;</Text>,
-    i + 2 == paths.length && <Text key={i}>&nbsp;e&nbsp;</Text>,
+    i + 2 < paths.length && <span key={i}>,&nbsp;</span>,
+    i + 2 == paths.length && <span key={i}>&nbsp;e&nbsp;</span>,
   ]);
 }
 
@@ -366,15 +359,15 @@ function JoinInteractions({ positives, positiveVoteUsers, negatives, negativeVot
   return (
     <>
       {positives > 0 && (
-        <Text>{`➔ +${positives} TabCoin${positives > 1 ? 's' : ''}${
+        <span>{`▲ +${positives} TabCoin${positives > 1 ? 's' : ''}${
           positiveVoteUsers.length > 0 ? ' com\xA0' : ''
-        }`}</Text>
+        }`}</span>
       )}
       <JoinLinksWithCommaOrAnd paths={positiveVoteUsers} />
       {negatives > 0 && (
-        <Text>{`${positives > 0 ? ' ' : ''}➔ -${negatives} TabCoin${negatives > 1 ? 's' : ''}${
+        <span>{`${positives > 0 ? ' ' : ''}▼ -${negatives} TabCoin${negatives > 1 ? 's' : ''}${
           negativeVoteUsers.length > 0 ? ' com\xA0' : ''
-        }`}</Text>
+        }`}</span>
       )}
       <JoinLinksWithCommaOrAnd paths={negativeVoteUsers} />
     </>
@@ -386,28 +379,22 @@ function Menu({ config, setConfig }) {
   const { user } = useUser();
 
   return (
-    <Box sx={{ display: 'flex', gap: 2 }}>
+    <div className="flex gap-2">
       {user?.features?.includes('update:content:others') && (
-        <AnchoredOverlay
-          renderAnchor={(anchorProps) => <Button {...anchorProps}>Filtros</Button>}
-          align="end"
-          onOpen={() => setIsOpen(true)}
-          onClose={() => setIsOpen(false)}
-          open={isOpen}>
-          <form
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              width: 'max-content',
-              maxWidth: '90vw',
-              padding: 12,
-              gap: 8,
-            }}>
-            <FormControl layout="horizontal" sx={{ alignItems: 'center', gap: 2 }}>
-              <FormControl.Label htmlFor="Edges">Votos computados</FormControl.Label>
-              <input
+        <Popover open={isOpen} onOpenChange={setIsOpen}>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm">
+              Filtros
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="flex w-max max-w-[90vw] flex-col gap-2 p-3">
+            <div className="flex items-center gap-2">
+              <Label htmlFor="Edges" className="min-w-[170px]">
+                Votos computados
+              </Label>
+              <Input
                 type="number"
-                style={{ width: '50px' }}
+                className="w-20"
                 id="Edges"
                 value={config.maxVotes}
                 onChange={(e) =>
@@ -417,56 +404,70 @@ function Menu({ config, setConfig }) {
                   })
                 }
               />
-            </FormControl>
+            </div>
 
-            <FormControl layout="horizontal" sx={{ alignItems: 'center', gap: 2 }}>
-              <FormControl.Label htmlFor="UserVotes">Votos por usuário (mín.)</FormControl.Label>
-              <input
+            <div className="flex items-center gap-2">
+              <Label htmlFor="UserVotes" className="min-w-[170px]">
+                Votos por usuário (mín.)
+              </Label>
+              <Input
                 type="number"
-                style={{ width: '50px' }}
+                className="w-20"
                 id="UserVotes"
                 value={config.userVotesMin}
                 onChange={(e) => setConfig({ ...config, userVotesMin: e.target.value > 1 ? e.target.value : 1 })}
               />
-            </FormControl>
+            </div>
 
-            <FormControl layout="horizontal" sx={{ alignItems: 'center', gap: 2 }}>
-              <FormControl.Label htmlFor="EdgeVotes">Votos por aresta (mín.)</FormControl.Label>
-              <input
+            <div className="flex items-center gap-2">
+              <Label htmlFor="EdgeVotes" className="min-w-[170px]">
+                Votos por aresta (mín.)
+              </Label>
+              <Input
                 type="number"
-                style={{ width: '50px' }}
+                className="w-20"
                 id="EdgeVotes"
                 value={config.edgeVotesMin}
                 onChange={(e) => setConfig({ ...config, edgeVotesMin: e.target.value > 1 ? e.target.value : 1 })}
               />
-            </FormControl>
+            </div>
 
-            <FormControl sx={{ alignItems: 'center', gap: 2, pl: '34px' }}>
-              <Checkbox checked={config.nuked} onClick={(e) => setConfig({ ...config, nuked: e.target.checked })} />
-              <FormControl.Label>Usuários Banidos ❌</FormControl.Label>
-            </FormControl>
+            <label className="flex items-center gap-2 pl-1 text-sm">
+              <Checkbox
+                checked={config.nuked}
+                onCheckedChange={(checked) => setConfig({ ...config, nuked: !!checked })}
+              />
+              <span>Usuários Banidos 🚫</span>
+            </label>
 
-            <FormControl sx={{ alignItems: 'center', gap: 2, pl: '34px' }}>
-              <Checkbox checked={config.network} onClick={(e) => setConfig({ ...config, network: e.target.checked })} />
-              <FormControl.Label>Redes Compartilhadas 🌐</FormControl.Label>
-            </FormControl>
-          </form>
-        </AnchoredOverlay>
+            <label className="flex items-center gap-2 pl-1 text-sm">
+              <Checkbox
+                checked={config.network}
+                onCheckedChange={(checked) => setConfig({ ...config, network: !!checked })}
+              />
+              <span>Redes Compartilhadas 🌐</span>
+            </label>
+          </PopoverContent>
+        </Popover>
       )}
-      <IconButton
-        onClick={() => setConfig({ ...config, physics: !config.physics })}
-        icon={config.physics ? FaPause : FaPlay}
-      />
-    </Box>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        aria-label={config.physics ? 'Pausar simulação' : 'Retomar simulação'}
+        onClick={() => setConfig({ ...config, physics: !config.physics })}>
+        {config.physics ? <FaPause /> : <FaPlay />}
+      </Button>
+    </div>
   );
 }
 
 function Legend() {
   return (
-    <Box display="flex" minHeight={30} justifyContent="space-around" alignItems="center" flexWrap="wrap">
-      <Box>👤 Usuários Ativos</Box>
-      <Box>❌ Usuários Banidos</Box>
-      <Box>🌐 Redes Compartilhadas</Box>
-    </Box>
+    <div className="flex min-h-[30px] flex-wrap items-center justify-around gap-2 px-2 py-1 text-sm">
+      <div>👤 Usuários Ativos</div>
+      <div>🚫 Usuários Banidos</div>
+      <div>🌐 Redes Compartilhadas</div>
+    </div>
   );
 }

@@ -1,9 +1,11 @@
-// @ts-check
-
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import useSWR from 'swr';
 
-import { Box, Button, Flash, Heading, Link, SegmentedControl, Text, Viewer } from '@/TabNewsUI';
+import { Link, Viewer } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
+import { Card, CardContent } from '@/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/ui/tabs';
 import { createErrorMessage, useUser } from 'pages/interface';
 
 /** @typedef {import('models/contracts/editorial.js').EditorialContent} EditorialContent */
@@ -11,9 +13,6 @@ import { createErrorMessage, useUser } from 'pages/interface';
 /** @typedef {{ id: string, created_at: string, editor_username: string }} Revision */
 /** @typedef {'in_review'|'scheduled'|'published'} PanelTab */
 
-// Abas do painel. Cada aba consome a fila editorial com o status próprio:
-// a API devolve por padrão `draft/in_review/scheduled` e aceita
-// `?status=published` para a aba de publicadas (BUG-006).
 /** @type {Record<string, string>} */
 const QUEUE_LABELS = {
   in_review: 'Revisão',
@@ -35,11 +34,9 @@ const BODY_EXCERPT_LENGTH = 280;
 /** @param {string} value */
 function formatDateTime(value) {
   const date = new Date(value);
-
   if (Number.isNaN(date.getTime())) {
     return 'data indisponível';
   }
-
   return date.toLocaleString('pt-BR');
 }
 
@@ -48,12 +45,10 @@ function excerpt(value, maxLength = BODY_EXCERPT_LENGTH) {
   if (typeof value !== 'string') {
     return '';
   }
-
   const oneLine = value
     .replace(/[#>*_`~[\]()-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-
   return oneLine.length > maxLength ? `${oneLine.slice(0, maxLength)}…` : oneLine;
 }
 
@@ -62,14 +57,14 @@ export default function EditorialPanel() {
     useUser()
   );
   const [activeTab, setActiveTab] = useState(/** @type {PanelTab} */ ('in_review'));
-  const [message, setMessage] = useState(/** @type {{ variant: string, text: string } | null} */ (null));
+  const [message, setMessage] = useState(
+    /** @type {{ variant: 'success' | 'destructive', text: string } | null} */ (null),
+  );
   const [busyId, setBusyId] = useState(/** @type {string | null} */ (null));
-  // P1.1 — revisão real: corpo completo + histórico por item, sob demanda.
   const [expandedId, setExpandedId] = useState(/** @type {string | null} */ (null));
   const [revisionsById, setRevisionsById] = useState(/** @type {Record<string, Revision[]>} */ ({}));
   const [revisionsLoadingId, setRevisionsLoadingId] = useState(/** @type {string | null} */ (null));
 
-  // Fila de trabalho (padrão da API) e lista de publicadas (consulta própria).
   const {
     data: queue,
     error: queueError,
@@ -161,7 +156,7 @@ export default function EditorialPanel() {
         setRevisionsById((old) => ({ ...old, [contentObject.id]: revisions }));
       }
     } catch {
-      // Histórico é acessório: falha de rede não bloqueia a leitura do corpo.
+      // Histórico é acessório.
     } finally {
       setRevisionsLoadingId(null);
     }
@@ -182,7 +177,7 @@ export default function EditorialPanel() {
       const responseBody = await response.json();
 
       if (!response.ok) {
-        setMessage({ variant: 'danger', text: createErrorMessage(responseBody) });
+        setMessage({ variant: 'destructive', text: createErrorMessage(responseBody) });
         return;
       }
 
@@ -192,9 +187,9 @@ export default function EditorialPanel() {
       });
 
       await Promise.all([mutateQueue(), mutatePublished()]);
-    } catch (error) {
+    } catch {
       setMessage({
-        variant: 'danger',
+        variant: 'destructive',
         text: 'Não foi possível conectar ao TabNews. Verifique sua conexão e tente novamente.',
       });
     } finally {
@@ -203,11 +198,15 @@ export default function EditorialPanel() {
   }
 
   if (userLoading) {
-    return <Text>Carregando painel editorial...</Text>;
+    return <p className="text-sm text-muted-foreground">Carregando painel editorial...</p>;
   }
 
   if (!user) {
-    return <Flash variant="warning">Faça login para acessar o painel editorial.</Flash>;
+    return (
+      <Alert>
+        <AlertDescription>Faça login para acessar o painel editorial.</AlertDescription>
+      </Alert>
+    );
   }
 
   const hasEditorialFeature = user.features.some((/** @type {string} */ feature) =>
@@ -215,177 +214,161 @@ export default function EditorialPanel() {
   );
 
   if (!hasEditorialFeature) {
-    return <Flash variant="danger">Você não possui permissão para acessar o painel editorial.</Flash>;
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>Você não possui permissão para acessar o painel editorial.</AlertDescription>
+      </Alert>
+    );
   }
 
   return (
-    <Box sx={{ width: '100%' }}>
-      <Heading as="h1" sx={{ mb: 3 }}>
-        Painel Editorial
-      </Heading>
+    <div className="w-full">
+      <h1 className="mb-3 font-display text-3xl font-semibold tracking-tight">Painel Editorial</h1>
 
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mb: 3 }}>
+      <div className="mb-4 flex flex-wrap gap-4 text-sm">
         <Link href="/painel/metricas">Métricas editoriais</Link>
         <Link href="/painel/capa">Capa da home</Link>
         <Link href="/painel/editorias">Editorias</Link>
         <Link href="/painel/anuncios">Gerenciar anúncios</Link>
-      </Box>
+      </div>
 
       {message && (
-        <Flash variant={message.variant} sx={{ mb: 3 }}>
-          {message.text}
-        </Flash>
+        <Alert variant={message.variant === 'destructive' ? 'destructive' : 'default'} className="mb-4">
+          <AlertDescription>{message.text}</AlertDescription>
+        </Alert>
       )}
 
-      <SegmentedControl aria-label="Fila editorial" sx={{ mb: 3 }}>
-        {TAB_KEYS.map((tabKey) => (
-          <SegmentedControl.Button key={tabKey} selected={activeTab === tabKey} onClick={() => setActiveTab(tabKey)}>
-            {QUEUE_LABELS[tabKey]} ({queueCounts[tabKey]})
-          </SegmentedControl.Button>
-        ))}
-      </SegmentedControl>
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(/** @type {PanelTab} */ (value))} className="mb-4">
+        <TabsList aria-label="Fila editorial">
+          {TAB_KEYS.map((tabKey) => (
+            <TabsTrigger key={tabKey} value={tabKey} onClick={() => setActiveTab(tabKey)}>
+              {QUEUE_LABELS[tabKey]} ({queueCounts[tabKey]})
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       {activeError ? (
-        <Flash variant="danger" sx={{ mb: 3 }}>
-          Não foi possível carregar a fila: {createErrorMessage(activeError)}
-        </Flash>
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription>Não foi possível carregar a fila: {createErrorMessage(activeError)}</AlertDescription>
+        </Alert>
       ) : activeIsLoading ? (
-        <Text>Carregando fila de {QUEUE_LABELS[activeTab].toLowerCase()}...</Text>
+        <p className="text-sm text-muted-foreground">Carregando fila de {QUEUE_LABELS[activeTab].toLowerCase()}...</p>
       ) : contentsByStatus[activeTab].length === 0 ? (
-        <Box
-          sx={{ mt: 3, p: 3, borderStyle: 'solid', borderWidth: 1, borderColor: 'border.muted', borderRadius: '6px' }}>
-          <Text>Nenhum conteúdo na fila de {QUEUE_LABELS[activeTab]} no momento.</Text>
-        </Box>
+        <Card className="mt-3">
+          <CardContent className="p-4 text-sm text-muted-foreground">
+            Nenhum conteúdo na fila de {QUEUE_LABELS[activeTab]} no momento.
+          </CardContent>
+        </Card>
       ) : (
-        <Box sx={{ mt: 3 }}>
+        <div className="mt-3 space-y-3">
           {contentsByStatus[activeTab].map((contentObject) => {
             const section = sectionsById.get(contentObject.section_id);
             const isBusy = busyId === contentObject.id;
             const canOpen = contentObject.status === 'published';
 
             return (
-              <Box
-                key={contentObject.id}
-                sx={{
-                  mb: 3,
-                  p: 3,
-                  borderStyle: 'solid',
-                  borderWidth: 1,
-                  borderColor: 'border.default',
-                  borderRadius: '6px',
-                }}>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'baseline' }}>
-                  <Link href={`/${contentObject.owner_username}`}>{contentObject.owner_username}</Link>
-                  <Text sx={{ color: 'fg.muted' }}>· {formatDateTime(contentObject.updated_at)}</Text>
-                  {contentObject.kind && (
-                    <Text sx={{ color: 'fg.muted' }}>· {KIND_LABELS[contentObject.kind] ?? contentObject.kind}</Text>
-                  )}
-                  <Text sx={{ color: 'fg.muted', ml: 'auto' }}>· {section?.name ?? 'Sem editoria definida'}</Text>
-                </Box>
-
-                <Heading as="h2" sx={{ fontSize: 2, mt: 2, mb: 1 }}>
-                  {contentObject.title ?? '(sem título)'}
-                </Heading>
-
-                {contentObject.status === 'scheduled' && contentObject.scheduled_at && (
-                  <Text sx={{ display: 'block', color: 'fg.muted', mb: 1 }}>
-                    Agendada para {formatDateTime(contentObject.scheduled_at)}
-                  </Text>
-                )}
-
-                {contentObject.body && (
-                  <>
-                    <Text as="p" sx={{ color: 'fg.muted', mb: 2 }}>
-                      {excerpt(contentObject.body)}
-                    </Text>
-
-                    <Button
-                      type="button"
-                      size="small"
-                      variant="invisible"
-                      sx={{ mb: 2, ml: -2 }}
-                      onClick={() => handleToggleBody(contentObject)}>
-                      {expandedId === contentObject.id ? 'Ocultar corpo e histórico' : 'Ver corpo e histórico'}
-                    </Button>
-
-                    {expandedId === contentObject.id && (
-                      <Box
-                        sx={{
-                          p: 3,
-                          mb: 2,
-                          borderWidth: 1,
-                          borderStyle: 'solid',
-                          borderColor: 'border.default',
-                          borderRadius: '6px',
-                        }}>
-                        <Viewer value={contentObject.body} clobberPrefix={`${contentObject.owner_username}-content-`} />
-
-                        {canReview && (
-                          <Box
-                            sx={{
-                              mt: 3,
-                              borderTopStyle: 'solid',
-                              borderTopWidth: 1,
-                              borderTopColor: 'border.default',
-                              pt: 2,
-                            }}>
-                            <Text sx={{ fontWeight: 'semibold', display: 'block', mb: 1 }}>Histórico de revisões</Text>
-                            {revisionsLoadingId === contentObject.id ? (
-                              <Text sx={{ color: 'fg.muted' }}>Carregando histórico...</Text>
-                            ) : (revisionsById[contentObject.id] ?? []).length === 0 ? (
-                              <Text sx={{ color: 'fg.muted' }}>Nenhuma revisão registrada ainda.</Text>
-                            ) : (
-                              <Box as="ul" sx={{ m: 0, pl: 4 }}>
-                                {(revisionsById[contentObject.id] ?? []).map((revision) => (
-                                  <Box as="li" key={revision.id} sx={{ mb: 1 }}>
-                                    <Text sx={{ fontSize: 0, color: 'fg.muted' }}>
-                                      {formatDateTime(revision.created_at)} — edição de {revision.editor_username}
-                                    </Text>
-                                  </Box>
-                                ))}
-                              </Box>
-                            )}
-                          </Box>
-                        )}
-                      </Box>
+              <Card key={contentObject.id}>
+                <CardContent className="space-y-3 p-4">
+                  <div className="flex flex-wrap items-baseline gap-2 text-sm">
+                    <Link href={`/${contentObject.owner_username}`}>{contentObject.owner_username}</Link>
+                    <span className="text-muted-foreground">• {formatDateTime(contentObject.updated_at)}</span>
+                    {contentObject.kind && (
+                      <span className="text-muted-foreground">
+                        • {KIND_LABELS[contentObject.kind] ?? contentObject.kind}
+                      </span>
                     )}
-                  </>
-                )}
+                    <span className="ml-auto text-muted-foreground">• {section?.name ?? 'Sem editoria definida'}</span>
+                  </div>
 
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center' }}>
-                  {activeTab === 'in_review' && canReview && (
-                    <Button
-                      variant="primary"
-                      size="small"
-                      disabled={isBusy}
-                      onClick={() => handleAction(contentObject, 'published')}>
-                      {isBusy ? 'Movendo...' : 'Aprovar e publicar'}
-                    </Button>
+                  <h2 className="font-display text-xl font-semibold tracking-tight">
+                    {contentObject.title ?? '(sem título)'}
+                  </h2>
+
+                  {contentObject.status === 'scheduled' && contentObject.scheduled_at && (
+                    <p className="text-sm text-muted-foreground">
+                      Agendada para {formatDateTime(contentObject.scheduled_at)}
+                    </p>
                   )}
 
-                  {activeTab === 'scheduled' && canPublish && (
-                    <Button
-                      variant="primary"
-                      size="small"
-                      disabled={isBusy}
-                      onClick={() => handleAction(contentObject, 'published')}>
-                      {isBusy ? 'Movendo...' : 'Publicar agora'}
-                    </Button>
+                  {contentObject.body && (
+                    <>
+                      <p className="text-sm text-muted-foreground">{excerpt(contentObject.body)}</p>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="-ml-2"
+                        onClick={() => handleToggleBody(contentObject)}>
+                        {expandedId === contentObject.id ? 'Ocultar corpo e histórico' : 'Ver corpo e histórico'}
+                      </Button>
+
+                      {expandedId === contentObject.id && (
+                        <div className="rounded-md border border-border p-3">
+                          <Viewer
+                            value={contentObject.body}
+                            clobberPrefix={`${contentObject.owner_username}-content-`}
+                          />
+
+                          {canReview && (
+                            <div className="mt-3 border-t border-border pt-2">
+                              <p className="mb-1 text-sm font-semibold">Histórico de revisões</p>
+                              {revisionsLoadingId === contentObject.id ? (
+                                <p className="text-sm text-muted-foreground">Carregando histórico...</p>
+                              ) : (revisionsById[contentObject.id] ?? []).length === 0 ? (
+                                <p className="text-sm text-muted-foreground">Nenhuma revisão registrada ainda.</p>
+                              ) : (
+                                <ul className="m-0 list-disc pl-5">
+                                  {(revisionsById[contentObject.id] ?? []).map((revision) => (
+                                    <li key={revision.id} className="mb-1">
+                                      <span className="text-xs text-muted-foreground">
+                                        {formatDateTime(revision.created_at)} — edição de {revision.editor_username}
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </>
                   )}
 
-                  {activeTab === 'in_review' && canPublish && (
-                    <Button size="small" disabled={isBusy} onClick={() => handleAction(contentObject, 'draft')}>
-                      Devolver para rascunho
-                    </Button>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {activeTab === 'in_review' && canReview && (
+                      <Button size="sm" disabled={isBusy} onClick={() => handleAction(contentObject, 'published')}>
+                        {isBusy ? 'Movendo...' : 'Aprovar e publicar'}
+                      </Button>
+                    )}
 
-                  {canOpen && <Link href={`/${contentObject.owner_username}/${contentObject.slug}`}>Ver matéria</Link>}
-                </Box>
-              </Box>
+                    {activeTab === 'scheduled' && canPublish && (
+                      <Button size="sm" disabled={isBusy} onClick={() => handleAction(contentObject, 'published')}>
+                        {isBusy ? 'Movendo...' : 'Publicar agora'}
+                      </Button>
+                    )}
+
+                    {activeTab === 'in_review' && canPublish && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={isBusy}
+                        onClick={() => handleAction(contentObject, 'draft')}>
+                        Devolver para rascunho
+                      </Button>
+                    )}
+
+                    {canOpen && (
+                      <Link href={`/${contentObject.owner_username}/${contentObject.slug}`}>Ver matéria</Link>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
             );
           })}
-        </Box>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }

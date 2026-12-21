@@ -1,6 +1,7 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 
-import { Box, ButtonWithLoader, Text } from '@/TabNewsUI';
+import { ButtonWithLoader } from '@/TabNewsUI';
+import { Input } from '@/ui/input';
 
 export default function SchedulePicker({ onSchedule, isLoading, disabled }) {
   const [value, setValue] = useState('');
@@ -26,32 +27,23 @@ export default function SchedulePicker({ onSchedule, isLoading, disabled }) {
   }
 
   return (
-    <Box as="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center' }}>
-      <Box
-        as="input"
+    <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-2">
+      <Input
         type="datetime-local"
         aria-label="Data e hora do agendamento"
         value={value}
         onChange={(event) => setValue(event.target.value)}
         disabled={disabled || isLoading}
-        sx={{
-          p: 2,
-          borderRadius: '6px',
-          borderWidth: 1,
-          borderStyle: 'solid',
-          borderColor: 'border.default',
-          backgroundColor: 'canvas.default',
-          color: 'fg.default',
-        }}
+        className="w-auto"
       />
       <ButtonWithLoader type="submit" isLoading={isLoading} disabled={disabled} size="small" variant="primary">
         Agendar
       </ButtonWithLoader>
       {errorMessage && (
-        <Text as="span" role="alert" sx={{ color: 'danger.fg', fontSize: 0 }}>
+        <span role="alert" className="text-sm text-destructive">
           {errorMessage}
-        </Text>
+        </span>
       )}
-    </Box>
+    </form>
   );
 }

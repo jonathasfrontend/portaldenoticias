@@ -1,19 +1,15 @@
-import { render, screen } from '@testing-library/react';
+﻿import { render, screen } from '@testing-library/react';
 
 import AnunciosPage from 'pages/painel/anuncios/index.public.js';
 
 vi.mock('next/router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@tabnews/ui', () => {
-  function Select() {
-    return null;
-  }
-  function SelectOption() {
-    return null;
-  }
-  Select.Option = SelectOption;
-
-  return { Select };
-});
+vi.mock('@/ui/select', () => ({
+  Select: ({ children }) => <div>{children}</div>,
+  SelectTrigger: ({ children }) => <button type="button">{children}</button>,
+  SelectValue: () => null,
+  SelectContent: ({ children }) => <div>{children}</div>,
+  SelectItem: ({ children }) => <div>{children}</div>,
+}));
 vi.mock('pages/interface', () => ({
   useUser: () => ({ user: { features: ['create:content:news'] }, isLoading: false }),
   createErrorMessage: () => 'erro',

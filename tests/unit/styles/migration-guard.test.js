@@ -73,9 +73,22 @@ const task9 = [
   'pages/perfil/confirmar-email/[token].public.js',
 ];
 
+const task11 = [
+  'pages/interface/components/Charts/index.js',
+  'pages/interface/components/Graph/index.js',
+  'pages/interface/components/SchedulePicker/index.js',
+  'pages/interface/components/EditorialPanel/index.js',
+  'pages/painel/index.public.js',
+  'pages/painel/anuncios/index.public.js',
+  'pages/painel/capa/index.public.js',
+  'pages/painel/editorias/index.public.js',
+  'pages/painel/metricas/index.public.js',
+  'pages/publicar/index.public.js',
+];
+
 describe('migration guard (F1 shell)', () => {
-  it('manifest lista os arquivos migrados das tasks 3-9', () => {
-    for (const f of [...task38, ...task9]) {
+  it('manifest lista os arquivos migrados das tasks 3-11', () => {
+    for (const f of [...task38, ...task9, ...task11]) {
       expect(manifest).toContain(f);
     }
     expect(new Set(manifest).size).toBe(manifest.length);

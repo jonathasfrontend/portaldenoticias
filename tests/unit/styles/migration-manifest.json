@@ -92,5 +92,15 @@
   "pages/museu/evolucao-do-tabnews/index.public.js",
   "pages/404.public.js",
   "pages/500.public.js",
-  "pages/offline.public.js"
+  "pages/offline.public.js",
+  "pages/interface/components/Charts/index.js",
+  "pages/interface/components/Graph/index.js",
+  "pages/interface/components/SchedulePicker/index.js",
+  "pages/interface/components/EditorialPanel/index.js",
+  "pages/painel/index.public.js",
+  "pages/painel/anuncios/index.public.js",
+  "pages/painel/capa/index.public.js",
+  "pages/painel/editorias/index.public.js",
+  "pages/painel/metricas/index.public.js",
+  "pages/publicar/index.public.js"
 ]

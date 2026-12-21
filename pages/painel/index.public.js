@@ -1,7 +1,7 @@
-import { useRouter } from 'next/router';
+﻿import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 
-import { DefaultLayout, EditorialPanel, Heading } from '@/TabNewsUI';
+import { DefaultLayout, EditorialPanel } from '@/TabNewsUI';
 import { useUser } from 'pages/interface';
 
 export default function PainelPage() {
@@ -19,7 +19,6 @@ export default function PainelPage() {
   );
 
   useEffect(() => {
-    // Redirecionamentos só em efeito colateral, nunca durante o render (BUG-020).
     if (!isLoading && user && !hasEditorialFeature) {
       router.replace('/');
     }
@@ -28,8 +27,10 @@ export default function PainelPage() {
   if (isLoading || !user || !hasEditorialFeature) {
     return (
       <DefaultLayout metadata={{ title: 'Painel editorial' }}>
-        <Heading as="h1">Painel editorial</Heading>
-        {isLoading || !user ? <Heading as="p">Carregando...</Heading> : null}
+        <div className="space-y-3">
+          <h1 className="font-display text-3xl font-semibold tracking-tight">Painel editorial</h1>
+          {isLoading || !user ? <p className="text-sm text-muted-foreground">Carregando...</p> : null}
+        </div>
       </DefaultLayout>
     );
   }

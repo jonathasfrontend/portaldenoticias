@@ -1,11 +1,15 @@
-import { useRouter } from 'next/router';
+﻿import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { Box, Button, DefaultLayout, Flash, FormControl, Heading, Text, TextInput } from '@/TabNewsUI';
+import { DefaultLayout } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
+import { Card, CardContent } from '@/ui/card';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
 import { createErrorMessage, useUser } from 'pages/interface';
 
-// Espelha POST/PATCH de `pages/api/v1/sections`: exige `manage:sections`.
 const SECTION_FEATURES = ['manage:sections'];
 
 export default function EditoriasPage() {
@@ -97,14 +101,10 @@ export default function EditoriasPage() {
     }
   }
 
-  // Reordenação com auto-save: cada mudança de posição dispara PATCH.
   async function handleReposition(section, event) {
     const rawValue = event.target.value;
-
     if (rawValue === '') return;
-
     const position = Number(rawValue);
-
     if (!Number.isInteger(position) || position < 0) return;
 
     setMessage(null);
@@ -131,7 +131,7 @@ export default function EditoriasPage() {
   if (isUserLoading) {
     return (
       <DefaultLayout metadata={{ title: 'Editorias' }}>
-        <Heading>Carregando...</Heading>
+        <p className="text-sm text-muted-foreground">Carregando...</p>
       </DefaultLayout>
     );
   }
@@ -139,169 +139,149 @@ export default function EditoriasPage() {
   if (!user || !canManage) {
     return (
       <DefaultLayout metadata={{ title: 'Editorias' }}>
-        <Flash variant="danger">Você não possui permissão para gerenciar editorias.</Flash>
+        <Alert variant="destructive">
+          <AlertDescription>Você não possui permissão para gerenciar editorias.</AlertDescription>
+        </Alert>
       </DefaultLayout>
     );
   }
 
   return (
     <DefaultLayout metadata={{ title: 'Editorias' }}>
-      <Box sx={{ width: '100%' }}>
-        <Heading as="h1" sx={{ mb: 2 }}>
-          Editorias
-        </Heading>
-        <Text as="p" sx={{ mb: 3, color: 'fg.muted' }}>
-          Editorias organizam as matérias da redação e aparecem na navegação e no editor de conteúdo. O slug é imutável:
-          define a URL <code>/editoria/[slug]</code>.
-        </Text>
+      <div className="w-full space-y-6">
+        <div className="space-y-2">
+          <h1 className="font-display text-3xl font-semibold tracking-tight">Editorias</h1>
+          <p className="text-sm text-muted-foreground">
+            Editorias organizam as matérias da redação e aparecem na navegação e no editor de conteúdo. O slug é
+            imutável: define a URL <code>/editoria/[slug]</code>.
+          </p>
+        </div>
 
         {message && (
-          <Flash variant={message.variant} sx={{ mb: 3 }}>
-            {message.text}
-          </Flash>
+          <Alert variant={message.variant === 'danger' ? 'destructive' : 'default'}>
+            <AlertDescription>{message.text}</AlertDescription>
+          </Alert>
         )}
 
-        <Box
-          as="form"
-          onSubmit={handleCreate}
-          sx={{
-            display: 'grid',
-            gap: 3,
-            p: 4,
-            mb: 4,
-            borderWidth: 1,
-            borderStyle: 'solid',
-            borderColor: 'border.default',
-            borderRadius: '6px',
-          }}>
-          <Heading as="h2" sx={{ fontSize: 2 }}>
-            Criar editoria
-          </Heading>
+        <Card>
+          <CardContent className="p-4">
+            <form onSubmit={handleCreate} className="grid gap-4">
+              <h2 className="font-display text-xl font-semibold tracking-tight">Criar editoria</h2>
 
-          <FormControl id="section-name">
-            <FormControl.Label>Nome da editoria</FormControl.Label>
-            <TextInput
-              contrast
-              name="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Ex.: Economia"
-              required
-              block
-            />
-          </FormControl>
+              <div className="space-y-2">
+                <Label htmlFor="section-name">Nome da editoria</Label>
+                <Input
+                  id="section-name"
+                  name="name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Ex.: Economia"
+                  required
+                />
+              </div>
 
-          <FormControl id="section-slug">
-            <FormControl.Label>Slug (opcional)</FormControl.Label>
-            <TextInput
-              contrast
-              name="slug"
-              value={slug}
-              onChange={(event) => setSlug(event.target.value)}
-              placeholder="Gerado do nome quando vazio"
-              block
-            />
-            <FormControl.Caption>Imutável depois de criada: define a URL da editoria.</FormControl.Caption>
-          </FormControl>
+              <div className="space-y-2">
+                <Label htmlFor="section-slug">Slug (opcional)</Label>
+                <Input
+                  id="section-slug"
+                  name="slug"
+                  value={slug}
+                  onChange={(event) => setSlug(event.target.value)}
+                  placeholder="Gerado do nome quando vazio"
+                />
+                <p className="text-xs text-muted-foreground">Imutável depois de criada: define a URL da editoria.</p>
+              </div>
 
-          <FormControl id="section-position">
-            <FormControl.Label>Posição (opcional)</FormControl.Label>
-            <TextInput
-              contrast
-              name="position"
-              value={position}
-              onChange={(event) => setPosition(event.target.value)}
-              inputMode="numeric"
-              placeholder="0"
-              block
-            />
-          </FormControl>
+              <div className="space-y-2">
+                <Label htmlFor="section-position">Posição (opcional)</Label>
+                <Input
+                  id="section-position"
+                  name="position"
+                  value={position}
+                  onChange={(event) => setPosition(event.target.value)}
+                  inputMode="numeric"
+                  placeholder="0"
+                />
+              </div>
 
-          <Box>
-            <Button type="submit" variant="primary" disabled={isSubmitting || !name.trim()}>
-              {isSubmitting ? 'Salvando...' : 'Criar editoria'}
-            </Button>
-          </Box>
-        </Box>
+              <div>
+                <Button type="submit" disabled={isSubmitting || !name.trim()}>
+                  {isSubmitting ? 'Salvando...' : 'Criar editoria'}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
 
-        <Heading as="h2" sx={{ fontSize: 2, mb: 2 }}>
-          Editorias ativas
-        </Heading>
+        <div className="space-y-3">
+          <h2 className="font-display text-2xl font-semibold tracking-tight">Editorias ativas</h2>
 
-        {sections.length === 0 ? (
-          <Text>Nenhuma editoria criada ainda.</Text>
-        ) : (
-          <Box as="ul" sx={{ display: 'grid', gap: 2, padding: 0, margin: 0, listStyle: 'none' }}>
-            {sections.map((section) => (
-              <Box
-                as="li"
-                key={section.id}
-                sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 2,
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  p: 3,
-                  borderWidth: 1,
-                  borderStyle: 'solid',
-                  borderColor: 'border.default',
-                  borderRadius: '6px',
-                }}>
-                {editingId === section.id ? (
-                  <Box sx={{ display: 'flex', gap: 2, flex: 1 }}>
-                    <TextInput
-                      value={editingName}
-                      onChange={(event) => setEditingName(event.target.value)}
-                      aria-label={`Novo nome de ${section.name}`}
-                      block
-                    />
-                    <Button size="small" onClick={() => handleRename(section.id)}>
-                      Salvar
-                    </Button>
-                    <Button
-                      size="small"
-                      variant="invisible"
-                      onClick={() => {
-                        setEditingId(null);
-                        setEditingName('');
-                      }}>
-                      Cancelar
-                    </Button>
-                  </Box>
-                ) : (
-                  <>
-                    <Box>
-                      <Text sx={{ fontWeight: 'semibold' }}>{section.name}</Text>
-                      <Text as="p" sx={{ fontSize: 0, color: 'fg.muted' }}>
-                        /editoria/{section.slug}
-                        {section.position ? ` · posição ${section.position}` : ''}
-                      </Text>
-                    </Box>
-                    <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-                      <TextInput
-                        aria-label={`Posição de ${section.name}`}
-                        value={section.position ?? 0}
-                        onChange={(event) => handleReposition(section, event)}
-                        inputMode="numeric"
-                        sx={{ width: '80px' }}
-                      />
-                      <Button
-                        size="small"
-                        onClick={() => {
-                          setEditingId(section.id);
-                          setEditingName(section.name);
-                        }}>
-                        Renomear
-                      </Button>
-                    </Box>
-                  </>
-                )}
-              </Box>
-            ))}
-          </Box>
-        )}
-      </Box>
+          {sections.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhuma editoria criada ainda.</p>
+          ) : (
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {sections.map((section) => (
+                <li key={section.id}>
+                  <Card>
+                    <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                      {editingId === section.id ? (
+                        <div className="flex flex-1 flex-wrap gap-2">
+                          <Input
+                            value={editingName}
+                            onChange={(event) => setEditingName(event.target.value)}
+                            aria-label={`Novo nome de ${section.name}`}
+                            className="min-w-[220px] flex-1"
+                          />
+                          <Button size="sm" onClick={() => handleRename(section.id)}>
+                            Salvar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              setEditingId(null);
+                              setEditingName('');
+                            }}>
+                            Cancelar
+                          </Button>
+                        </div>
+                      ) : (
+                        <>
+                          <div>
+                            <p className="font-semibold">{section.name}</p>
+                            <p className="text-sm text-muted-foreground">
+                              /editoria/{section.slug}
+                              {section.position ? ` • posição ${section.position}` : ''}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              aria-label={`Posição de ${section.name}`}
+                              value={section.position ?? 0}
+                              onChange={(event) => handleReposition(section, event)}
+                              inputMode="numeric"
+                              className="w-20"
+                            />
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setEditingId(section.id);
+                                setEditingName(section.name);
+                              }}>
+                              Renomear
+                            </Button>
+                          </div>
+                        </>
+                      )}
+                    </CardContent>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
     </DefaultLayout>
   );
 }

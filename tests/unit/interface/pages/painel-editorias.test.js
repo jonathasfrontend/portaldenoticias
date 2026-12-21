@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+﻿// @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import EditoriasPage from 'pages/painel/editorias/index.public.js';
@@ -30,31 +30,9 @@ vi.mock('pages/interface', () => ({
   createErrorMessage: (body) => body?.message ?? 'Erro inesperado.',
 }));
 
-vi.mock('@/TabNewsUI', () => {
-  function Box({ as: Component = 'div', children, ...props }) {
-    return <Component {...props}>{children}</Component>;
-  }
-
-  const FormControl = ({ children }) => <div>{children}</div>;
-  FormControl.Label = function FormControlLabel({ children }) {
-    return <label>{children}</label>;
-  };
-  FormControl.Caption = function FormControlCaption({ children }) {
-    return <small>{children}</small>;
-  };
-
-  return {
-    Box,
-    Button: (props) => <button {...props} />,
-    DefaultLayout: ({ children }) => <div>{children}</div>,
-    Flash: ({ children }) => <div role="status">{children}</div>,
-    FormControl,
-    Heading: ({ children }) => <h1>{children}</h1>,
-    Link: ({ children, href }) => <a href={href}>{children}</a>,
-    TextInput: (props) => <input {...props} />,
-    Text: ({ children }) => <p>{children}</p>,
-  };
-});
+vi.mock('@/TabNewsUI', () => ({
+  DefaultLayout: ({ children }) => <div>{children}</div>,
+}));
 
 describe('Painel de editorias', () => {
   afterEach(() => {

@@ -1,14 +1,18 @@
-import { Select } from '@tabnews/ui';
-import { useRouter } from 'next/router';
+﻿import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { Box, Button, DefaultLayout, Flash, FormControl, Heading, Link, Text, TextInput } from '@/TabNewsUI';
+import { DefaultLayout, Link } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
+import { Card, CardContent } from '@/ui/card';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/select';
 import { createErrorMessage, useUser } from 'pages/interface';
 
 const AD_SLOT_KEYS = ['ad_home_top', 'ad_home_middle', 'ad_article', 'ad_feed'];
 
-// Espelha PUT/DELETE de `pages/api/v1/home-slots`: exige `publish:content`.
 const AD_FEATURES = ['publish:content'];
 
 export default function AnunciosPage() {
@@ -89,7 +93,7 @@ export default function AnunciosPage() {
   if (isUserLoading) {
     return (
       <DefaultLayout metadata={{ title: 'Anúncios' }}>
-        <Heading>Carregando...</Heading>
+        <p className="text-sm text-muted-foreground">Carregando...</p>
       </DefaultLayout>
     );
   }
@@ -97,134 +101,134 @@ export default function AnunciosPage() {
   if (!user || !canManage) {
     return (
       <DefaultLayout metadata={{ title: 'Anúncios' }}>
-        <Flash variant="danger">Você não possui permissão para gerenciar anúncios.</Flash>
+        <Alert variant="destructive">
+          <AlertDescription>Você não possui permissão para gerenciar anúncios.</AlertDescription>
+        </Alert>
       </DefaultLayout>
     );
   }
 
   return (
     <DefaultLayout metadata={{ title: 'Anúncios' }}>
-      <Box sx={{ width: '100%' }}>
-        <Heading as="h1" sx={{ mb: 2 }}>
-          Anúncios
-        </Heading>
-        <Text as="p" sx={{ mb: 3, color: 'fg.muted' }}>
-          Slots de publicidade são identificados pelo prefixo <code>ad_</code> e sempre exibidos com o rótulo
-          &quot;Publicidade&quot;. Anúncios são conteúdos do tipo <code>ad</code> e nunca entram no ranking orgânico.
-        </Text>
+      <div className="w-full space-y-6">
+        <div className="space-y-2">
+          <h1 className="font-display text-3xl font-semibold tracking-tight">Anúncios</h1>
+          <p className="text-sm text-muted-foreground">
+            Slots de publicidade são identificados pelo prefixo <code>ad_</code> e sempre exibidos com o rótulo
+            &quot;Publicidade&quot;. Anúncios são conteúdos do tipo <code>ad</code> e nunca entram no ranking orgânico.
+          </p>
+        </div>
 
         {message && (
-          <Flash variant={message.variant} sx={{ mb: 3 }}>
-            {message.text}
-          </Flash>
+          <Alert variant={message.variant === 'danger' ? 'destructive' : 'default'}>
+            <AlertDescription>{message.text}</AlertDescription>
+          </Alert>
         )}
 
-        <Box
-          as="form"
-          onSubmit={handleSubmit}
-          sx={{
-            display: 'grid',
-            gap: 3,
-            p: 4,
-            mb: 4,
-            borderWidth: 1,
-            borderStyle: 'solid',
-            borderColor: 'border.default',
-            borderRadius: '6px',
-          }}>
-          <Heading as="h2" sx={{ fontSize: 2 }}>
-            Criar ou atualizar slot
-          </Heading>
+        <Card>
+          <CardContent className="p-4">
+            <form onSubmit={handleSubmit} className="grid gap-4">
+              <h2 className="font-display text-xl font-semibold tracking-tight">Criar ou atualizar slot</h2>
 
-          <FormControl id="slot_key">
-            <FormControl.Label>Slot</FormControl.Label>
-            <Select value={slotKey} onChange={(event) => setSlotKey(event.target.value)}>
-              {AD_SLOT_KEYS.map((key) => (
-                <Select.Option key={key} value={key}>
-                  {key}
-                </Select.Option>
-              ))}
-            </Select>
-          </FormControl>
+              <div className="space-y-2">
+                <Label htmlFor="slot_key">Slot</Label>
+                <Select value={slotKey} onValueChange={setSlotKey}>
+                  <SelectTrigger id="slot_key" aria-label="Slot">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AD_SLOT_KEYS.map((key) => (
+                      <SelectItem key={key} value={key}>
+                        {key}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
-          <FormControl id="content_id">
-            <FormControl.Label>Publicação patrocinada</FormControl.Label>
-            <Select value={contentId} onChange={(event) => setContentId(event.target.value)}>
-              <Select.Option value="">Selecione um anúncio publicado</Select.Option>
-              {ads.map((ad) => (
-                <Select.Option key={ad.id} value={ad.id}>
-                  {ad.title} ({ad.owner_username})
-                </Select.Option>
-              ))}
-            </Select>
-            {ads.length === 0 && (
-              <FormControl.Caption>
-                Nenhum anúncio publicado. <Link href="/publicar">Crie uma publicação patrocinada</Link> primeiro.
-              </FormControl.Caption>
-            )}
-          </FormControl>
+              <div className="space-y-2">
+                <Label htmlFor="content_id">Publicação patrocinada</Label>
+                <Select value={contentId} onValueChange={setContentId}>
+                  <SelectTrigger id="content_id" aria-label="Publicação patrocinada">
+                    <SelectValue placeholder="Selecione um anúncio publicado" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Selecione um anúncio publicado</SelectItem>
+                    {ads.map((ad) => (
+                      <SelectItem key={ad.id} value={ad.id}>
+                        {ad.title} ({ad.owner_username})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {ads.length === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Nenhum anúncio publicado. <Link href="/publicar">Crie uma publicação patrocinada</Link> primeiro.
+                  </p>
+                )}
+              </div>
 
-          <FormControl id="position">
-            <FormControl.Label>Posição</FormControl.Label>
-            <TextInput
-              value={position}
-              onChange={(event) => setPosition(event.target.value)}
-              inputMode="numeric"
-              placeholder="0"
-            />
-          </FormControl>
+              <div className="space-y-2">
+                <Label htmlFor="position">Posição</Label>
+                <Input
+                  id="position"
+                  value={position}
+                  onChange={(event) => setPosition(event.target.value)}
+                  inputMode="numeric"
+                  placeholder="0"
+                />
+              </div>
 
-          <FormControl id="expires_at">
-            <FormControl.Label>Expira em (opcional)</FormControl.Label>
-            <TextInput type="date" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} />
-          </FormControl>
+              <div className="space-y-2">
+                <Label htmlFor="expires_at">Expira em (opcional)</Label>
+                <Input
+                  id="expires_at"
+                  type="date"
+                  value={expiresAt}
+                  onChange={(event) => setExpiresAt(event.target.value)}
+                />
+              </div>
 
-          <Box>
-            <Button type="submit" variant="primary" disabled={isSubmitting || !contentId}>
-              {isSubmitting ? 'Salvando...' : 'Salvar slot'}
-            </Button>
-          </Box>
-        </Box>
-
-        <Heading as="h2" sx={{ fontSize: 2, mb: 2 }}>
-          Slots ativos
-        </Heading>
-
-        {adSlots.length === 0 ? (
-          <Text>Nenhum slot de anúncio ativo no momento.</Text>
-        ) : (
-          <Box as="ul" sx={{ display: 'grid', gap: 2, padding: 0, margin: 0, listStyle: 'none' }}>
-            {adSlots.map((slot) => (
-              <Box
-                as="li"
-                key={slot.slot_key}
-                sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 2,
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  p: 3,
-                  borderWidth: 1,
-                  borderStyle: 'solid',
-                  borderColor: 'border.default',
-                  borderRadius: '6px',
-                }}>
-                <Box>
-                  <Text sx={{ fontWeight: 'semibold' }}>{slot.slot_key}</Text>
-                  <Text as="p" sx={{ fontSize: 0, color: 'fg.muted' }}>
-                    {slot.content?.title} · {slot.content?.owner_username}
-                    {slot.expires_at ? ` · expira em ${new Date(slot.expires_at).toLocaleDateString('pt-BR')}` : ''}
-                  </Text>
-                </Box>
-                <Button variant="danger" size="small" onClick={() => handleRemove(slot.slot_key)}>
-                  Desativar
+              <div>
+                <Button type="submit" disabled={isSubmitting || !contentId || contentId === 'none'}>
+                  {isSubmitting ? 'Salvando...' : 'Salvar slot'}
                 </Button>
-              </Box>
-            ))}
-          </Box>
-        )}
-      </Box>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-3">
+          <h2 className="font-display text-2xl font-semibold tracking-tight">Slots ativos</h2>
+
+          {adSlots.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhum slot de anúncio ativo no momento.</p>
+          ) : (
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {adSlots.map((slot) => (
+                <li key={slot.slot_key}>
+                  <Card>
+                    <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                      <div>
+                        <p className="font-semibold">{slot.slot_key}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {slot.content?.title} • {slot.content?.owner_username}
+                          {slot.expires_at
+                            ? ` • expira em ${new Date(slot.expires_at).toLocaleDateString('pt-BR')}`
+                            : ''}
+                        </p>
+                      </div>
+                      <Button variant="destructive" size="sm" onClick={() => handleRemove(slot.slot_key)}>
+                        Desativar
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
     </DefaultLayout>
   );
 }

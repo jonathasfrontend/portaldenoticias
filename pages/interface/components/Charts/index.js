@@ -1,23 +1,28 @@
-import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
+﻿import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 
-import { Box, useTheme } from '@/TabNewsUI';
+import { useTheme } from '@/TabNewsUI';
 
-export function BarChart({ title, data, yDataKey, name, fill = '#2da44e', xDataKey = 'date' }) {
-  const { theme } = useTheme();
-  const { colors } = theme;
+export function BarChart({ title, data, yDataKey, name, fill = 'var(--chart-1)', xDataKey = 'date' }) {
+  const { resolvedColorMode } = useTheme();
 
   return (
-    <Box>
-      <h2>{title}</h2>
-      <Box width="100%" height="140px">
+    <div className="rounded-2xl border border-border p-4" data-color-mode={resolvedColorMode}>
+      <h2 className="font-display text-lg font-semibold tracking-tight">{title}</h2>
+      <div className="mt-2 h-[140px] w-full">
         <ResponsiveContainer>
           <RechartsBarChart height={400} data={data}>
-            <XAxis dataKey={xDataKey} tick={{ fontSize: 10 }} />
-            <Tooltip contentStyle={{ backgroundColor: colors.canvas.default }} />
+            <XAxis dataKey={xDataKey} tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }} />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: 'var(--popover)',
+                color: 'var(--popover-foreground)',
+                border: '1px solid var(--border)',
+              }}
+            />
             <Bar type="monotone" dataKey={yDataKey} name={name} fill={fill} />
           </RechartsBarChart>
         </ResponsiveContainer>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }

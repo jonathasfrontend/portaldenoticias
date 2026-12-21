@@ -1,17 +1,19 @@
-import { Select } from '@tabnews/ui';
-import dynamic from 'next/dynamic';
+﻿import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { Box, Button, DefaultLayout, Flash, FormControl, Heading, Link, Text, TextInput } from '@/TabNewsUI';
+import { DefaultLayout, Link } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
+import { Card, CardContent } from '@/ui/card';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/select';
 import { useUser } from 'pages/interface';
 
-// recharts sai do First Load da rota: chunk assíncrono carregado na hidratação.
-// SSR mantido (dynamic padrão) — o gráfico hoje renderiza título/container no HTML.
 const BarChart = dynamic(() => import('@/Charts').then((mod) => mod.BarChart));
 
-// Espelha `pages/api/v1/analytics/editorial`: `create:content:news` não basta.
 const EDITORIAL_FEATURES = ['review:content', 'publish:content', 'manage:sections'];
 
 export default function MetricasPage() {
@@ -50,7 +52,7 @@ export default function MetricasPage() {
   if (isUserLoading) {
     return (
       <DefaultLayout metadata={{ title: 'Métricas editoriais' }}>
-        <Heading>Carregando...</Heading>
+        <p className="text-sm text-muted-foreground">Carregando...</p>
       </DefaultLayout>
     );
   }
@@ -58,126 +60,113 @@ export default function MetricasPage() {
   if (!user || !canAccess) {
     return (
       <DefaultLayout metadata={{ title: 'Métricas editoriais' }}>
-        <Flash variant="danger">Você não possui permissão para acessar as métricas editoriais.</Flash>
+        <Alert variant="destructive">
+          <AlertDescription>Você não possui permissão para acessar as métricas editoriais.</AlertDescription>
+        </Alert>
       </DefaultLayout>
     );
   }
 
   return (
     <DefaultLayout metadata={{ title: 'Métricas editoriais' }}>
-      <Box sx={{ width: '100%' }}>
-        <Heading as="h1" sx={{ mb: 2 }}>
-          Métricas editoriais
-        </Heading>
-        <Text as="p" sx={{ mb: 3, color: 'fg.muted' }}>
-          Visualizações agregadas por matéria. Nenhum dado individual de leitor é exposto.
-        </Text>
+      <div className="w-full space-y-6">
+        <div className="space-y-2">
+          <h1 className="font-display text-3xl font-semibold tracking-tight">Métricas editoriais</h1>
+          <p className="text-sm text-muted-foreground">
+            Visualizações agregadas por matéria. Nenhum dado individual de leitor é exposto.
+          </p>
+        </div>
 
-        <Box
-          as="form"
-          onSubmit={handleSubmit}
-          sx={{
-            display: 'grid',
-            gap: 3,
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            alignItems: 'end',
-            p: 4,
-            mb: 4,
-            borderWidth: 1,
-            borderStyle: 'solid',
-            borderColor: 'border.default',
-            borderRadius: '6px',
-          }}>
-          <FormControl id="section">
-            <FormControl.Label>Editoria (slug)</FormControl.Label>
-            <TextInput value={section} onChange={(event) => setSection(event.target.value)} placeholder="tecnologia" />
-          </FormControl>
+        <Card>
+          <CardContent className="p-4">
+            <form onSubmit={handleSubmit} className="grid items-end gap-4 md:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+              <div className="space-y-2">
+                <Label htmlFor="section">Editoria (slug)</Label>
+                <Input
+                  id="section"
+                  value={section}
+                  onChange={(event) => setSection(event.target.value)}
+                  placeholder="tecnologia"
+                />
+              </div>
 
-          <FormControl id="author">
-            <FormControl.Label>Autor (username)</FormControl.Label>
-            <TextInput value={author} onChange={(event) => setAuthor(event.target.value)} placeholder="fulano" />
-          </FormControl>
+              <div className="space-y-2">
+                <Label htmlFor="author">Autor (username)</Label>
+                <Input
+                  id="author"
+                  value={author}
+                  onChange={(event) => setAuthor(event.target.value)}
+                  placeholder="fulano"
+                />
+              </div>
 
-          <FormControl id="range">
-            <FormControl.Label>Período</FormControl.Label>
-            <Select value={range} onChange={(event) => setRange(event.target.value)}>
-              <Select.Option value="7">Últimos 7 dias</Select.Option>
-              <Select.Option value="30">Últimos 30 dias</Select.Option>
-            </Select>
-          </FormControl>
+              <div className="space-y-2">
+                <Label htmlFor="range">Período</Label>
+                <Select value={range} onValueChange={setRange}>
+                  <SelectTrigger id="range" aria-label="Período">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="7">Últimos 7 dias</SelectItem>
+                    <SelectItem value="30">Últimos 30 dias</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-          <Button type="submit" variant="primary">
-            Filtrar
-          </Button>
-        </Box>
+              <Button type="submit">Filtrar</Button>
+            </form>
+          </CardContent>
+        </Card>
 
-        {isLoading && <Text>Carregando métricas...</Text>}
+        {isLoading && <p className="text-sm text-muted-foreground">Carregando métricas...</p>}
 
         {metrics && !metrics.available && (
-          <Flash variant="warning" sx={{ mb: 3 }}>
-            O serviço de analytics está indisponível no momento. Os totais abaixo podem aparecer zerados.
-          </Flash>
+          <Alert>
+            <AlertDescription>
+              O serviço de analytics está indisponível no momento. Os totais abaixo podem aparecer zerados.
+            </AlertDescription>
+          </Alert>
         )}
 
         {metrics && (
           <>
-            <Box
-              sx={{
-                p: 4,
-                mb: 4,
-                borderWidth: 1,
-                borderStyle: 'solid',
-                borderColor: 'border.default',
-                borderRadius: '6px',
-              }}>
-              <BarChart
-                title={`Visualizações por dia (${metrics.range} dias)`}
-                data={metrics.series}
-                yDataKey="views"
-                name="Visualizações"
-              />
-            </Box>
+            <BarChart
+              title={`Visualizações por dia (${metrics.range} dias)`}
+              data={metrics.series}
+              yDataKey="views"
+              name="Visualizações"
+            />
 
-            <Heading as="h2" sx={{ fontSize: 2, mb: 2 }}>
-              Matérias mais lidas
-            </Heading>
+            <div className="space-y-3">
+              <h2 className="font-display text-2xl font-semibold tracking-tight">Matérias mais lidas</h2>
 
-            {metrics.totals.length === 0 ? (
-              <Text>Nenhuma matéria publicada no período com os filtros atuais.</Text>
-            ) : (
-              <Box as="ol" sx={{ display: 'grid', gap: 2, padding: 0, margin: 0, listStyle: 'none' }}>
-                {metrics.totals.map((metric) => (
-                  <Box
-                    as="li"
-                    key={metric.id}
-                    sx={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: 2,
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      p: 3,
-                      borderWidth: 1,
-                      borderStyle: 'solid',
-                      borderColor: 'border.default',
-                      borderRadius: '6px',
-                    }}>
-                    <Box sx={{ flex: 1, minWidth: '200px' }}>
-                      <Link href={metric.path} sx={{ fontWeight: 'semibold', wordBreak: 'break-word' }}>
-                        {metric.title}
-                      </Link>
-                      <Text as="p" sx={{ fontSize: 0, color: 'fg.muted' }}>
-                        {metric.owner_username}
-                      </Text>
-                    </Box>
-                    <Text sx={{ fontWeight: 'semibold' }}>{metric.views} visualizações</Text>
-                  </Box>
-                ))}
-              </Box>
-            )}
+              {metrics.totals.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Nenhuma matéria publicada no período com os filtros atuais.
+                </p>
+              ) : (
+                <ol className="m-0 grid list-none gap-2 p-0">
+                  {metrics.totals.map((metric) => (
+                    <li key={metric.id}>
+                      <Card>
+                        <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                          <div className="min-w-[200px] flex-1">
+                            <Link href={metric.path} className="font-semibold">
+                              {metric.title}
+                            </Link>
+                            <p className="text-sm text-muted-foreground">{metric.owner_username}</p>
+                          </div>
+                          <span className="font-semibold">{metric.views} visualizações</span>
+                        </CardContent>
+                      </Card>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
           </>
         )}
-      </Box>
+      </div>
     </DefaultLayout>
   );
 }
