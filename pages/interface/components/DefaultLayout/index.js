@@ -16,11 +16,11 @@ export default function DefaultLayout({ children, containerWidth = 'large', meta
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {metadata && <Head metadata={metadata} />}
       {
-        // eslint-disable-next-line github/a11y-no-visually-hidden-interactive-element -- skip link vis?vel ao receber foco
+        // eslint-disable-next-line github/a11y-no-visually-hidden-interactive-element -- skip link visível ao receber foco
         <a
           href="#conteudo"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-foreground focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring">
-          Pular para o conte?do
+          Pular para o conteúdo
         </a>
       }
 
