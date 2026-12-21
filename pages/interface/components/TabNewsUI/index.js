@@ -1,8 +1,8 @@
-export { default as AdBanner } from '@/AdBanner';
+﻿export { default as AdBanner } from '@/AdBanner';
 export { default as ButtonWithLoader } from '@/ButtonWithLoader';
 export { default as CharacterCount } from '@/CharacterCount';
-// Confetti NÃO é re-exportado aqui: react-confetti cairia no chunk compartilhado
-// do _app (evidência Task 10). Consumidores importam via next/dynamic.
+// Confetti NÃƒO Ã© re-exportado aqui: react-confetti cairia no chunk compartilhado
+// do _app (evidÃªncia Task 10). Consumidores importam via next/dynamic.
 export { default as Content } from '@/Content';
 export { default as ContentList } from '@/ContentList';
 export { default as CorrectionBlock } from '@/CorrectionBlock';
@@ -34,7 +34,7 @@ export { default as TabCashCount } from '@/TabCashCount';
 export { default as TabCoinBalanceTooltip } from '@/TabCoinBalanceTooltip';
 export { default as TabCoinButtons } from '@/TabCoinButtons';
 export { default as TabCoinCount } from '@/TabCoinCount';
-export { default as ThemeProvider } from '@/ThemeProvider';
+export { default as ThemeProvider, useTheme } from '@/ThemeProvider';
 export { default as ThemeSelector, ThemeSwitcher } from '@/ThemeSelector';
 export { default as Tooltip } from '@/Tooltip';
 export { default as Turnstile } from '@/Turnstile';
@@ -67,7 +67,6 @@ export {
   TooltipV1,
   Truncate,
   useConfirm,
-  useTheme,
 } from '@tabnews/ui';
 export { Textarea } from '@tabnews/ui/primer';
 

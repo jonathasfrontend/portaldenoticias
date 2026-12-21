@@ -1,72 +1,47 @@
-import { Box, Button, SegmentedControl, useTheme } from '@/TabNewsUI';
-import { MoonIcon, SunIcon } from '@/TabNewsUI/icons';
+﻿import { MoonIcon, SunIcon } from '@/TabNewsUI/icons';
+import { useTheme } from '@/ThemeProvider';
 
-export default function ThemeSelector({ onSelect, sx, ...props }) {
+const OPTIONS = [
+  { mode: 'dark', label: 'Tema escuro', text: null, icon: MoonIcon },
+  { mode: 'auto', label: 'Tema automático', text: 'Auto', icon: null },
+  { mode: 'light', label: 'Tema claro', text: null, icon: SunIcon },
+];
+
+export default function ThemeSelector({ onSelect, className, ...props }) {
   const { colorMode, setColorMode } = useTheme();
 
-  const handleChangeColorMode = (index) => {
-    const mode = ['dark', 'auto', 'light'][index];
+  function handleSelect(mode) {
     setColorMode(mode);
     onSelect?.(mode);
-    localStorage.setItem('colorMode', mode);
-  };
+  }
 
   return (
-    <Box sx={{ maxWidth: '160px', mx: 'auto', color: 'accent.emphasis', ...sx }} {...props}>
-      <SegmentedControl
-        aria-label="Seletor de tema: claro, automático ou escuro"
-        size="small"
-        onChange={handleChangeColorMode}
-        fullWidth>
-        <SegmentedControl.IconButton
-          aria-label="Tema escuro"
-          selected={['night', 'dark'].includes(colorMode)}
-          icon={MoonIcon}
-          size="small"
-        />
-        <SegmentedControl.Button aria-label="Tema automático" selected={'auto' === colorMode} size="small">
-          Auto
-        </SegmentedControl.Button>
-        <SegmentedControl.IconButton
-          aria-label="Tema claro"
-          selected={['day', 'light'].includes(colorMode)}
-          icon={SunIcon}
-          size="small"
-        />
-      </SegmentedControl>
-    </Box>
+    <div role="group" className={className} {...props}>
+      {OPTIONS.map(({ mode, label, text, icon: Icon }) => (
+        <button
+          key={mode}
+          type="button"
+          aria-label={label}
+          aria-pressed={colorMode === mode}
+          onClick={() => handleSelect(mode)}>
+          {Icon ? <Icon /> : text}
+        </button>
+      ))}
+    </div>
   );
 }
 
 export function ThemeSwitcher({ ...props }) {
-  const { resolvedColorMode: mode, setColorMode } = useTheme();
-  const isLight = ['day', 'light'].includes(mode);
+  const { resolvedColorMode, setColorMode } = useTheme();
+  const isLight = resolvedColorMode === 'light';
 
-  const handleSwitchMode = () => {
-    const newMode = isLight ? 'dark' : 'light';
-    setColorMode(newMode);
-    localStorage.setItem('colorMode', newMode);
-  };
+  function handleSwitchMode() {
+    setColorMode(isLight ? 'dark' : 'light');
+  }
 
   return (
-    <Button
-      aria-label='Alternar tema entre "claro" e "escuro"'
-      onClick={handleSwitchMode}
-      variant="invisible"
-      sx={{
-        color: isLight ? '#e7dfc3' : '#ecdc0f99',
-        '&:hover': {
-          color: isLight ? '#e7dfc370' : '#ecdc0f',
-          backgroundColor: 'transparent',
-        },
-        '&:focus-visible': {
-          outline: '2px solid #FFF',
-        },
-        px: '7px',
-        pb: '3px',
-      }}
-      {...props}>
+    <button type="button" aria-label='Alternar tema entre "claro" e "escuro"' onClick={handleSwitchMode} {...props}>
       {isLight ? <MoonIcon size={16} /> : <SunIcon size={16} />}
-    </Button>
+    </button>
   );
 }
