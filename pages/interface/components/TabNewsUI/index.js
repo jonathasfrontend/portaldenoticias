@@ -1,4 +1,4 @@
-﻿export { default as AdBanner } from '@/AdBanner';
+export { default as AdBanner } from '@/AdBanner';
 export { default as ButtonWithLoader } from '@/ButtonWithLoader';
 export { default as CharacterCount } from '@/CharacterCount';
 // Confetti NÃƒO Ã© re-exportado aqui: react-confetti cairia no chunk compartilhado

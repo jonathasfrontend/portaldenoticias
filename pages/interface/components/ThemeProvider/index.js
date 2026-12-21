@@ -1,4 +1,4 @@
-﻿import { ThemeProvider as PrimerThemeProvider } from '@tabnews/ui';
+import { ThemeProvider as PrimerThemeProvider } from '@tabnews/ui';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import NextNProgress from '@/Progressbar';
@@ -69,14 +69,24 @@ export function useTheme() {
 }
 
 export default function ThemeProvider({ children, ...props }) {
-  const [colorMode, setColorModeState] = useState(() => readStoredColorMode());
-  const [systemPrefersDark, setSystemPrefersDark] = useState(() => getSystemPrefersDark());
+  // SSR/light first render matches server; real mode is read on mount to avoid
+  // hydration mismatch and to avoid removing the inline-script .dark before resolve.
+  const [colorMode, setColorModeState] = useState('light');
+  const [systemPrefersDark, setSystemPrefersDark] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
   const resolvedColorMode = resolveColorMode(colorMode, systemPrefersDark);
 
   useEffect(() => {
+    setColorModeState(readStoredColorMode());
+    setSystemPrefersDark(getSystemPrefersDark());
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
     applyResolvedColorMode(resolvedColorMode);
-  }, [resolvedColorMode]);
+  }, [resolvedColorMode, hydrated]);
 
   useEffect(() => {
     if (colorMode !== 'auto') return undefined;
