@@ -1,4 +1,4 @@
-import { ThemeProvider } from '@primer/react';
+import ThemeProvider from '@/ThemeProvider';
 import { act, render } from '@testing-library/react';
 
 import Turnstile from 'pages/interface/components/Turnstile';

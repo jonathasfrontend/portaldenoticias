@@ -1,7 +1,8 @@
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
-import { Button, Flash } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
 import { useUser } from 'pages/interface';
 
 const TARGET_LABELS = {
@@ -100,32 +101,39 @@ export default function FollowButton({ targetType, targetId, targetName, ...prop
   return (
     <>
       <Button
-        variant={isFollowing ? 'default' : 'primary'}
-        size="small"
-        isLoading={isLoading}
+        variant={isFollowing ? 'secondary' : 'default'}
+        size="sm"
         disabled={isBusy}
         onClick={handleClick}
         aria-pressed={Boolean(isFollowing)}
+        className="rounded-full"
         {...props}>
-        {isFollowing ? `Seguindo ${targetName ?? targetLabel}` : `Seguir ${targetName ?? targetLabel}`}
+        {isLoading
+          ? '...'
+          : isFollowing
+            ? `Seguindo ${targetName ?? targetLabel}`
+            : `Seguir ${targetName ?? targetLabel}`}
       </Button>
       {loadError && (
-        <Flash variant="danger" sx={{ mt: 2 }}>
-          {loadError}{' '}
-          <Button
-            size="small"
-            onClick={() => {
-              setLoadError(null);
-              setStatusAttempt((attempt) => attempt + 1);
-            }}>
-            Tentar novamente
-          </Button>
-        </Flash>
+        <Alert variant="destructive" className="mt-2">
+          <AlertDescription>
+            {loadError}{' '}
+            <button
+              type="button"
+              className="underline underline-offset-2"
+              onClick={() => {
+                setLoadError(null);
+                setStatusAttempt((attempt) => attempt + 1);
+              }}>
+              Tentar novamente
+            </button>
+          </AlertDescription>
+        </Alert>
       )}
       {error && (
-        <Flash variant="danger" sx={{ mt: 2 }}>
-          {error}
-        </Flash>
+        <Alert variant="destructive" className="mt-2">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
     </>
   );

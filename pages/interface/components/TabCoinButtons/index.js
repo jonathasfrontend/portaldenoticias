@@ -3,7 +3,7 @@ import { useRevalidate } from 'next-swr';
 import { useEffect, useState } from 'react';
 import { useReward } from 'react-rewards';
 
-import { Box, IconButton, TabCoinBalanceTooltip, Tooltip } from '@/TabNewsUI';
+import { TabCoinBalanceTooltip, Tooltip } from '@/TabNewsUI';
 import { ChevronDownIcon, ChevronUpIcon } from '@/TabNewsUI/icons';
 import { createErrorMessage, useUser } from 'pages/interface';
 
@@ -43,7 +43,7 @@ function ActiveButtons({ content }) {
     decay: 0.94,
     spread: 60,
     elementCount: 4,
-    emoji: ['😡'],
+    emoji: ['💩'],
   });
 
   async function transactTabCoin(transactionType) {
@@ -97,59 +97,42 @@ function ActiveButtons({ content }) {
   const isInAction = isPosting || isAnimatingCredit || isAnimatingDebit;
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-      }}>
+    <div className="flex flex-col items-center">
       <Tooltip text="Achei relevante" direction="ne">
-        <IconButton
-          variant="invisible"
+        <button
+          type="button"
           aria-label="Creditar TabCoin"
-          icon={ChevronUpIcon}
-          size="small"
-          sx={{ color: 'fg.subtle', lineHeight: '18px' }}
+          className="inline-flex items-center justify-center rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
           onClick={() => transactTabCoin('credit')}
-          disabled={isInAction}
-        />
+          disabled={isInAction}>
+          <ChevronUpIcon size={16} />
+        </button>
       </Tooltip>
-      <TabCoinBalanceTooltip
-        direction="ne"
-        sx={{
-          width: '100%',
-          textAlign: 'center',
-          fontSize: 0,
-          fontWeight: 'bold',
-          my: 2,
-          py: 1,
-          color: 'accent.emphasis',
-        }}
-        credit={contentObject.tabcoins_credit}
-        debit={contentObject.tabcoins_debit}>
-        <div id={`reward-${contentObject.id}`} style={{ marginLeft: '-10px' }} aria-hidden></div>
-        {contentObject.tabcoins}
+      <TabCoinBalanceTooltip direction="ne" credit={contentObject.tabcoins_credit} debit={contentObject.tabcoins_debit}>
+        <div className="my-1 py-1 text-center text-xs font-bold tabular-nums text-primary">
+          <div id={`reward-${contentObject.id}`} style={{ marginLeft: '-10px' }} aria-hidden></div>
+          {contentObject.tabcoins}
+        </div>
       </TabCoinBalanceTooltip>
       <Tooltip text="Não achei relevante" direction="ne">
-        <IconButton
-          variant="invisible"
+        <button
+          type="button"
           aria-label="Debitar TabCoin"
-          icon={ChevronDownIcon}
-          size="small"
-          sx={{ color: 'fg.subtle', lineHeight: '18px', mb: 2 }}
+          className="mb-2 inline-flex items-center justify-center rounded-full p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
           onClick={() => transactTabCoin('debit')}
-          disabled={isInAction}
-        />
+          disabled={isInAction}>
+          <ChevronDownIcon size={16} />
+        </button>
       </Tooltip>
-    </Box>
+    </div>
   );
 }
 
 function DisabledButtons() {
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', color: 'border.muted', mt: 1, gap: 4, mb: 2 }}>
-      <ChevronUpIcon />
-      <ChevronDownIcon />
-    </Box>
+    <div className="mt-1 mb-2 flex flex-col gap-4 text-muted-foreground/40">
+      <ChevronUpIcon size={16} />
+      <ChevronDownIcon size={16} />
+    </div>
   );
 }

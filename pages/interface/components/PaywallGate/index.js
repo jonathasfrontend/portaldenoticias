@@ -43,22 +43,11 @@ export default function PaywallGate({ body, clobberPrefix, isPremium, fullBodyUr
       <Viewer value={preview} clobberPrefix={clobberPrefix} />
 
       {error && (
-        <Box
-          className="paywall"
-          sx={{
-            mt: 3,
-            p: 4,
-            textAlign: 'center',
-            borderWidth: 1,
-            borderStyle: 'solid',
-            borderColor: 'border.default',
-            borderRadius: '6px',
-            background: 'canvas.subtle',
-          }}>
-          <Text as="p" sx={{ fontWeight: 'semibold', mb: 2 }}>
+        <Box className="paywall mt-3 rounded-2xl border border-border bg-muted/60 p-6 text-center">
+          <Text as="p" className="mb-2 font-semibold">
             Esta análise é exclusiva para assinantes.
           </Text>
-          <Text as="p" sx={{ mb: 3, color: 'fg.muted' }}>
+          <Text as="p" className="mb-4 text-muted-foreground">
             Assine para continuar lendo o texto completo e apoiar o jornalismo independente.
           </Text>
           <Button as="a" href="/assinatura" variant="primary">

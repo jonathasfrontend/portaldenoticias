@@ -1,30 +1,18 @@
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 
-import {
-  Box,
-  Button,
-  ButtonWithLoader,
-  CharacterCount,
-  Checkbox,
-  DefaultLayout,
-  Editor,
-  Flash,
-  FormControl,
-  Heading,
-  Link,
-  Text,
-  TextInput,
-  useConfirm,
-} from '@/TabNewsUI';
+import { ButtonWithLoader, CharacterCount, DefaultLayout, Editor, Link, useConfirm } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
+// native checkbox used for ref.checked compatibility
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
 import { createErrorMessage, suggestEmail, useUser } from 'pages/interface';
 
 export default function EditProfile() {
   return (
     <DefaultLayout containerWidth="medium" metadata={{ title: 'Editar Perfil' }}>
-      <Heading as="h1" sx={{ mb: 3 }}>
-        Editar Perfil
-      </Heading>
+      <h1 className="mb-4 font-display text-3xl font-semibold tracking-tight">Editar Perfil</h1>
       <EditProfileForm />
     </DefaultLayout>
   );
@@ -188,82 +176,74 @@ function EditProfileForm() {
   }
 
   return (
-    <form style={{ width: '100%' }} onSubmit={handleSubmit} onChange={clearMessages}>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <FormControl id="username" required>
-          <FormControl.Label>Nome de usuário</FormControl.Label>
-          <TextInput
+    <form className="w-full" onSubmit={handleSubmit} onChange={clearMessages}>
+      <div className="flex flex-col gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="username">Nome de usuário *</Label>
+          <Input
             ref={usernameRef}
             name="username"
+            id="username"
             size="large"
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
-            block={true}
             aria-label="Seu nome de usuário"
-            contrast
-            sx={{ px: 2, '&:focus-within': { backgroundColor: 'canvas.default' } }}
             onChange={() => setShowUsernameCaption(true)}
           />
           {showUsernameCaption && (
-            <FormControl.Caption>
+            <p className="text-xs text-muted-foreground">
               Alterar o nome de usuário pode quebrar todas as URLs das suas publicações e comentários.
-            </FormControl.Caption>
+            </p>
           )}
 
           {errorObject?.key === 'username' && errorObject?.type === 'string.alphanum' && (
-            <FormControl.Validation variant="error">
+            <p className="text-sm text-destructive">
               Nome de usuário deve conter apenas letras e números, por exemplo: &quot;nomeSobrenome4&quot;.
-            </FormControl.Validation>
+            </p>
           )}
 
-          {errorObject?.key === 'username' && (
-            <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+          {errorObject?.key === 'username' && errorObject?.type !== 'string.alphanum' && (
+            <p className="text-sm text-destructive">{errorObject.message}</p>
           )}
-        </FormControl>
+        </div>
 
-        <FormControl id="email" disabled={emailDisabled} required>
-          <FormControl.Label>Email</FormControl.Label>
-          <TextInput
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email *</Label>
+          <Input
             ref={emailRef}
             name="email"
-            size="large"
+            id="email"
+            disabled={emailDisabled}
             autoCorrect="off"
             autoCapitalize="off"
             spellCheck={false}
-            block={true}
             aria-label="Seu email"
-            contrast
-            sx={{ px: 2, '&:focus-within': { backgroundColor: 'canvas.default' } }}
           />
           {errorObject?.key === 'email' && errorObject.type !== 'typo' && (
-            <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+            <p className="text-sm text-destructive">{errorObject.message}</p>
           )}
           {errorObject?.key === 'email' && errorObject.type === 'typo' && (
-            <FormControl.Validation variant="error">
-              <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <Box>Você quis dizer:</Box>
-                <Box>
-                  <Button
-                    variant="invisible"
-                    size="small"
-                    sx={{ color: 'accent.fg', p: 1 }}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      clearMessages();
-                      emailRef.current.value = errorObject.suggestion;
-                    }}>
-                    {errorObject.suggestion.split('@')[0]}@<u>{errorObject.suggestion.split('@')[1]}</u>
-                  </Button>
-                </Box>
-              </Box>
-            </FormControl.Validation>
+            <p className="flex items-center gap-2 text-sm text-destructive">
+              <span>Você quis dizer:</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-auto p-1 text-primary"
+                onClick={(event) => {
+                  event.preventDefault();
+                  clearMessages();
+                  emailRef.current.value = errorObject.suggestion;
+                }}>
+                {errorObject.suggestion.split('@')[0]}@<u>{errorObject.suggestion.split('@')[1]}</u>
+              </Button>
+            </p>
           )}
-        </FormControl>
+        </div>
 
-        <FormControl id="description">
-          <FormControl.Label>Descrição</FormControl.Label>
-
+        <div className="grid gap-2">
+          <Label htmlFor="description">Descrição</Label>
           <Editor
             onChange={(value) => {
               clearMessages();
@@ -274,54 +254,55 @@ function EditProfileForm() {
             clobberPrefix={`${user?.username}-content-`}
           />
 
-          <Box sx={{ display: 'flex', width: '100%' }}>
+          <div className="flex w-full">
             {errorObject?.key === 'description' && errorObject.type === 'string.max' && (
-              <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
+              <p className="text-sm text-destructive">{errorObject.message}</p>
             )}
-
             <CharacterCount maxLength={DESCRIPTION_MAX_LENGTH} value={description} />
-          </Box>
-        </FormControl>
+          </div>
+        </div>
 
-        <FormControl id="notifications" sx={{ gap: 2, alignItems: 'center' }}>
-          <FormControl.Label>Receber notificações por email</FormControl.Label>
-
-          <Checkbox
-            sx={{ display: 'flex' }}
+        <div className="flex items-center gap-3">
+          <input
+            type="checkbox"
+            id="notifications"
             ref={notificationsRef}
             name="notifications"
             aria-label="Você deseja receber notificações?"
+            className="h-4 w-4 rounded border-input"
           />
+          <Label htmlFor="notifications">Receber notificações por email</Label>
+          {errorObject?.key === 'notifications' && <p className="text-sm text-destructive">{errorObject.message}</p>}
+        </div>
 
-          {errorObject?.key === 'notifications' && (
-            <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
-          )}
-        </FormControl>
-
-        <FormControl id="password">
-          <FormControl.Label>Senha</FormControl.Label>
-          <Link href="/cadastro/recuperar" sx={{ fontSize: 0 }}>
+        <div className="grid gap-1">
+          <Label htmlFor="password">Senha</Label>
+          <Link href="/cadastro/recuperar" className="text-sm text-primary underline underline-offset-2">
             Utilize o fluxo de recuperação de senha →
           </Link>
-        </FormControl>
+        </div>
 
-        <Text sx={{ fontSize: 1 }}>Os campos marcados com um asterisco (*) são obrigatórios.</Text>
+        <p className="text-sm text-muted-foreground">Os campos marcados com um asterisco (*) são obrigatórios.</p>
 
-        {globalMessageObject && <Flash variant={globalMessageObject.type}>{globalMessageObject.text}</Flash>}
+        {globalMessageObject && (
+          <Alert variant={globalMessageObject.type === 'danger' ? 'destructive' : 'default'}>
+            <AlertDescription>{globalMessageObject.text}</AlertDescription>
+          </Alert>
+        )}
 
-        <FormControl>
-          <FormControl.Label visuallyHidden>Salvar</FormControl.Label>
+        <div className="grid gap-2">
+          <span className="sr-only">Salvar</span>
           <ButtonWithLoader
             variant="primary"
             size="large"
             type="submit"
-            sx={{ width: '100%' }}
+            className="w-full"
             aria-label="Salvar"
             isLoading={isLoading}>
             Salvar
           </ButtonWithLoader>
-        </FormControl>
-      </Box>
+        </div>
+      </div>
     </form>
   );
 }

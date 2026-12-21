@@ -1,4 +1,4 @@
-import { Box, Label, Link, Pagination, PastTime, SkeletonLoader, Text } from '@/TabNewsUI';
+import { Link, Pagination, PastTime, SkeletonLoader } from '@/TabNewsUI';
 
 export default function UserListPaginated({ userList, pagination }) {
   const listNumberStart = pagination.perPage * (pagination.currentPage - 1) + 1;
@@ -18,21 +18,11 @@ export default function UserListPaginated({ userList, pagination }) {
 
 function UserList({ userList, listNumberStart }) {
   return (
-    <Box
-      as="ol"
-      sx={{
-        display: 'grid',
-        gap: '0.5rem',
-        gridTemplateColumns: 'min-content minmax(0, 1fr)',
-        padding: 0,
-        margin: 0,
-      }}
-      key={`user-list-${listNumberStart}`}
-      start={listNumberStart}>
+    <ol className="m-0 grid list-decimal gap-2 p-0 pl-6" key={`user-list-${listNumberStart}`} start={listNumberStart}>
       {userList.map((userObject) => (
         <UserListItem key={userObject.id} user={userObject} />
       ))}
-    </Box>
+    </ol>
   );
 }
 
@@ -46,70 +36,26 @@ function UserListItem({ user }) {
   }
 
   return (
-    <Box
-      as="li"
-      sx={{
-        display: 'contents',
-        ':before': {
-          content: 'counter(list-item) "."',
-          counterIncrement: 'list-item',
-          fontWeight: 'semibold',
-          width: 'min-content',
-          marginLeft: 'auto',
-        },
-      }}>
-      <Box>
-        <Box sx={{ wordBreak: 'break-word' }}>
-          <Link
-            sx={{
-              fontWeight: 'semibold',
-              ':link': {
-                color: 'fg.default',
-              },
-              ':visited': {
-                color: 'fg.subtle',
-              },
-            }}
-            href={`/${user.username}`}>
-            {user.username}
-            {user.features.includes('nuked') && (
-              <Label variant="danger" sx={{ ml: 1 }}>
-                nuked
-              </Label>
-            )}
-          </Link>
-        </Box>
-        {user.description && (
-          <Text
-            sx={{
-              display: 'block',
-              overflow: 'auto',
-              wordWrap: 'break-word',
-              fontWeight: 'normal',
-              fontStyle: 'italic',
-              fontSize: 1,
-            }}>
-            {user.description}
-          </Text>
-        )}
-        <Box
-          sx={{
-            display: 'grid',
-            gap: 1,
-            gridTemplateColumns:
-              'max-content max-content max-content max-content minmax(20px, max-content) max-content max-content',
-            fontSize: 0,
-            whiteSpace: 'nowrap',
-            color: 'neutral.emphasis',
-          }}>
-          <PastTime formatText={formatUpdatedAt} direction="ne" date={user.updated_at} />
-          {' · '}
-          <Text>{getTabCoinsText(user.tabcoins)}</Text>
-          {' · '}
-          <Text>{user.tabcash} tabcash</Text>
-        </Box>
-      </Box>
-    </Box>
+    <li className="py-1">
+      <div className="break-words">
+        <Link className="font-semibold text-foreground hover:underline" href={`/${user.username}`}>
+          {user.username}
+          {user.features.includes('nuked') && (
+            <span className="ml-2 inline-flex rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
+              nuked
+            </span>
+          )}
+        </Link>
+      </div>
+      {user.description && <p className="m-0 overflow-auto text-sm italic text-muted-foreground">{user.description}</p>}
+      <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+        <PastTime formatText={formatUpdatedAt} direction="ne" date={user.updated_at} />
+        <span>·</span>
+        <span>{getTabCoinsText(user.tabcoins)}</span>
+        <span>·</span>
+        <span>{user.tabcash} tabcash</span>
+      </div>
+    </li>
   );
 }
 

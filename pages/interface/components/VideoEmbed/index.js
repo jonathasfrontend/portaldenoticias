@@ -1,4 +1,3 @@
-import { Box } from '@/TabNewsUI';
 import embed from 'models/embed.js';
 
 export default function VideoEmbed({ src, title, ...props }) {
@@ -10,45 +9,29 @@ export default function VideoEmbed({ src, title, ...props }) {
 
   if (parsedEmbed.kind === 'audio') {
     return (
-      <Box as="figure" sx={{ width: '100%', maxWidth: '100%', mt: 2, mb: 3, display: 'grid', gap: 1 }} {...props}>
-        <audio controls preload="metadata" src={parsedEmbed.src} style={{ width: '100%', maxWidth: '100%' }}>
+      <figure className="mt-2 mb-3 grid w-full max-w-full gap-1" {...props}>
+        <audio controls preload="metadata" src={parsedEmbed.src} className="w-full max-w-full">
           <track kind="captions" />
         </audio>
-        {title && (
-          <Box as="figcaption" sx={{ fontSize: 0, color: 'fg.muted' }}>
-            {title}
-          </Box>
-        )}
-      </Box>
+        {title && <figcaption className="text-xs text-muted-foreground">{title}</figcaption>}
+      </figure>
     );
   }
 
   return (
-    <Box as="figure" sx={{ width: '100%', maxWidth: '100%', mt: 2, mb: 3, display: 'grid', gap: 1 }} {...props}>
-      <Box sx={{ position: 'relative', width: '100%', maxWidth: '100%', paddingBottom: '56.25%' }}>
-        <Box
-          as="iframe"
+    <figure className="mt-2 mb-3 grid w-full max-w-full gap-1" {...props}>
+      <div className="relative w-full max-w-full pb-[56.25%]">
+        <iframe
           src={parsedEmbed.src}
           title={title || 'Vídeo incorporado'}
           loading="lazy"
           allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            maxWidth: '100%',
-            border: 0,
-          }}
+          className="absolute inset-0 h-full w-full max-w-full border-0"
         />
-      </Box>
-      {title && (
-        <Box as="figcaption" sx={{ fontSize: 0, color: 'fg.muted' }}>
-          {title}
-        </Box>
-      )}
-    </Box>
+      </div>
+      {title && <figcaption className="text-xs text-muted-foreground">{title}</figcaption>}
+    </figure>
   );
 }

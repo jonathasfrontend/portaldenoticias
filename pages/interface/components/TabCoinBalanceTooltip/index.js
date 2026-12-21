@@ -6,7 +6,7 @@ export default function TabCoinBalanceTooltip({ children, credit, debit, ...prop
     const total = credit + debitCount;
 
     if (total === 0) {
-      return `Nenhum voto`;
+      return 'Nenhum voto';
     }
 
     const creditPercentage = Math.round((credit / total) * 100);

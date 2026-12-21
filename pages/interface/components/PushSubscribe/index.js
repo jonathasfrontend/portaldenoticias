@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { Box, ButtonWithLoader, Text } from '@/TabNewsUI';
+import { ButtonWithLoader } from '@/TabNewsUI';
 
 // Estados: null (desconhecido) | 'checking' | 'supported' | 'unconfigured'
 // | 'denied' | 'subscribed' | 'error'. O botão vive no Header, então o
@@ -157,7 +157,7 @@ export default function PushSubscribe({ user }) {
   const statusMessage = STATUS_LABELS[status];
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+    <div className="flex flex-col items-end">
       <ButtonWithLoader
         type="button"
         size="small"
@@ -169,9 +169,7 @@ export default function PushSubscribe({ user }) {
         {status === 'subscribed' ? 'Cancelar notificações' : 'Ativar notificações'}
       </ButtonWithLoader>
 
-      {statusMessage && (
-        <Text sx={{ fontSize: 0, color: 'fg.muted', textAlign: 'right', maxWidth: '260px' }}>{statusMessage}</Text>
-      )}
-    </Box>
+      {statusMessage && <p className="max-w-[260px] text-right text-xs text-muted-foreground">{statusMessage}</p>}
+    </div>
   );
 }

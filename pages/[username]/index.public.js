@@ -3,31 +3,23 @@ import { useState } from 'react';
 import useSWR from 'swr';
 
 import {
-  ActionList,
-  ActionMenu,
-  Box,
-  Button,
   ButtonWithLoader,
   CharacterCount,
   DefaultLayout,
   Editor,
-  Flash,
   FollowButton,
-  FormControl,
-  IconButton,
-  Label,
-  LabelGroup,
-  NavItem,
-  NavList,
   PastTime,
   TabCashCount,
   TabCoinCount,
-  Text,
   useConfirm,
   UserHeader,
   Viewer,
 } from '@/TabNewsUI';
 import { CircleSlashIcon, GearIcon, KebabHorizontalIcon } from '@/TabNewsUI/icons';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/ui/dropdown-menu';
+import { Label } from '@/ui/label';
 import { NotFoundError } from 'errors';
 import authorization from 'models/authorization.js';
 import content from 'models/content.js';
@@ -58,13 +50,13 @@ export default function Page({ userFound: userFoundFallback }) {
 const DESCRIPTION_MAX_LENGTH = 5_000;
 
 function UserProfile({ userFound, onUpdate }) {
-  const { user } = useUser();
+  const { user: currentUser } = useUser();
   const [globalMessageObject, setGlobalMessageObject] = useState(null);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
 
-  const isAuthenticatedUser = user && user.username === userFound.username;
-  const canUpdate = isAuthenticatedUser && user?.features?.includes('update:user');
-  const canUpdateDescription = canUpdate || user?.features?.includes('update:user:others');
+  const isAuthenticatedUser = currentUser && currentUser.username === userFound.username;
+  const canUpdate = isAuthenticatedUser && currentUser?.features?.includes('update:user');
+  const canUpdateDescription = canUpdate || currentUser?.features?.includes('update:user:others');
 
   function handleEditDescription() {
     setGlobalMessageObject(null);
@@ -79,9 +71,9 @@ function UserProfile({ userFound, onUpdate }) {
   return (
     <>
       {globalMessageObject?.position === 'main' && (
-        <Flash variant={globalMessageObject.type} sx={{ width: '100%', mb: 4 }}>
-          {globalMessageObject.text}
-        </Flash>
+        <Alert variant={globalMessageObject.type === 'danger' ? 'destructive' : 'default'} className="mb-4 w-full">
+          <AlertDescription>{globalMessageObject.text}</AlertDescription>
+        </Alert>
       )}
 
       <UserHeader username={userFound.username}>
@@ -91,73 +83,46 @@ function UserProfile({ userFound, onUpdate }) {
           isAuthenticatedUser={isAuthenticatedUser}
           onNuke={onUpdate}
           setGlobalMessageObject={setGlobalMessageObject}
-          user={user}
+          user={currentUser}
           userFound={userFound}
         />
       </UserHeader>
 
       {!isAuthenticatedUser && (
-        <Box sx={{ width: '100%', mb: 3 }}>
+        <div className="mb-4 w-full">
           <FollowButton targetType="user" targetId={userFound.id} targetName={userFound.username} />
-        </Box>
+        </div>
       )}
 
-      <Box
-        sx={{
-          width: '100%',
-          display: 'flex',
-          alignItems: 'end',
-          wordBreak: 'break-word',
-          flexWrap: 'wrap',
-          gap: 2,
-          mb: 2,
-        }}>
-        <Box sx={{ flex: 1, display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+      <div className="mb-2 flex w-full flex-wrap items-end gap-2 break-words">
+        <div className="flex flex-1 flex-wrap gap-3">
           {userFound.tabcoins !== undefined && <TabCoinCount amount={userFound.tabcoins} mode="full" />}
-
           {userFound.tabcash !== undefined && <TabCashCount amount={userFound.tabcash} mode="full" />}
-
-          <Box sx={{ ml: 1 }}>
+          <div className="ml-1 text-sm text-muted-foreground">
             <PastTime date={userFound.created_at} formatText={(date) => `Membro há ${date}`} direction="ne" />
-          </Box>
-        </Box>
-      </Box>
+          </div>
+        </div>
+      </div>
 
       {userFound.description && !isEditingDescription && (
         <>
-          <Box
-            sx={{
-              display: 'flex',
-              width: '100%',
-              justifyContent: 'space-between',
-              mb: 1,
-              minHeight: '32px', // This is the button height, so it doesn't flick when the button is rendered
-            }}>
-            <Text sx={{ fontSize: 1, fontWeight: 'bold', mt: 'auto', pb: 1 }}>Descrição</Text>
+          <div className="mb-2 flex min-h-8 w-full items-end justify-between">
+            <p className="pb-1 text-sm font-bold">Descrição</p>
             {canUpdateDescription && (
-              <Button variant="invisible" sx={{ color: 'accent.fg' }} onClick={handleEditDescription}>
+              <Button variant="ghost" className="text-primary" onClick={handleEditDescription}>
                 Editar descrição
               </Button>
             )}
-          </Box>
+          </div>
 
-          <Box
-            sx={{
-              borderWidth: 1,
-              borderStyle: 'solid',
-              borderColor: 'border.default',
-              borderRadius: 2,
-              width: '100%',
-              p: 3,
-              overflow: 'hidden',
-            }}>
+          <div className="w-full overflow-hidden rounded-xl border border-border p-4">
             <Viewer value={userFound.description} clobberPrefix={`${userFound.username}-content-`} />
-          </Box>
+          </div>
         </>
       )}
 
       {!userFound.description && canUpdateDescription && !isEditingDescription && (
-        <Button sx={{ mx: 'auto', mt: 1 }} onClick={handleEditDescription}>
+        <Button className="mx-auto mt-1" onClick={handleEditDescription}>
           Criar descrição
         </Button>
       )}
@@ -174,23 +139,23 @@ function UserProfile({ userFound, onUpdate }) {
       )}
 
       {!isEditingDescription && globalMessageObject?.position === 'description' && (
-        <Flash variant={globalMessageObject.type} sx={{ width: '100%', mt: 3 }}>
-          {globalMessageObject.text}
-        </Flash>
+        <Alert variant={globalMessageObject.type === 'danger' ? 'destructive' : 'default'} className="mt-3 w-full">
+          <AlertDescription>{globalMessageObject.text}</AlertDescription>
+        </Alert>
       )}
     </>
   );
 }
 
 function DescriptionForm({
-  user,
+  user: profileUser,
   onCancel,
   onSuccess,
   globalMessageObject,
   setGlobalMessageObject,
   isAuthenticatedUser,
 }) {
-  const [description, setDescription] = useState(user.description ?? '');
+  const [description, setDescription] = useState(profileUser.description ?? '');
   const [isPosting, setIsPosting] = useState(false);
   const [errorObject, setErrorObject] = useState();
 
@@ -201,7 +166,7 @@ function DescriptionForm({
 
     clearMessages();
 
-    if (user.description === description) {
+    if (profileUser.description === description) {
       setGlobalMessageObject({
         type: 'warning',
         position: 'description',
@@ -214,10 +179,9 @@ function DescriptionForm({
       ? await confirm({
           title: 'Tem certeza que deseja salvar as alterações?',
           content: (
-            <Text>
-              Você está editando a descrição do usuário &quot;<Text sx={{ fontWeight: 'bold' }}>{user.username}</Text>
-              &quot;.
-            </Text>
+            <span>
+              Você está editando a descrição do usuário &quot;<strong>{profileUser.username}</strong>&quot;.
+            </span>
           ),
           cancelButtonContent: 'Cancelar',
           confirmButtonContent: 'Sim',
@@ -229,7 +193,7 @@ function DescriptionForm({
     setIsPosting(true);
 
     try {
-      const response = await fetch(`/api/v1/users/${user.username}`, {
+      const response = await fetch(`/api/v1/users/${profileUser.username}`, {
         method: 'PATCH',
         headers: {
           Accept: 'application/json',
@@ -275,7 +239,7 @@ function DescriptionForm({
 
   async function handleCancel() {
     const confirmCancel =
-      description !== user.description
+      description !== profileUser.description
         ? await confirm({
             title: 'Tem certeza que deseja sair da edição?',
             content: 'A alteração não foi salva e será perdida.',
@@ -310,41 +274,37 @@ function DescriptionForm({
   }
 
   return (
-    <Box as="form" sx={{ width: '100%' }} onSubmit={handleSubmit}>
-      <FormControl id="description">
-        {/* Label styled similar to the "read" view so it is in the same position */}
-        <FormControl.Label sx={{ display: 'flex', alignItems: 'flex-end', pb: 1, minHeight: '32px' }}>
+    <form className="w-full" onSubmit={handleSubmit}>
+      <div className="grid gap-2">
+        <Label htmlFor="description" className="flex min-h-8 items-end pb-1">
           Descrição
-        </FormControl.Label>
+        </Label>
         <Editor
           isInvalid={errorObject?.key === 'description' || description.length > DESCRIPTION_MAX_LENGTH}
           value={description}
           onChange={handleDescriptionChange}
           onKeyDown={handleKeyDown}
-          clobberPrefix={`${user.username}-content-`}
+          clobberPrefix={`${profileUser.username}-content-`}
         />
 
-        <Box sx={{ display: 'flex', width: '100%' }}>
-          {errorObject?.key === 'description' && (
-            <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
-          )}
-
+        <div className="flex w-full">
+          {errorObject?.key === 'description' && <p className="text-sm text-destructive">{errorObject.message}</p>}
           <CharacterCount maxLength={DESCRIPTION_MAX_LENGTH} value={description} />
-        </Box>
-      </FormControl>
+        </div>
+      </div>
 
       {globalMessageObject?.position === 'description' && (
-        <Flash variant={globalMessageObject.type} sx={{ mt: 3 }}>
-          {globalMessageObject.text}
-        </Flash>
+        <Alert variant={globalMessageObject.type === 'danger' ? 'destructive' : 'default'} className="mt-3">
+          <AlertDescription>{globalMessageObject.text}</AlertDescription>
+        </Alert>
       )}
 
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 3, mt: 3 }}>
+      <div className="mt-4 flex items-center justify-end gap-3">
         <Button
-          variant="invisible"
+          variant="ghost"
           type="button"
           disabled={isPosting}
-          sx={{ fontWeight: 'normal', color: 'fg.muted' }}
+          className="font-normal text-muted-foreground"
           aria-label="Cancelar alteração"
           onClick={handleCancel}>
           Cancelar
@@ -353,8 +313,8 @@ function DescriptionForm({
         <ButtonWithLoader variant="primary" type="submit" aria-label="Salvar" isLoading={isPosting}>
           Salvar
         </ButtonWithLoader>
-      </Box>
-    </Box>
+      </div>
+    </form>
   );
 }
 
@@ -362,13 +322,17 @@ function UserFeatures({ userFound }) {
   if (!userFound?.features?.length) return null;
 
   return (
-    <LabelGroup sx={{ display: 'flex', alignSelf: 'center' }}>
-      {userFound.features.includes('nuked') && <Label variant="danger">nuked</Label>}
-    </LabelGroup>
+    <div className="flex items-center gap-2 self-center">
+      {userFound.features.includes('nuked') && (
+        <span className="inline-flex rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
+          nuked
+        </span>
+      )}
+    </div>
   );
 }
 
-function OptionsMenu({ canUpdate, isAuthenticatedUser, onNuke, setGlobalMessageObject, user, userFound }) {
+function OptionsMenu({ canUpdate, isAuthenticatedUser, onNuke, setGlobalMessageObject, user: currentUser, userFound }) {
   const confirm = useConfirm();
 
   async function handleNuke() {
@@ -420,42 +384,35 @@ function OptionsMenu({ canUpdate, isAuthenticatedUser, onNuke, setGlobalMessageO
   }
 
   const canNuke =
-    !isAuthenticatedUser && user?.features?.includes('ban:user') && !userFound?.features?.includes('nuked');
+    !isAuthenticatedUser && currentUser?.features?.includes('ban:user') && !userFound?.features?.includes('nuked');
   if (!canNuke && !canUpdate) {
     return null;
   }
 
   return (
-    <ActionMenu>
-      <ActionMenu.Anchor>
-        <IconButton
-          sx={{ ml: 'auto', px: 1, alignSelf: 'center' }}
-          size="small"
-          icon={KebabHorizontalIcon}
-          aria-label="Editar usuário"
-        />
-      </ActionMenu.Anchor>
-      <ActionMenu.Overlay>
-        <ActionList>
-          {canUpdate && (
-            <NavItem href="/perfil">
-              <NavList.LeadingVisual>
-                <GearIcon />
-              </NavList.LeadingVisual>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="ml-auto h-8 w-8 self-center" aria-label="Editar usuário">
+          <KebabHorizontalIcon size={16} />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {canUpdate && (
+          <DropdownMenuItem asChild>
+            <a href="/perfil" className="flex items-center gap-2">
+              <GearIcon size={14} />
               Editar perfil
-            </NavItem>
-          )}
-          {canNuke && (
-            <ActionList.Item variant="danger" onSelect={handleNuke}>
-              <ActionList.LeadingVisual>
-                <CircleSlashIcon />
-              </ActionList.LeadingVisual>
-              Nuke
-            </ActionList.Item>
-          )}
-        </ActionList>
-      </ActionMenu.Overlay>
-    </ActionMenu>
+            </a>
+          </DropdownMenuItem>
+        )}
+        {canNuke && (
+          <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={handleNuke}>
+            <CircleSlashIcon size={14} />
+            Nuke
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

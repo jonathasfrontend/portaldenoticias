@@ -40,6 +40,7 @@ export { default as Tooltip } from '@/Tooltip';
 export { default as Turnstile } from '@/Turnstile';
 export { default as UserHeader } from '@/UserHeader';
 export { default as UserList } from '@/UserList';
+export { default as useConfirm } from '@/useConfirm';
 export {
   ActionList,
   ActionMenu,
@@ -66,7 +67,6 @@ export {
   TextInput,
   TooltipV1,
   Truncate,
-  useConfirm,
 } from '@tabnews/ui';
 export { Textarea } from '@tabnews/ui/primer';
 

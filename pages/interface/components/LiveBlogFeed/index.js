@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 
-import { Box, ButtonWithLoader, Heading, PastTime, Text, Viewer } from '@/TabNewsUI';
+import { ButtonWithLoader, PastTime, Viewer } from '@/TabNewsUI';
 import { useUser } from 'pages/interface';
 
 export default function LiveBlogFeed({ content }) {
@@ -56,86 +56,52 @@ export default function LiveBlogFeed({ content }) {
   }
 
   return (
-    <Box
-      as="section"
-      aria-labelledby="live-blog-title"
-      sx={{
-        width: '100%',
-        mt: 4,
-        p: 4,
-        borderWidth: 1,
-        borderStyle: 'solid',
-        borderColor: 'border.default',
-        borderRadius: '6px',
-      }}>
-      <Heading as="h2" id="live-blog-title" sx={{ fontSize: 2, mb: 1 }}>
+    <section aria-labelledby="live-blog-title" className="mt-4 w-full rounded-2xl border border-border p-5">
+      <h2 id="live-blog-title" className="mb-1 text-lg font-semibold">
         Cobertura ao vivo
-      </Heading>
-      <Text as="p" sx={{ color: 'fg.muted', mb: 3 }}>
+      </h2>
+      <p className="mb-4 text-sm text-muted-foreground">
         Atualizações publicadas pela redação, da mais recente para a mais antiga.
-      </Text>
+      </p>
 
       {canPublishLivePost && (
-        <Box as="form" onSubmit={handleSubmit} sx={{ display: 'grid', gap: 2, mb: 4 }}>
-          <Box
-            as="textarea"
+        <form onSubmit={handleSubmit} className="mb-5 grid gap-2">
+          <textarea
             name="live_post"
             rows={3}
             value={body}
             onChange={(event) => setBody(event.target.value)}
             placeholder="Escreva uma atualização da cobertura"
             aria-label="Nova entrada da cobertura ao vivo"
-            sx={{
-              width: '100%',
-              resize: 'vertical',
-              p: 2,
-              borderRadius: '6px',
-              borderWidth: 1,
-              borderStyle: 'solid',
-              borderColor: 'border.default',
-              backgroundColor: 'canvas.default',
-              color: 'fg.default',
-            }}
+            className="w-full resize-y rounded-md border border-input bg-background p-3 text-sm text-foreground"
           />
           {errorMessage && (
-            <Text as="p" role="alert" sx={{ color: 'danger.fg' }}>
+            <p role="alert" className="text-sm text-destructive">
               {errorMessage}
-            </Text>
+            </p>
           )}
-          <ButtonWithLoader type="submit" isLoading={isSubmitting} variant="primary" sx={{ justifySelf: 'start' }}>
+          <ButtonWithLoader type="submit" isLoading={isSubmitting} variant="primary" className="justify-self-start">
             Publicar entrada
           </ButtonWithLoader>
-        </Box>
+        </form>
       )}
 
       {isLoading ? (
-        <Text as="p" sx={{ color: 'fg.muted' }}>
-          Carregando atualizações…
-        </Text>
+        <p className="text-sm text-muted-foreground">Carregando atualizações…</p>
       ) : livePosts.length === 0 ? (
-        <Text as="p" sx={{ color: 'fg.muted' }}>
-          Nenhuma atualização publicada ainda.
-        </Text>
+        <p className="text-sm text-muted-foreground">Nenhuma atualização publicada ainda.</p>
       ) : (
-        <Box as="ol" aria-live="polite" sx={{ display: 'grid', gap: 3, listStyle: 'none', m: 0, p: 0 }}>
+        <ol aria-live="polite" className="m-0 grid list-none gap-4 border-l border-border pl-5">
           {livePosts.map((livePost) => (
-            <Box
-              as="li"
-              key={livePost.id}
-              sx={{
-                pl: 3,
-                borderLeftWidth: 2,
-                borderLeftStyle: 'solid',
-                borderColor: 'accent.muted',
-              }}>
-              <PastTime date={livePost.created_at} sx={{ fontSize: 0, color: 'fg.muted' }} />
-              <Box sx={{ mt: 1 }}>
+            <li key={livePost.id}>
+              <PastTime date={livePost.created_at} className="text-xs text-muted-foreground" />
+              <div className="mt-1">
                 <Viewer value={livePost.body} clobberPrefix={`live-${livePost.id}-`} />
-              </Box>
-            </Box>
+              </div>
+            </li>
           ))}
-        </Box>
+        </ol>
       )}
-    </Box>
+    </section>
   );
 }

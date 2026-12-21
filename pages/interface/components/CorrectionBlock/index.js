@@ -1,8 +1,6 @@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-import { Box, Text } from '@/TabNewsUI';
-
 function formatDate(date) {
   try {
     return format(new Date(date), "d 'de' MMMM 'de' yyyy", { locale: ptBR });
@@ -22,42 +20,29 @@ export default function CorrectionBlock({ corrections = [], publishedAt, updated
   }
 
   return (
-    <Box
-      as="section"
+    <section
       aria-label="Correções e atualizações"
-      sx={{
-        width: '100%',
-        mt: 4,
-        p: 3,
-        borderRadius: '6px',
-        borderWidth: 1,
-        borderStyle: 'solid',
-        borderColor: 'border.default',
-        backgroundColor: 'canvas.subtle',
-        fontSize: 1,
-      }}>
+      className="mt-4 w-full rounded-2xl border border-border bg-muted p-5 text-sm">
       {wasUpdated && (
-        <Text as="p" sx={{ m: 0, mb: hasCorrection ? 2 : 0, color: 'fg.muted' }}>
+        <p className={hasCorrection ? 'm-0 mb-2 text-muted-foreground' : 'm-0 text-muted-foreground'}>
           Esta matéria foi atualizada em {formatDate(updatedAt)}.
-        </Text>
+        </p>
       )}
 
       {hasCorrection && (
         <>
-          <Text as="h2" sx={{ m: 0, mb: 2, fontSize: 1, fontWeight: 'semibold' }}>
-            Correções
-          </Text>
-          <Box as="ul" sx={{ m: 0, pl: 4 }}>
+          <h2 className="m-0 mb-2 text-sm font-semibold">Correções</h2>
+          <ul className="m-0 list-disc pl-5">
             {corrections.map((correction) => (
-              <Box as="li" key={correction.id} sx={{ mb: 1 }}>
-                <Text>
+              <li key={correction.id} className="mb-1">
+                <span>
                   <strong>{formatDate(correction.created_at)}:</strong> {correction.text}
-                </Text>
-              </Box>
+                </span>
+              </li>
             ))}
-          </Box>
+          </ul>
         </>
       )}
-    </Box>
+    </section>
   );
 }

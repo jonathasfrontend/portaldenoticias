@@ -35,7 +35,7 @@ export default function PastTime({ date, formatText, ...props }) {
 
   return (
     <Tooltip text={tooltipLabel} suppressHydrationWarning {...props}>
-      <time dateTime={date} style={{ whiteSpace: 'nowrap' }} suppressHydrationWarning>
+      <time dateTime={date} className="whitespace-nowrap" suppressHydrationWarning>
         {getText(date)}
       </time>
     </Tooltip>

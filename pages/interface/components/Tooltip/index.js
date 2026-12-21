@@ -1,46 +1,32 @@
-import { Box, TooltipV1 } from '@/TabNewsUI';
+import { TooltipContent, TooltipProvider, TooltipTrigger, Tooltip as UITooltip } from '@/ui/tooltip';
 
-const gap = '2px';
-
-const replaceMargin = {
-  '&.tooltipped-s, &.tooltipped-se, &.tooltipped-sw': {
-    '&::after': {
-      marginTop: gap,
-    },
-  },
-  '&.tooltipped-e, &.tooltipped-se, &.tooltipped-ne': {
-    '&::after': {
-      marginLeft: gap,
-    },
-  },
-  '&.tooltipped-n, &.tooltipped-ne, &.tooltipped-nw': {
-    '&::after': {
-      marginBottom: gap,
-    },
-  },
-  '&.tooltipped-w, &.tooltipped-sw, &.tooltipped-nw': {
-    '&::after': {
-      marginRight: gap,
-    },
-  },
+const SIDE_BY_DIRECTION = {
+  n: 'top',
+  s: 'bottom',
+  e: 'right',
+  w: 'left',
+  ne: 'top',
+  nw: 'top',
+  se: 'bottom',
+  sw: 'bottom',
 };
 
-export default function Tooltip({ children, sx, ...props }) {
-  const { position, ...sxRest } = sx || {};
+export default function Tooltip({ children, label, text, direction = 's', side, sx: _sx, ...props }) {
+  const content = label ?? text;
+  const resolvedSide = side ?? SIDE_BY_DIRECTION[direction] ?? 'top';
 
-  if (position === 'absolute')
-    return (
-      <Box sx={{ display: 'inline-flex' }}>
-        <Box sx={{ ...sxRest, visibility: 'hidden' }}>{children}</Box>
-        <TooltipV1 sx={{ ...replaceMargin, ...sx }} {...props}>
-          {children}
-        </TooltipV1>
-      </Box>
-    );
+  if (!content) return children;
 
   return (
-    <TooltipV1 sx={{ ...replaceMargin, ...sx }} {...props}>
-      {children}
-    </TooltipV1>
+    <TooltipProvider delayDuration={100}>
+      <UITooltip>
+        <TooltipTrigger asChild>
+          <span className="inline-flex" {...props}>
+            {children}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side={resolvedSide}>{content}</TooltipContent>
+      </UITooltip>
+    </TooltipProvider>
   );
 }

@@ -7,7 +7,6 @@ import useSWR from 'swr';
 
 import {
   AdBanner,
-  Box,
   Button,
   Content,
   CorrectionBlock,
@@ -70,80 +69,79 @@ export default function Post({
     }
   }, []);
 
+  const hasSidebar = (!contentFound.parent_id && relatedContent?.length > 0) || !!adsFound?.[0];
+
   return (
     <>
       {showConfetti && <Confetti />}
       <DefaultLayout metadata={contentMetadata}>
+        <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
+          <Link href="/" className="hover:text-foreground">
+            Início
+          </Link>
+          <span className="mx-2">/</span>
+          <Link href={`/${contentFound.owner_username}`} className="hover:text-foreground">
+            {contentFound.owner_username}
+          </Link>
+          {!contentFound.parent_id && contentFound.title ? (
+            <>
+              <span className="mx-2">/</span>
+              <span className="text-foreground">{contentFound.title}</span>
+            </>
+          ) : null}
+        </nav>
+
         <InReplyToLinks content={contentFound} parentContent={parentContentFound} rootContent={rootContentFound} />
 
-        <Box
-          sx={{
-            width: '100%',
-            display: 'flex',
-          }}>
-          <Box
-            sx={{
-              pr: 2,
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
-            }}>
-            <TabCoinButtons key={contentFound.id} content={contentFound} />
-            <Box
-              sx={{
-                borderWidth: 0,
-                borderRightWidth: 1,
-                borderColor: 'btn.activeBorder',
-                borderStyle: 'dotted',
-                width: '50%',
-                height: '100%',
-                minHeight: '8px',
-              }}
-            />
-          </Box>
+        <div className={hasSidebar ? 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]' : 'grid gap-8'}>
+          <div className="min-w-0">
+            <div className="flex w-full">
+              <div className="flex flex-col items-center pr-2">
+                <TabCoinButtons key={contentFound.id} content={contentFound} />
+                <div className="min-h-2 h-full w-px border-l border-dotted border-border" />
+              </div>
 
-          <Box sx={{ width: '100%', mt: contentFound.title ? 0 : '9px', pl: '1px', overflow: 'auto' }}>
-            <Content key={contentFound.id} content={contentFound} mode="view" />
-          </Box>
-        </Box>
+              <div className="mt-0 w-full min-w-0 overflow-auto pl-px">
+                <Content key={contentFound.id} content={contentFound} mode="view" />
+              </div>
+            </div>
 
-        {!contentFound.parent_id && (
-          <CorrectionBlock
-            corrections={corrections}
-            publishedAt={contentFound.published_at}
-            updatedAt={contentFound.updated_at}
-          />
-        )}
+            {!contentFound.parent_id && (
+              <CorrectionBlock
+                corrections={corrections}
+                publishedAt={contentFound.published_at}
+                updatedAt={contentFound.updated_at}
+              />
+            )}
 
-        {!contentFound.parent_id && ['draft', 'published', 'corrected'].includes(contentFound.status) && (
-          <CorrectionForm
-            content={contentFound}
-            onCreated={() => {
-              // A rota de correções revalida os paths da matéria: o replace
-              // busca a versão revalidada e o bloco público atualiza.
-              router.replace(router.asPath);
-            }}
-          />
-        )}
+            {!contentFound.parent_id && ['draft', 'published', 'corrected'].includes(contentFound.status) && (
+              <CorrectionForm
+                content={contentFound}
+                onCreated={() => {
+                  // A rota de correções revalida os paths da matéria: o replace
+                  // busca a versão revalidada e o bloco público atualiza.
+                  router.replace(router.asPath);
+                }}
+              />
+            )}
 
-        {!contentFound.parent_id &&
-          contentFound.is_live &&
-          ['published', 'corrected'].includes(contentFound.status) && <LiveBlogFeed content={contentFound} />}
+            {!contentFound.parent_id &&
+              contentFound.is_live &&
+              ['published', 'corrected'].includes(contentFound.status) && <LiveBlogFeed content={contentFound} />}
+          </div>
 
-        {!contentFound.parent_id && <RelatedContent related={relatedContent} />}
+          {hasSidebar ? (
+            <aside className="min-w-0 space-y-4 lg:pt-2">
+              {!contentFound.parent_id && <RelatedContent related={relatedContent} />}
+              {adsFound?.[0] ? <AdBanner ad={adsFound[0]} isLoading={isLoadingAd} /> : null}
+            </aside>
+          ) : null}
+        </div>
 
-        <Box sx={{ width: '100%' }}>
-          <Box
-            sx={{
-              borderRadius: '6px',
-              borderWidth: 1,
-              borderColor: 'border.default',
-              borderStyle: 'solid',
-              mt: 4,
-              mb: 3,
-              p: 4,
-              wordWrap: 'break-word',
-            }}>
+        {!hasSidebar && !contentFound.parent_id && <RelatedContent related={relatedContent} />}
+
+        <div className="w-full">
+          <div className="mt-8 mb-3 rounded-2xl border border-border p-5">
             <Content
               key={contentFound.id}
               content={{
@@ -155,9 +153,9 @@ export default function Post({
               rootContent={rootContentFound || contentFound}
               mode="compact"
             />
-          </Box>
+          </div>
 
-          <AdBanner ad={adsFound[0]} isLoading={isLoadingAd} sx={{ ml: 5, pl: 1 }} />
+          {!hasSidebar ? <AdBanner ad={adsFound[0]} isLoading={isLoadingAd} /> : null}
 
           <RenderChildrenTree
             key={contentFound.id}
@@ -168,7 +166,7 @@ export default function Post({
             renderIncrement={Math.ceil(childrenToShow / 2)}
             rootContent={rootContentFound || contentFound}
           />
-        </Box>
+        </div>
       </DefaultLayout>
     </>
   );
@@ -177,20 +175,15 @@ export default function Post({
 function InReplyToLinks({ content, parentContent, rootContent }) {
   return (
     <>
-      {/*          ↱ You are here
+      {/*          ↳ You are here
         [root]->[child]->[child]
       */}
       {content.parent_id && parentContent.id === rootContent.id && (
-        <Box sx={{ fontSize: 1, mb: 2, display: 'flex', flexDirection: 'row' }}>
-          <Box
-            sx={{
-              textAlign: 'center',
-              pl: ['6px', null, null, '6px'],
-              pr: ['6px', null, null, '13px'],
-            }}>
+        <div className="mb-2 flex flex-row text-sm text-muted-foreground">
+          <div className="px-2 text-center">
             <CommentIcon verticalAlign="middle" size="small" />
-          </Box>
-          <Box>
+          </div>
+          <div>
             Em resposta a{' '}
             {parentContent.status === 'published' && (
               <Link href={`/${parentContent.owner_username}/${parentContent.slug}`}>
@@ -202,24 +195,19 @@ function InReplyToLinks({ content, parentContent, rootContent }) {
                 <strong>[Não disponível]</strong>
               </Tooltip>
             )}
-          </Box>
-        </Box>
+          </div>
+        </div>
       )}
 
-      {/*                   ↱ You are here
+      {/*                   ↳ You are here
         [root]->[child]->[child]
       */}
       {content.parent_id && parentContent.id !== rootContent.id && (
-        <Box sx={{ fontSize: 1, mb: 2, display: 'flex', flexDirection: 'row' }}>
-          <Box
-            sx={{
-              textAlign: 'center',
-              pl: ['6px', null, null, '6px'],
-              pr: ['6px', null, null, '13px'],
-            }}>
+        <div className="mb-2 flex flex-row text-sm text-muted-foreground">
+          <div className="px-2 text-center">
             <CommentDiscussionIcon verticalAlign="middle" size="small" />
-          </Box>
-          <Box>
+          </div>
+          <div>
             Respondendo a{' '}
             {parentContent.status === 'published' && (
               <Link href={`/${parentContent.owner_username}/${parentContent.slug}`}>
@@ -242,8 +230,8 @@ function InReplyToLinks({ content, parentContent, rootContent }) {
                 <strong>[Não disponível]</strong>
               </Tooltip>
             )}
-          </Box>
-        </Box>
+          </div>
+        </div>
       )}
     </>
   );
@@ -274,88 +262,33 @@ function RenderChildrenTree({ childrenList, pageRootOwnerId, renderIntent, rende
     if (!isPublished && !children_deep_count) return null;
 
     return (
-      <Box
-        sx={{
-          width: '100%',
-          wordWrap: 'break-word',
-          display: 'flex',
-          mt: 3,
-        }}
-        key={id}>
+      <div className="mt-3 flex w-full break-words" key={id}>
         {renderIntent ? (
           <>
-            <Box
-              sx={{
-                mr: 2,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                minWidth: '28px',
-              }}>
+            <div className="mr-2 flex min-w-[28px] flex-col items-center">
               <TabCoinButtons content={child} />
-              <Tooltip
-                direction="ne"
-                text={`Ocultar resposta${plural}`}
-                role="button"
-                onClick={() => handleCollapse(id)}
-                sx={{
-                  cursor: 'pointer',
-                  width: '80%',
-                  height: '100%',
-                  minHeight: '24px',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  mt: 1,
-                  mx: '10%',
-                  '&:hover': {
-                    div: {
-                      display: 'block',
-                      borderLeftWidth: 1,
-                      borderColor: 'btn.danger.hoverBg',
-                      borderStyle: 'dashed',
-                    },
-                    svg: {
-                      backgroundColor: 'canvas.default',
-                    },
-                  },
-                }}>
-                <Box
-                  sx={{
-                    display: 'none',
-                    position: 'relative',
-                    width: '0%',
-                    left: '-7px',
-                    color: 'btn.danger.hoverBg',
-                    borderStyle: 'hidden!important',
-                  }}>
-                  <FoldIcon />
-                </Box>
-                <Box
-                  sx={{
-                    borderWidth: 0,
-                    borderRightWidth: 1,
-                    borderLeftWidth: 0,
-                    borderColor: 'btn.activeBorder',
-                    borderStyle: 'dotted',
-                    width: 0,
-                    transition: 'border 0.1s cubic-bezier(1,1,1,0)',
-                  }}
-                />
+              <Tooltip direction="ne" text={`Ocultar resposta${plural}`}>
+                <button
+                  type="button"
+                  aria-label={`Ocultar resposta${plural}`}
+                  onClick={() => handleCollapse(id)}
+                  className="mx-[10%] mt-1 flex h-full min-h-6 w-4/5 cursor-pointer justify-center text-muted-foreground hover:text-destructive">
+                  <span className="h-full w-px border-l border-dotted border-border hover:border-destructive" />
+                </button>
               </Tooltip>
-            </Box>
+            </div>
 
-            <Box
-              sx={{ display: 'flex', flexDirection: 'column', width: '100%', mt: '9px', pl: '1px', overflow: 'auto' }}>
+            <div className="mt-2 flex w-full min-w-0 flex-col overflow-auto pl-px">
               {isPublished && <Content content={child} isPageRootOwner={isPageRootOwner} mode="view" />}
 
-              <Box sx={{ display: 'flex', flex: 1, mt: isPublished ? 4 : 0, alignItems: 'end' }}>
+              <div className={isPublished ? 'mt-4 flex flex-1 items-end' : 'mt-0 flex flex-1 items-end'}>
                 <Content
                   content={{ owner_id, owner_username, parent_id: id, slug }}
                   mode={isPublished ? 'compact' : 'deleted'}
                   rootContent={rootContent}
                   viewFrame={true}
                 />
-              </Box>
+              </div>
 
               {children_deep_count > 0 && (
                 <RenderChildrenTree
@@ -367,15 +300,15 @@ function RenderChildrenTree({ childrenList, pageRootOwnerId, renderIntent, rende
                   rootContent={rootContent}
                 />
               )}
-            </Box>
+            </div>
           </>
         ) : (
-          <Button onClick={() => handleExpand(id)} variant="invisible" sx={{ color: 'accent.fg' }}>
+          <Button onClick={() => handleExpand(id)} variant="ghost" className="text-primary">
             <UnfoldIcon /> {`Ver mais ${labelShowMore} resposta${plural}`}
             {labelShowMore != groupedCount && ` (${groupedCount} ocultas)`}
           </Button>
         )}
-      </Box>
+      </div>
     );
   });
 }

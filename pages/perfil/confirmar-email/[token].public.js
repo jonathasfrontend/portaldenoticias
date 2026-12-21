@@ -2,7 +2,8 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
-import { Box, DefaultLayout, Flash } from '@/TabNewsUI';
+import { DefaultLayout } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
 import { createErrorMessage, useUser } from 'pages/interface';
 
 // Efeito puramente pós-hidratação: mantém react-confetti fora do chunk compartilhado.
@@ -67,13 +68,17 @@ export default function ConfirmEmail() {
     <>
       {isSuccess && <Confetti />}
       <DefaultLayout containerWidth="medium" metadata={{ title: 'Confirmar alteração de email' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', mt: 10 }}>
+        <div className="mt-10 flex w-full flex-col items-center">
           {isLoading ? (
-            <Flash variant="default">Verificando Token de Alteração de Email...</Flash>
+            <Alert>
+              <AlertDescription>Verificando Token de Alteração de Email...</AlertDescription>
+            </Alert>
           ) : (
-            <Flash variant={isSuccess ? 'success' : 'danger'}>{globalMessage}</Flash>
+            <Alert variant={isSuccess ? 'default' : 'destructive'}>
+              <AlertDescription>{globalMessage}</AlertDescription>
+            </Alert>
           )}
-        </Box>
+        </div>
       </DefaultLayout>
     </>
   );

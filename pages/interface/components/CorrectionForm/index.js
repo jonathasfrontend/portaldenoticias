@@ -1,6 +1,9 @@
 import { useState } from 'react';
 
-import { Box, ButtonWithLoader, Flash, FormControl, Text, Textarea } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
+import { Label } from '@/ui/label';
+import { Textarea } from '@/ui/textarea';
 import { createErrorMessage, useUser } from 'pages/interface';
 
 const TEXT_MAX_LENGTH = 2000;
@@ -57,48 +60,36 @@ export default function CorrectionForm({ content, onCreated }) {
   }
 
   return (
-    <Box
-      as="section"
-      aria-label="Registrar correção"
-      sx={{
-        width: '100%',
-        mt: 3,
-        p: 4,
-        borderWidth: 1,
-        borderStyle: 'solid',
-        borderColor: 'border.default',
-        borderRadius: '6px',
-      }}>
-      <Text as="h2" sx={{ m: 0, mb: 2, fontSize: 2, fontWeight: 'semibold' }}>
-        Registrar correção
-      </Text>
+    <section aria-label="Registrar correção" className="mt-3 w-full rounded-2xl border border-border p-5">
+      <h2 className="m-0 mb-2 text-lg font-semibold">Registrar correção</h2>
 
       {message && (
-        <Flash variant={message.variant} sx={{ mb: 3 }}>
-          {message.text}
-        </Flash>
+        <Alert variant={message.variant === 'danger' ? 'destructive' : 'default'} className="mb-3">
+          <AlertDescription>{message.text}</AlertDescription>
+        </Alert>
       )}
 
-      <Box as="form" onSubmit={handleSubmit} sx={{ display: 'grid', gap: 2 }}>
-        <FormControl id="correction-text">
-          <FormControl.Label>Texto da correção</FormControl.Label>
+      <form onSubmit={handleSubmit} className="grid gap-3">
+        <div className="grid gap-2">
+          <Label htmlFor="correction-text">Texto da correção</Label>
           <Textarea
+            id="correction-text"
             name="correction_text"
             rows={3}
             value={text}
             onChange={(event) => setText(event.target.value)}
             maxLength={TEXT_MAX_LENGTH}
             placeholder="Descreva o que foi corrigido e por quê."
-            sx={{ width: '100%' }}
+            className="w-full"
           />
-        </FormControl>
+        </div>
 
-        <Box>
-          <ButtonWithLoader type="submit" isLoading={isSubmitting} variant="primary" disabled={!text.trim()}>
-            Registrar correção
-          </ButtonWithLoader>
-        </Box>
-      </Box>
-    </Box>
+        <div>
+          <Button type="submit" disabled={isSubmitting || !text.trim()}>
+            {isSubmitting ? 'Registrando...' : 'Registrar correção'}
+          </Button>
+        </div>
+      </form>
+    </section>
   );
 }

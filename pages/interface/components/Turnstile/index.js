@@ -1,7 +1,7 @@
 import Script from 'next/script';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { Box, Text, useConfirm } from '@/TabNewsUI';
+import useConfirm from '@/useConfirm';
 import webserver from 'infra/webserver';
 
 const BLOCKED_RESPONSE_MESSAGE = 'Requisição bloqueada pelo Firewall.';
@@ -77,45 +77,19 @@ export default function Turnstile() {
   }, [confirm]);
 
   return (
-    <Box
-      sx={{
-        display: isInteractive ? 'block' : 'none',
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
-        border: '1px solid grey',
-        zIndex: '1',
-      }}
+    <div
+      className={isInteractive ? 'fixed inset-0 z-50 block border border-border bg-black/70' : 'hidden'}
       onClick={handleCancel}>
-      <Box sx={{ position: 'relative', height: '50vh' }}>
-        <Text
-          sx={{
-            color: 'white',
-            position: 'absolute',
-            textAlign: 'center',
-            width: '100%',
-            fontSize: 2,
-            fontWeight: 'bold',
-            bottom: 4,
-          }}>
+      <div className="relative h-[50vh]">
+        <p className="absolute bottom-4 w-full text-center text-base font-bold text-white">
           Executando verificação de segurança...
-        </Text>
-      </Box>
-      <Box
-        ref={widgetRef}
-        sx={{
-          display: 'flex',
-          flexWrap: 'nowrap',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}></Box>
+        </p>
+      </div>
+      <div ref={widgetRef} className="flex flex-nowrap items-center justify-center"></div>
       {shouldLoadScript && (
         <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit" />
       )}
-    </Box>
+    </div>
   );
 }
 

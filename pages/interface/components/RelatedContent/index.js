@@ -1,4 +1,4 @@
-import { Box, Heading, Link, PastTime, Text } from '@/TabNewsUI';
+import { Link, PastTime } from '@/TabNewsUI';
 
 export default function RelatedContent({ related, title = 'Leia também', ...props }) {
   if (!related?.length) {
@@ -6,37 +6,26 @@ export default function RelatedContent({ related, title = 'Leia também', ...pro
   }
 
   return (
-    <Box
-      as="section"
+    <section
       aria-labelledby="related-content-heading"
-      sx={{
-        width: '100%',
-        mt: 4,
-        p: 4,
-        borderWidth: 1,
-        borderStyle: 'solid',
-        borderColor: 'border.default',
-        borderRadius: '6px',
-      }}
+      className="mt-4 w-full rounded-2xl border border-border p-5"
       {...props}>
-      <Heading as="h2" id="related-content-heading" sx={{ fontSize: 2, mb: 3 }}>
+      <h2 id="related-content-heading" className="mb-3 text-lg font-semibold">
         {title}
-      </Heading>
+      </h2>
 
-      <Box as="ul" sx={{ display: 'grid', gap: 2, padding: 0, margin: 0, listStyle: 'none' }}>
+      <ul className="m-0 grid list-none gap-3 p-0">
         {related.map((content) => (
-          <Box as="li" key={content.id} sx={{ display: 'grid', gap: 1 }}>
-            <Link
-              href={`/${content.owner_username}/${content.slug}`}
-              sx={{ fontWeight: 'semibold', wordBreak: 'break-word' }}>
+          <li key={content.id} className="grid gap-1">
+            <Link href={`/${content.owner_username}/${content.slug}`} className="font-semibold break-words">
               {content.title}
             </Link>
-            <Text sx={{ fontSize: 0, color: 'fg.muted' }}>
+            <p className="m-0 text-xs text-muted-foreground">
               {content.owner_username} · <PastTime date={content.published_at || content.created_at} direction="n" />
-            </Text>
-          </Box>
+            </p>
+          </li>
         ))}
-      </Box>
-    </Box>
+      </ul>
+    </section>
   );
 }

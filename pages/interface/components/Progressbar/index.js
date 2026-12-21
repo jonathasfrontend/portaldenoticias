@@ -37,13 +37,14 @@ export default function NextNProgress({
       }
     };
 
+    if (!Router?.events?.on) return undefined;
     Router.events.on('routeChangeStart', routeChangeStart);
     Router.events.on('routeChangeComplete', routeChangeEnd);
     Router.events.on('routeChangeError', routeChangeEnd);
     return () => {
-      Router.events.off('routeChangeStart', routeChangeStart);
-      Router.events.off('routeChangeComplete', routeChangeEnd);
-      Router.events.off('routeChangeError', routeChangeEnd);
+      Router.events.off?.('routeChangeStart', routeChangeStart);
+      Router.events.off?.('routeChangeComplete', routeChangeEnd);
+      Router.events.off?.('routeChangeError', routeChangeEnd);
     };
   }, [options, showOnShallow, startPosition, stopDelayMs]);
 

@@ -1,9 +1,12 @@
-﻿import { ThemeProvider } from '@primer/react';
+﻿import ThemeProvider from '@/ThemeProvider';
 import { render, screen } from '@testing-library/react';
 
 import Content from 'pages/interface/components/Content';
 
-vi.mock('next/router', () => ({ useRouter: () => ({ push: vi.fn(), asPath: '/' }) }));
+vi.mock('next/router', () => ({
+  default: { events: { on: vi.fn(), off: vi.fn() }, asPath: '/' },
+  useRouter: () => ({ push: vi.fn(), asPath: '/' }),
+}));
 
 const state = vi.hoisted(() => ({ features: [] }));
 

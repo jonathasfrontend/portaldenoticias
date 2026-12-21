@@ -1,16 +1,9 @@
-import { Text } from '@tabnews/ui';
-
 export default function CharacterCount({ maxLength, value }) {
+  const length = value?.length ?? 0;
+  const over = length > maxLength;
   return (
-    <Text
-      sx={{
-        ml: 'auto',
-        fontSize: 0,
-        pl: 1,
-        color: value.length > maxLength ? 'danger.fg' : undefined,
-        fontWeight: value.length > maxLength ? 'bold' : undefined,
-      }}>
-      {value.length}/{maxLength}
-    </Text>
+    <span className={`ml-auto pl-1 text-xs ${over ? 'font-bold text-destructive' : 'text-muted-foreground'}`}>
+      {length}/{maxLength}
+    </span>
   );
 }
