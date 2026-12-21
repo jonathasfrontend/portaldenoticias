@@ -1,4 +1,7 @@
-﻿import vm from 'node:vm';
+﻿import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
 import { THEME_INLINE_SCRIPT } from 'pages/interface/theme-script.js';
@@ -77,5 +80,16 @@ describe('THEME_INLINE_SCRIPT', () => {
 
   it('(f) localStorage.getItem throwing => does not throw', () => {
     expect(() => runScript({ throwOnGetItem: true })).not.toThrow();
+  });
+
+  it('next.config.js CSP hash matches THEME_INLINE_SCRIPT and comment is updated', () => {
+    const nextConfigSource = fs.readFileSync(path.resolve(process.cwd(), 'next.config.js'), 'utf8');
+    const expectedHash = `sha256-${createHash('sha256').update(THEME_INLINE_SCRIPT).digest('base64')}`;
+    const scriptSrcBlock = nextConfigSource.match(/'script-src':\s*\[([\s\S]*?)\],/)[1];
+    const hashes = scriptSrcBlock.match(/'(sha256-[A-Za-z0-9+/=]+)'/g).map((m) => m.slice(1, -1));
+
+    expect(hashes).toContain(expectedHash);
+    expect(nextConfigSource).toContain('331 bytes');
+    expect(nextConfigSource).not.toContain('147 bytes');
   });
 });

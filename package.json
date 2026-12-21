@@ -119,7 +119,8 @@
     "migration:seed": "node -r dotenv-expand/config infra/scripts/guard-local-db.js && node -r dotenv-expand/config infra/scripts/seed-database.js",
     "umami:config": "node -r dotenv-expand/config infra/scripts/config-umami.js",
     "prepare": "husky",
-    "pre-commit": "lint-staged"
+    "pre-commit": "lint-staged",
+    "verify:inline-scripts": "node infra/scripts/verify-inline-scripts.mjs"
   },
   "engines": {
     "node": "20"
