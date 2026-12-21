@@ -1,6 +1,6 @@
 import { getStaticPropsRevalidate } from 'next-swr';
 
-import { Box, ContentList, DefaultLayout, FollowButton } from '@/TabNewsUI';
+import { ContentList, DefaultLayout, FollowButton } from '@/TabNewsUI';
 import editorialPage from 'models/editorial-page.js';
 
 export default function SectionPage({ entityFound, contentListFound, pagination }) {
@@ -10,9 +10,9 @@ export default function SectionPage({ entityFound, contentListFound, pagination 
         title: `${entityFound.name} · Editorias`,
         description: `Conteúdos publicados na editoria ${entityFound.name}.`,
       }}>
-      <Box sx={{ display: 'flex', width: '100%', alignItems: 'center', gap: 2, mb: 3 }}>
+      <div className="mb-4 flex w-full items-center gap-2">
         <FollowButton targetType="section" targetId={entityFound.id} targetName={entityFound.name} />
-      </Box>
+      </div>
 
       <ContentList
         contentList={contentListFound}

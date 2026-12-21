@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { Box, ButtonWithLoader, DefaultLayout, Flash, FormControl, Heading, TextInput } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
 import { createErrorMessage, useUser } from 'pages/interface';
 
 export default function RecoverPassword() {
   return (
     <DefaultLayout containerWidth="small" metadata={{ title: 'Recuperação de senha' }}>
-      <Heading as="h1" sx={{ mb: 3 }}>
-        Recuperação de senha
-      </Heading>
-
-      <RecoverPasswordForm />
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <h1 className="mb-6 font-display text-3xl font-semibold tracking-tight">Recuperação de senha</h1>
+        <RecoverPasswordForm />
+      </div>
     </DefaultLayout>
   );
 }
@@ -106,84 +108,72 @@ function RecoverPasswordForm() {
     }
   }
 
+  const showUsernameMode = user?.features.includes('create:recovery_token:username');
+  const label = showUsernameMode
+    ? 'Digite seu e-mail ou o nome de usuário da pessoa que deseja ajudar'
+    : 'Digite seu e-mail';
+  const ariaLabel = showUsernameMode ? 'Digite seu e-mail ou o nome de usuário de outra pessoa' : 'Seu e-mail';
+  const hasError = showUsernameMode
+    ? ['userInput', 'email', 'username'].includes(errorObject?.key)
+    : ['userInput', 'email'].includes(errorObject?.key);
+
   return (
-    <form style={{ width: '100%' }} onSubmit={handleSubmit}>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        {globalMessageObject && <Flash variant={globalMessageObject.type}>{globalMessageObject.message}</Flash>}
+    <form className="w-full space-y-4" onSubmit={handleSubmit}>
+      {globalMessageObject && (
+        <Alert variant={globalMessageObject.type === 'danger' ? 'destructive' : 'default'}>
+          <AlertDescription>{globalMessageObject.message}</AlertDescription>
+        </Alert>
+      )}
 
-        {user?.features.includes('create:recovery_token:username') && (
-          <Flash variant="default">
+      {showUsernameMode && (
+        <Alert>
+          <AlertDescription>
             Você pode ajudar outra pessoa a recuperar sua senha, é só digitar o nome de usuário dela.
-          </Flash>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div className="grid gap-2">
+        <Label htmlFor="userInput">{label}</Label>
+        <Input
+          id="userInput"
+          ref={userInputRef}
+          onChange={clearErrors}
+          name="userInput"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          aria-label={ariaLabel}
+          aria-invalid={hasError ? 'true' : undefined}
+          aria-describedby={hasError ? 'userInput-error' : undefined}
+        />
+
+        {hasError && (
+          <p id="userInput-error" className="text-sm text-destructive">
+            {errorObject.message}
+          </p>
         )}
 
-        {user?.features.includes('create:recovery_token:username') && (
-          <FormControl id="userInput">
-            <FormControl.Label>Digite seu e-mail ou o nome de usuário da pessoa que deseja ajudar</FormControl.Label>
-            <TextInput
-              contrast
-              sx={{ px: 2, '&:focus-within': { backgroundColor: 'canvas.default' } }}
-              ref={userInputRef}
-              onChange={clearErrors}
-              name="userInput"
-              size="large"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              block={true}
-              aria-label="Digite seu e-mail ou o nome de usuário de outra pessoa"
-            />
-            {['userInput', 'email', 'username'].includes(errorObject?.key) && (
-              <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
-            )}
-
-            {errorObject?.type === 'string.alphanum' && (
-              <FormControl.Caption>
-                Dica: use somente letras e números, por exemplo: nomeSobrenome4{' '}
-              </FormControl.Caption>
-            )}
-          </FormControl>
+        {showUsernameMode && errorObject?.type === 'string.alphanum' && (
+          <p className="text-xs text-muted-foreground">
+            Dica: use somente letras e números, por exemplo: nomeSobrenome4{' '}
+          </p>
         )}
 
-        {!user?.features.includes('create:recovery_token:username') && (
-          <FormControl id="userInput">
-            <FormControl.Label>Digite seu e-mail</FormControl.Label>
-            <TextInput
-              contrast
-              sx={{ px: 2, '&:focus-within': { backgroundColor: 'canvas.default' } }}
-              ref={userInputRef}
-              onChange={clearErrors}
-              name="userInput"
-              size="large"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              block={true}
-              aria-label="Seu e-mail"
-            />
-            {['userInput', 'email'].includes(errorObject?.key) && (
-              <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
-            )}
-
-            {errorObject?.key === 'username' && (
-              <FormControl.Validation variant="error">Insira um endereço de email válido.</FormControl.Validation>
-            )}
-          </FormControl>
+        {!showUsernameMode && errorObject?.key === 'username' && (
+          <p className="text-sm text-destructive">Insira um endereço de email válido.</p>
         )}
+      </div>
 
-        <FormControl>
-          <FormControl.Label visuallyHidden>Recuperar</FormControl.Label>
-          <ButtonWithLoader
-            variant="primary"
-            size="large"
-            type="submit"
-            sx={{ width: '100%' }}
-            aria-label="Recuperar"
-            isLoading={isLoading}>
-            Recuperar
-          </ButtonWithLoader>
-        </FormControl>
-      </Box>
+      <ButtonWithLoader
+        variant="primary"
+        size="large"
+        type="submit"
+        className="mt-2 w-full"
+        aria-label="Recuperar"
+        isLoading={isLoading}>
+        Recuperar
+      </ButtonWithLoader>
     </form>
   );
 }

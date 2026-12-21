@@ -1,4 +1,4 @@
-import { Box, DefaultLayout, Heading, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/TabNewsUI';
 
 export default function Page() {
   const body = `O TabNews corrige erros de forma pública. Toda matéria corrigida exibe, no fim do texto, o registro da correção e a data da última atualização.
@@ -26,10 +26,10 @@ Envie o link da matéria e a descrição do erro pela página de [contato](/cont
 Quando o erro compromete a matéria como um todo, a correção é destacada no topo do texto e a matéria pode ser retirada de circulação enquanto é revisada.`;
   return (
     <DefaultLayout metadata={{ title: 'Política de correções' }}>
-      <Box sx={{ width: '100%' }}>
-        <Heading as="h1">Política de correções</Heading>
+      <article className="mx-auto w-full max-w-2xl">
+        <h1 className="mb-4 font-display text-3xl font-semibold tracking-tight">Política de correções</h1>
         <Viewer areLinksTrusted value={body} clobberPrefix="" />
-      </Box>
+      </article>
     </DefaultLayout>
   );
 }

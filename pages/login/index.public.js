@@ -4,7 +4,9 @@ import { FormField } from '@tabnews/ui';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
-import { Box, ButtonWithLoader, DefaultLayout, Flash, Heading, Link, Text } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout, Link } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Input } from '@/ui/input';
 import { createErrorMessage, useUser } from 'pages/interface';
 
 const formConfig = {
@@ -32,10 +34,10 @@ export default function Login() {
 
   return (
     <DefaultLayout containerWidth="small" metadata={{ title: 'Login', canonical: '/login' }}>
-      <Heading as="h1" sx={{ mb: 3 }}>
-        Login
-      </Heading>
-      <LoginForm />
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <h1 className="mb-6 font-display text-3xl font-semibold tracking-tight">Login</h1>
+        <LoginForm />
+      </div>
     </DefaultLayout>
   );
 }
@@ -117,47 +119,58 @@ function LoginForm() {
   }
 
   return (
-    <form style={{ width: '100%' }} onSubmit={handleSubmit(onSubmit)}>
+    <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)}>
       <FormField {...getFieldProps('email')} />
       <FormField {...getFieldProps('password')} />
 
       {needsCode && (
-        <FormField
-          label="Código de verificação"
-          name="code"
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          maxLength={9}
-          inputMode="text"
-          autoComplete="one-time-code"
-          placeholder="123456 ou XXXX-XXXX"
-        />
+        <div className="grid gap-2">
+          <label htmlFor="code" className="text-sm font-medium leading-none">
+            Código de verificação
+          </label>
+          <Input
+            id="code"
+            name="code"
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            maxLength={9}
+            inputMode="text"
+            autoComplete="one-time-code"
+            placeholder="123456 ou XXXX-XXXX"
+          />
+        </div>
       )}
 
       {globalErrorMessage && (
-        <Flash variant="danger" sx={{ mt: 3 }}>
-          {globalErrorMessage}
-        </Flash>
+        <Alert variant="destructive">
+          <AlertDescription>{globalErrorMessage}</AlertDescription>
+        </Alert>
       )}
 
       <ButtonWithLoader
         variant="primary"
         size="large"
         type="submit"
-        sx={{ width: '100%', mt: 3 }}
+        className="mt-2 w-full"
         aria-label="Login"
         isLoading={state.loading.value}>
         Login
       </ButtonWithLoader>
 
-      <Box sx={{ mt: 6, width: '100%', textAlign: 'center', fontSize: 1 }} display="flex" flexDirection="column">
-        <Text>
-          Novo no TabNews? <Link href="/cadastro">Crie sua conta aqui.</Link>
-        </Text>
-        <Text>
-          Esqueceu sua senha? <Link href="/cadastro/recuperar">Clique aqui.</Link>
-        </Text>
-      </Box>
+      <div className="mt-6 flex flex-col gap-2 text-center text-sm text-muted-foreground">
+        <p>
+          Novo no TabNews?{' '}
+          <Link href="/cadastro" className="font-medium text-primary-strong underline underline-offset-4">
+            Crie sua conta aqui.
+          </Link>
+        </p>
+        <p>
+          Esqueceu sua senha?{' '}
+          <Link href="/cadastro/recuperar" className="font-medium text-primary-strong underline underline-offset-4">
+            Clique aqui.
+          </Link>
+        </p>
+      </div>
     </form>
   );
 }

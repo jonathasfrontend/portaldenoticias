@@ -1,4 +1,4 @@
-import { Box, DefaultLayout, Heading, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/TabNewsUI';
 
 export default function Page() {
   const body = `Leia com atenção qual a melhor forma de entrar em contato:
@@ -27,10 +27,10 @@ export default function Page() {
 
   return (
     <DefaultLayout metadata={{ title: 'Contato' }}>
-      <Box>
-        <Heading as="h1">Contato</Heading>
+      <article className="mx-auto w-full max-w-2xl">
+        <h1 className="mb-4 font-display text-3xl font-semibold tracking-tight">Contato</h1>
         <Viewer value={body} clobberPrefix="" />
-      </Box>
+      </article>
     </DefaultLayout>
   );
 }

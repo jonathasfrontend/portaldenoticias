@@ -2,7 +2,8 @@ import { email, password, useForm, username } from '@tabnews/forms';
 import { FormField, Text } from '@tabnews/ui';
 import { useRouter } from 'next/router';
 
-import { ButtonWithLoader, DefaultLayout, Flash, Heading, Link } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout, Link } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
 import { createErrorMessage } from 'pages/interface';
 
 const formConfig = {
@@ -17,11 +18,10 @@ const formConfig = {
 export default function Register() {
   return (
     <DefaultLayout containerWidth="small" metadata={{ title: 'Cadastro' }}>
-      <Heading as="h1" sx={{ mb: 3 }}>
-        Cadastro
-      </Heading>
-
-      <SignUpForm />
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <h1 className="mb-6 font-display text-3xl font-semibold tracking-tight">Cadastro</h1>
+        <SignUpForm />
+      </div>
     </DefaultLayout>
   );
 }
@@ -84,32 +84,34 @@ function SignUpForm() {
   }
 
   return (
-    <form style={{ width: '100%' }} onSubmit={handleSubmit(onSubmit)}>
+    <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)}>
       <FormField {...getFieldProps('username')} name="name" autoComplete="off" />
       <FormField {...getFieldProps('email')} autoComplete="username" />
       <FormField {...getFieldProps('password')} autoComplete="new-password" />
       <FormField
         {...getFieldProps('termsAccepted')}
-        sx={{ minHeight: 'auto' }}
         label={
           <Text fontSize="1">
             Li e estou de acordo com os
-            <Link href="/termos-de-uso"> Termos de Uso.</Link>
+            <Link href="/termos-de-uso" className="font-medium text-primary-strong underline underline-offset-4">
+              {' '}
+              Termos de Uso.
+            </Link>
           </Text>
         }
       />
 
       {globalErrorMessage && (
-        <Flash variant="danger" sx={{ mt: 3 }}>
-          {globalErrorMessage}
-        </Flash>
+        <Alert variant="destructive">
+          <AlertDescription>{globalErrorMessage}</AlertDescription>
+        </Alert>
       )}
 
       <ButtonWithLoader
         variant="primary"
         size="large"
         type="submit"
-        sx={{ width: '100%', mt: 3 }}
+        className="mt-2 w-full"
         aria-label="Criar cadastro"
         disabled={!state.termsAccepted.checked}
         isLoading={state.loading.value}>

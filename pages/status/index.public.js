@@ -2,15 +2,35 @@ import dynamic from 'next/dynamic';
 import { getStaticPropsRevalidate } from 'next-swr';
 import useSWR from 'swr';
 
-import { Box, DefaultLayout, Heading, Label, LabelGroup, Truncate } from '@/TabNewsUI';
+import { DefaultLayout } from '@/TabNewsUI';
 import analytics from 'models/analytics.js';
 import { useUser } from 'pages/interface';
 
-// Gráficos (recharts/vis-network) saem do First Load da rota: viram chunks
-// assíncronos carregados na hidratação. SSR mantido (renderizam título/container
-// no HTML estático hoje) — dynamic padrão, sem ssr:false.
 const BarChart = dynamic(() => import('@/Charts').then((mod) => mod.BarChart));
 const Graph = dynamic(() => import('@/Graph'));
+
+function StatusLabel({ variant, children }) {
+  const tones = {
+    success: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+    danger: 'border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300',
+    default: 'border-border bg-muted text-muted-foreground',
+  };
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${tones[variant] || tones.default}`}>
+      {children}
+    </span>
+  );
+}
+
+function StatusRow({ label, children }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 py-1 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="inline-flex flex-wrap items-center gap-1">{children}</span>
+    </div>
+  );
+}
 
 export default function Page({ usersCreated, rootContentPublished, childContentPublished, votesGraph, votesTaken }) {
   const { user } = useUser();
@@ -34,8 +54,8 @@ export default function Page({ usersCreated, rootContentPublished, childContentP
 
   return (
     <DefaultLayout metadata={{ title: 'Estatísticas e Status do Site' }}>
-      <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-        <Heading as="h1">Estatísticas e Status do Site</Heading>
+      <div className="flex w-full flex-col gap-6">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">Estatísticas e Status do Site</h1>
 
         <BarChart title="Novos cadastros" data={usersCreated} yDataKey="cadastros" />
 
@@ -47,26 +67,23 @@ export default function Page({ usersCreated, rootContentPublished, childContentP
 
         <Graph title={`Rede de qualificações (últimas ${votesAmount})`} data={votes.votesGraph} />
 
-        <Box>
-          <h2>Banco de Dados</h2>
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-semibold tracking-tight">Banco de Dados</h2>
 
           {!statusObjectIsLoading && (
-            <Box sx={{ display: 'grid' }}>
-              <Box>
-                Status:{' '}
-                <Label variant={statusObject?.dependencies.database.status ? 'success' : 'danger'}>
+            <div className="grid gap-1">
+              <StatusRow label="Status:">
+                <StatusLabel variant={statusObject?.dependencies.database.status ? 'success' : 'danger'}>
                   {statusObject?.dependencies.database.status}
-                </Label>
-              </Box>
-              <Box>
-                Conexões disponíveis:{' '}
-                <Label variant={statusObject?.dependencies.database.max_connections > 70 ? 'success' : 'danger'}>
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="Conexões disponíveis:">
+                <StatusLabel variant={statusObject?.dependencies.database.max_connections > 70 ? 'success' : 'danger'}>
                   {statusObject?.dependencies.database.max_connections}
-                </Label>
-              </Box>
-              <Box>
-                Conexões abertas:{' '}
-                <Label
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="Conexões abertas:">
+                <StatusLabel
                   variant={
                     statusObject?.dependencies.database.opened_connections <
                     statusObject?.dependencies.database.max_connections * 0.7
@@ -74,102 +91,92 @@ export default function Page({ usersCreated, rootContentPublished, childContentP
                       : 'danger'
                   }>
                   {statusObject?.dependencies.database.opened_connections}
-                </Label>
-              </Box>
-              <Box>
-                Latência:{' '}
-                <LabelGroup>
-                  <Label variant={statusObject?.dependencies.database.latency.first_query < 200 ? 'success' : 'danger'}>
-                    {`${Math.round(statusObject?.dependencies.database.latency.first_query)}ms`}
-                  </Label>
-                  <Label
-                    variant={statusObject?.dependencies.database.latency.second_query < 200 ? 'success' : 'danger'}>
-                    {`${Math.round(statusObject?.dependencies.database.latency.second_query)}ms`}
-                  </Label>
-                  <Label variant={statusObject?.dependencies.database.latency.third_query < 200 ? 'success' : 'danger'}>
-                    {`${Math.round(statusObject?.dependencies.database.latency.third_query)}ms`}
-                  </Label>
-                </LabelGroup>
-              </Box>
-              <Box>
-                Versão do PostgreSQL:{' '}
-                <Label variant={statusObject?.dependencies.database.version ? 'success' : 'danger'}>
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="Latência:">
+                <StatusLabel
+                  variant={statusObject?.dependencies.database.latency.first_query < 200 ? 'success' : 'danger'}>
+                  {`${Math.round(statusObject?.dependencies.database.latency.first_query)}ms`}
+                </StatusLabel>
+                <StatusLabel
+                  variant={statusObject?.dependencies.database.latency.second_query < 200 ? 'success' : 'danger'}>
+                  {`${Math.round(statusObject?.dependencies.database.latency.second_query)}ms`}
+                </StatusLabel>
+                <StatusLabel
+                  variant={statusObject?.dependencies.database.latency.third_query < 200 ? 'success' : 'danger'}>
+                  {`${Math.round(statusObject?.dependencies.database.latency.third_query)}ms`}
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="Versão do PostgreSQL:">
+                <StatusLabel variant={statusObject?.dependencies.database.version ? 'success' : 'danger'}>
                   {statusObject?.dependencies.database.version}
-                </Label>
-              </Box>
-            </Box>
+                </StatusLabel>
+              </StatusRow>
+            </div>
           )}
-        </Box>
+        </section>
 
-        <Box>
-          <h2>Servidor Web</h2>
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-semibold tracking-tight">Servidor Web</h2>
 
           {!statusObjectIsLoading && (
-            <Box sx={{ display: 'grid' }}>
-              <Box>
-                Status:{' '}
-                <Label variant={statusObject?.dependencies.webserver.status ? 'success' : 'danger'}>
+            <div className="grid gap-1">
+              <StatusRow label="Status:">
+                <StatusLabel variant={statusObject?.dependencies.webserver.status ? 'success' : 'danger'}>
                   {statusObject?.dependencies.webserver.status}
-                </Label>
-              </Box>
-              <Box>
-                Provedor:{' '}
-                <Label variant={statusObject?.dependencies.webserver.provider ? 'success' : 'danger'}>
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="Provedor:">
+                <StatusLabel variant={statusObject?.dependencies.webserver.provider ? 'success' : 'danger'}>
                   {statusObject?.dependencies.webserver.provider}
-                </Label>
-              </Box>
-              <Box>
-                Ambiente:{' '}
-                <Label variant={statusObject?.dependencies.webserver.environment ? 'success' : 'danger'}>
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="Ambiente:">
+                <StatusLabel variant={statusObject?.dependencies.webserver.environment ? 'success' : 'danger'}>
                   {statusObject?.dependencies.webserver.environment}
-                </Label>
-              </Box>
-              <Box>
-                Região na AWS:{' '}
-                <Label variant={statusObject?.dependencies.webserver.aws_region ? 'success' : 'danger'}>
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="Região na AWS:">
+                <StatusLabel variant={statusObject?.dependencies.webserver.aws_region ? 'success' : 'danger'}>
                   {statusObject?.dependencies.webserver.aws_region}
-                </Label>
-              </Box>
-              <Box>
-                Região na Vercel:{' '}
-                <Label variant={statusObject?.dependencies.webserver.vercel_region ? 'success' : 'danger'}>
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="Região na Vercel:">
+                <StatusLabel variant={statusObject?.dependencies.webserver.vercel_region ? 'success' : 'danger'}>
                   {statusObject?.dependencies.webserver.vercel_region}
-                </Label>
-              </Box>
-              <Box>
-                Timezone:{' '}
-                <Label variant={statusObject?.dependencies.webserver.timezone ? 'success' : 'danger'}>
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="Timezone:">
+                <StatusLabel variant={statusObject?.dependencies.webserver.timezone ? 'success' : 'danger'}>
                   {statusObject?.dependencies.webserver.timezone}
-                </Label>
-              </Box>
-              <Box>
-                Autor do último commit:{' '}
-                <Label variant={statusObject?.dependencies.webserver.last_commit_author ? 'success' : 'danger'}>
-                  <Truncate inline expandable sx={{ maxWidth: '170px' }}>
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="Autor do último commit:">
+                <StatusLabel variant={statusObject?.dependencies.webserver.last_commit_author ? 'success' : 'danger'}>
+                  <span className="inline-block max-w-[170px] truncate align-bottom">
                     {statusObject?.dependencies.webserver.last_commit_author}
-                  </Truncate>
-                </Label>
-              </Box>
-              <Box>
-                SHA do commit:{' '}
-                <Label variant={statusObject?.dependencies.webserver.last_commit_message_sha ? 'success' : 'danger'}>
-                  <Truncate inline expandable sx={{ maxWidth: '170px' }}>
+                  </span>
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="SHA do commit:">
+                <StatusLabel
+                  variant={statusObject?.dependencies.webserver.last_commit_message_sha ? 'success' : 'danger'}>
+                  <span className="inline-block max-w-[170px] truncate align-bottom">
                     {statusObject?.dependencies.webserver.last_commit_message_sha}
-                  </Truncate>
-                </Label>
-              </Box>
-              <Box>
-                Versão do Node.js:{' '}
-                <Label variant={statusObject?.dependencies.webserver.version ? 'success' : 'danger'}>
+                  </span>
+                </StatusLabel>
+              </StatusRow>
+              <StatusRow label="Versão do Node.js:">
+                <StatusLabel variant={statusObject?.dependencies.webserver.version ? 'success' : 'danger'}>
                   {statusObject?.dependencies.webserver.version}
-                </Label>
-              </Box>
-            </Box>
+                </StatusLabel>
+              </StatusRow>
+            </div>
           )}
-        </Box>
+        </section>
 
-        <Box>
-          <h2>Contribuidores</h2>
+        <section className="space-y-2">
+          <h2 className="font-display text-2xl font-semibold tracking-tight">Contribuidores</h2>
 
           <a href="https://github.com/filipedeschamps/tabnews.com.br/graphs/contributors">
             <picture>
@@ -180,8 +187,8 @@ export default function Page({ usersCreated, rootContentPublished, childContentP
               />
             </picture>
           </a>
-        </Box>
-      </Box>
+        </section>
+      </div>
     </DefaultLayout>
   );
 }

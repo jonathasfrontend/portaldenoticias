@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 
-import { Box, Button, ContentList, DefaultLayout, Flash, Heading, Link, Text } from '@/TabNewsUI';
+import { ContentList, DefaultLayout, Link } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
 import { useUser } from 'pages/interface';
 
 const PER_PAGE = 20;
@@ -20,22 +22,27 @@ export default function FeedPage() {
 
   return (
     <DefaultLayout metadata={{ title: 'Meu feed' }}>
-      <Box sx={{ width: '100%' }}>
-        <Heading as="h1" sx={{ mb: 3 }}>
-          Meu feed
-        </Heading>
+      <div className="mx-auto w-full max-w-3xl">
+        <h1 className="mb-4 font-display text-3xl font-semibold tracking-tight">Meu feed</h1>
 
         {!isUserLoading && !user && (
-          <Flash variant="warning">
-            Faça <Link href="/login?redirect=/feed">login</Link> para ver as publicações das editorias e autores que
-            você segue.
-          </Flash>
+          <Alert>
+            <AlertDescription>
+              Faça{' '}
+              <Link
+                href="/login?redirect=/feed"
+                className="font-medium text-primary-strong underline underline-offset-4">
+                login
+              </Link>{' '}
+              para ver as publicações das editorias e autores que você segue.
+            </AlertDescription>
+          </Alert>
         )}
 
         {user && (
           <>
             {isLoading ? (
-              <Text>Carregando seu feed...</Text>
+              <p className="text-sm text-muted-foreground">Carregando seu feed...</p>
             ) : (
               <ContentList
                 contentList={contentList}
@@ -48,18 +55,21 @@ export default function FeedPage() {
             )}
 
             {contentList.length > 0 && (
-              <Box sx={{ display: 'flex', gap: 2, justifyContent: 'space-between', mt: 3 }}>
-                <Button disabled={page === 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>
+              <div className="mt-6 flex items-center justify-between gap-2">
+                <Button
+                  variant="outline"
+                  disabled={page === 1}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}>
                   Anterior
                 </Button>
-                <Button disabled={!hasNextPage} onClick={() => setPage((current) => current + 1)}>
+                <Button variant="outline" disabled={!hasNextPage} onClick={() => setPage((current) => current + 1)}>
                   Próxima
                 </Button>
-              </Box>
+              </div>
             )}
           </>
         )}
-      </Box>
+      </div>
     </DefaultLayout>
   );
 }

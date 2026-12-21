@@ -1,4 +1,4 @@
-import { Box, DefaultLayout, Heading, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/TabNewsUI';
 
 export default function Page() {
   const body = `O TabNews é uma plataforma de notícias e discussões sobre tecnologia, mantida pela comunidade e comprometida com **conteúdo de valor concreto**.
@@ -27,10 +27,10 @@ Análises marcadas como exclusivas para assinantes exibem um trecho inicial aber
 Dúvidas, sugestões e relatos de erro podem ser enviados pela página de [contato](/contato).`;
   return (
     <DefaultLayout metadata={{ title: 'Sobre' }}>
-      <Box sx={{ width: '100%' }}>
-        <Heading as="h1">Sobre</Heading>
+      <article className="mx-auto w-full max-w-2xl">
+        <h1 className="mb-4 font-display text-3xl font-semibold tracking-tight">Sobre</h1>
         <Viewer areLinksTrusted value={body} clobberPrefix="" />
-      </Box>
+      </article>
     </DefaultLayout>
   );
 }

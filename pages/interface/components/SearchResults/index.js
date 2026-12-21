@@ -1,93 +1,79 @@
 import { truncate } from '@tabnews/helpers';
 
-import { Box, Heading, Label, Link, PastTime, Text } from '@/TabNewsUI';
+import { EmptyState, Link, PastTime } from '@/TabNewsUI';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/TabNewsUI/icons';
 import buildSearchUrl from 'pages/interface/utils/search-url';
 
 export default function SearchResults({ query, section, contents, pagination, isLoading }) {
   if (isLoading) {
-    return (
-      <Text as="p" sx={{ color: 'fg.muted' }}>
-        Buscando…
-      </Text>
-    );
+    return <p className="text-sm text-muted-foreground">Buscando...</p>;
   }
 
   if (!query) {
-    return (
-      <Text as="p" sx={{ color: 'fg.muted' }}>
-        Digite um termo para buscar notícias e conteúdos.
-      </Text>
-    );
+    return <p className="text-sm text-muted-foreground">Digite um termo para buscar notícias e conteúdos.</p>;
   }
 
   return (
-    <Box aria-live="polite" sx={{ width: '100%' }}>
-      <Text as="p" sx={{ mb: 3, color: 'fg.muted' }}>
-        {pagination.totalRows} resultado{pagination.totalRows === 1 ? '' : 's'} para “{query}”
-      </Text>
+    <div aria-live="polite" className="w-full">
+      <p className="mb-4 text-sm text-muted-foreground">
+        {pagination.totalRows} resultado{pagination.totalRows === 1 ? '' : 's'} para &quot;{query}&quot;
+      </p>
 
       {contents.length === 0 ? (
-        <Text as="p">Nenhum resultado encontrado.</Text>
+        <EmptyState title="Nenhum resultado encontrado" />
       ) : (
-        <Box as="ol" sx={{ display: 'grid', gap: 4, listStyle: 'none', m: 0, p: 0 }}>
+        <ol className="m-0 grid list-none gap-4 p-0">
           {contents.map((content) => (
-            <Box
-              as="li"
-              key={content.id}
-              sx={{
-                pb: 3,
-                borderBottomWidth: 1,
-                borderBottomStyle: 'solid',
-                borderColor: 'border.muted',
-              }}>
-              <Heading as="h2" sx={{ fontSize: 2, mb: 1 }}>
-                <Link href={`/${content.owner_username}/${content.slug}`}>{highlight(content.title, query)}</Link>
-              </Heading>
+            <li key={content.id} className="border-b border-border pb-4 last:border-b-0">
+              <h2 className="mb-1 font-display text-xl font-semibold tracking-tight">
+                <Link
+                  href={`/${content.owner_username}/${content.slug}`}
+                  className="text-foreground no-underline hover:text-primary-strong hover:underline">
+                  {highlight(content.title, query)}
+                </Link>
+              </h2>
 
-              <Text as="p" sx={{ mb: 2, color: 'fg.muted' }}>
+              <p className="mb-2 text-sm text-muted-foreground">
                 {highlight(truncate(stripMarkdown(content.summary ?? content.body ?? ''), 180), query)}
-              </Text>
+              </p>
 
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 2,
-                  alignItems: 'center',
-                  fontSize: 0,
-                  color: 'fg.muted',
-                }}>
-                <Label>{content.owner_username}</Label>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span className="rounded-full border border-border bg-muted px-2 py-0.5 font-medium text-foreground">
+                  {content.owner_username}
+                </span>
                 <PastTime date={content.published_at} />
-              </Box>
-            </Box>
+              </div>
+            </li>
           ))}
-        </Box>
+        </ol>
       )}
 
-      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 4, mt: 4 }}>
+      <nav className="mt-6 flex items-center justify-center gap-4 text-sm" aria-label="Paginação">
         {pagination.previousPage ? (
-          <Link href={buildSearchUrl(query, { section, page: pagination.previousPage })}>
+          <Link
+            href={buildSearchUrl(query, { section, page: pagination.previousPage })}
+            className="inline-flex items-center gap-1">
             <ChevronLeftIcon size={16} /> Anterior
           </Link>
         ) : (
-          <Text color="fg.muted">
+          <span className="inline-flex items-center gap-1 text-muted-foreground">
             <ChevronLeftIcon size={16} /> Anterior
-          </Text>
+          </span>
         )}
 
         {pagination.nextPage ? (
-          <Link href={buildSearchUrl(query, { section, page: pagination.nextPage })}>
+          <Link
+            href={buildSearchUrl(query, { section, page: pagination.nextPage })}
+            className="inline-flex items-center gap-1">
             Próximo <ChevronRightIcon size={16} />
           </Link>
         ) : (
-          <Text color="fg.muted">
+          <span className="inline-flex items-center gap-1 text-muted-foreground">
             Próximo <ChevronRightIcon size={16} />
-          </Text>
+          </span>
         )}
-      </Box>
-    </Box>
+      </nav>
+    </div>
   );
 }
 
@@ -100,8 +86,6 @@ function stripMarkdown(text) {
     .trim();
 }
 
-// Destaca o termo sem `dangerouslySetInnerHTML`: o texto continua sendo
-// interpretado como texto pelo React.
 function highlight(text, query) {
   if (!query || !text) return text;
 

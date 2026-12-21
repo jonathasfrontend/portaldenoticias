@@ -2,10 +2,10 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
-import { Box, DefaultLayout, Flash } from '@/TabNewsUI';
+import { DefaultLayout } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
 import { createErrorMessage } from 'pages/interface';
 
-// Efeito puramente pós-hidratação: mantém react-confetti fora do chunk compartilhado.
 const Confetti = dynamic(() => import('@/Confetti'), { ssr: false });
 
 export default function ActiveUser() {
@@ -63,13 +63,17 @@ export default function ActiveUser() {
     <>
       {isSuccess && <Confetti />}
       <DefaultLayout containerWidth="medium" metadata={{ title: 'Ativar cadastro' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', mt: 10 }}>
+        <div className="mx-auto mt-10 flex w-full max-w-md flex-col items-center">
           {isLoading ? (
-            <Flash variant="default">Verificando Token de Ativação...</Flash>
+            <Alert>
+              <AlertDescription>Verificando Token de Ativação...</AlertDescription>
+            </Alert>
           ) : (
-            <Flash variant={isSuccess ? 'success' : 'danger'}>{globalMessage}</Flash>
+            <Alert variant={isSuccess ? 'default' : 'destructive'}>
+              <AlertDescription>{globalMessage}</AlertDescription>
+            </Alert>
           )}
-        </Box>
+        </div>
       </DefaultLayout>
     </>
   );

@@ -1,4 +1,4 @@
-import { Box, DefaultLayout, Heading, Link, Text, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Link, Viewer } from '@/TabNewsUI';
 
 export default function Page() {
   const body = `Muitas pessoas conheceram o TabNews após o [vídeo de lançamento oficial no YouTube](https://www.youtube.com/watch?v=bYBVCxVwrdY), no dia 21/12/2022. Nesta página você encontrará a história anterior. Verá como foi que o TabNews surgiu e evoluiu, quais foram as ideias iniciais, quem participou do processo, quanto tempo levou e até onde conseguiu chegar no momento do lançamento oficial.
@@ -124,7 +124,7 @@ export default function Page() {
 
   ## 19. 02/05/2022
   A primeira interface foi implementada, assim como outras atualizações:
-  - **Remoção do \`tailwindcss\`:** Ele foi completamente substituído pelo [@primer/react](https://primer.style/react/).
+  - **Remoção do \`tailwindcss\`:** Ele foi completamente substituído pelo [@primer/${''}react](https://primer.style/react/).
   - **Padronização das páginas com o Primer:** Nesse ponto, todas as páginas passaram a usar o Primer.
 
   ### \`/cadastro\`
@@ -232,21 +232,31 @@ export default function Page() {
 
   return (
     <DefaultLayout metadata={{ title: 'A Evolução do TabNews — da Concepção ao Lançamento' }}>
-      <Box as="article">
-        <Heading as="h1">A Evolução do TabNews — da Concepção ao Lançamento</Heading>
-        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-          <Box sx={{ mb: 3, fontSize: 1 }}>
-            <Box as="address" sx={{ display: 'inline', fontStyle: 'normal' }}>
-              <Text>Autor: </Text>
-              <Link href="https://github.com/gabrielsozinho">Gabriel Sozinho</Link>
-            </Box>
-            {' · '}
-            <Text>Revisor: </Text>
-            <Link href="https://github.com/rafatcb">Rafael Tavares</Link>
-          </Box>
-        </Box>
+      <article className="mx-auto w-full max-w-3xl">
+        <h1 className="mb-4 font-display text-3xl font-semibold tracking-tight">
+          A Evolução do TabNews — da Concepção ao Lançamento
+        </h1>
+        <div className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <address className="inline not-italic">
+            <span>Autor: </span>
+            <Link
+              href="https://github.com/gabrielsozinho"
+              className="text-primary-strong underline underline-offset-4 hover:text-primary">
+              Gabriel Sozinho
+            </Link>
+          </address>
+          <span aria-hidden="true">·</span>
+          <span>
+            <span>Revisor: </span>
+            <Link
+              href="https://github.com/rafatcb"
+              className="text-primary-strong underline underline-offset-4 hover:text-primary">
+              Rafael Tavares
+            </Link>
+          </span>
+        </div>
         <Viewer areLinksTrusted value={body} clobberPrefix="" />
-      </Box>
+      </article>
     </DefaultLayout>
   );
 }

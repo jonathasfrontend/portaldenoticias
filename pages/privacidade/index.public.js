@@ -1,4 +1,4 @@
-import { Box, DefaultLayout, Heading, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/TabNewsUI';
 
 export default function Page() {
   const body = `Esta política descreve quais dados o TabNews coleta, para que servem e como você pode controlá-los, em conformidade com a Lei Geral de Proteção de Dados (LGPD).
@@ -28,10 +28,10 @@ Você pode solicitar acesso, correção ou exclusão dos seus dados pela página
 Adotamos medidas técnicas para proteger os dados, incluindo criptografia de senhas, autenticação em dois fatores opcional e restrição de acesso administrativo.`;
   return (
     <DefaultLayout metadata={{ title: 'Política de privacidade' }}>
-      <Box sx={{ width: '100%' }}>
-        <Heading as="h1">Política de privacidade</Heading>
+      <article className="mx-auto w-full max-w-2xl">
+        <h1 className="mb-4 font-display text-3xl font-semibold tracking-tight">Política de privacidade</h1>
         <Viewer areLinksTrusted value={body} clobberPrefix="" />
-      </Box>
+      </article>
     </DefaultLayout>
   );
 }

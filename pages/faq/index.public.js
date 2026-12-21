@@ -1,4 +1,4 @@
-import { Box, DefaultLayout, Heading, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/TabNewsUI';
 
 export default function Page() {
   const faqContent = [
@@ -153,10 +153,10 @@ Após o fechamento da falha, o TabNews se compromete em criar um Postmortem púb
 
   return (
     <DefaultLayout metadata={{ title: 'FAQ - Perguntas frequentes' }}>
-      <Box sx={{ width: '100%' }}>
-        <Heading as="h1">FAQ - Perguntas Frequentes</Heading>
+      <article className="mx-auto w-full max-w-2xl">
+        <h1 className="mb-4 font-display text-3xl font-semibold tracking-tight">FAQ - Perguntas Frequentes</h1>
         <Viewer areLinksTrusted value={content} clobberPrefix="" />
-      </Box>
+      </article>
     </DefaultLayout>
   );
 }

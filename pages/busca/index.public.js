@@ -2,8 +2,11 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { Box, Button, DefaultLayout, FormControl, Heading, SearchResults, TextInput } from '@/TabNewsUI';
+import { DefaultLayout, SearchResults } from '@/TabNewsUI';
 import { SearchIcon } from '@/TabNewsUI/icons';
+import { Button } from '@/ui/button';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
 import buildSearchUrl from 'pages/interface/utils/search-url';
 
 export default function SearchPage() {
@@ -48,34 +51,36 @@ export default function SearchPage() {
 
   return (
     <DefaultLayout metadata={{ title: query ? `Busca por "${query}"` : 'Buscar' }}>
-      <Heading as="h1" sx={{ width: '100%', mb: 3 }}>
-        Buscar
-      </Heading>
+      <div className="mx-auto w-full max-w-3xl">
+        <h1 className="mb-4 font-display text-3xl font-semibold tracking-tight">Buscar</h1>
 
-      <Box as="form" onSubmit={handleSubmit} sx={{ display: 'flex', width: '100%', gap: 3, alignItems: 'end', mb: 4 }}>
-        <FormControl sx={{ flex: 1 }}>
-          <FormControl.Label>Termo de busca</FormControl.Label>
-          <TextInput
-            type="search"
-            name="q"
-            value={term}
-            onChange={(event) => setTerm(event.target.value)}
-            placeholder="Título, autor ou editoria"
-            sx={{ width: '100%' }}
-          />
-        </FormControl>
-        <Button type="submit" variant="primary" leadingVisual={SearchIcon}>
-          Buscar
-        </Button>
-      </Box>
+        <form onSubmit={handleSubmit} className="mb-6 flex w-full flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="grid flex-1 gap-2">
+            <Label htmlFor="search-term">Termo de busca</Label>
+            <Input
+              id="search-term"
+              type="search"
+              name="q"
+              value={term}
+              onChange={(event) => setTerm(event.target.value)}
+              placeholder="Título, autor ou editoria"
+              className="w-full"
+            />
+          </div>
+          <Button type="submit" variant="default" className="gap-2">
+            <SearchIcon size={16} aria-hidden="true" />
+            Buscar
+          </Button>
+        </form>
 
-      <SearchResults
-        query={query}
-        section={sectionSlug}
-        contents={results}
-        pagination={pagination}
-        isLoading={Boolean(query) && isLoading}
-      />
+        <SearchResults
+          query={query}
+          section={sectionSlug}
+          contents={results}
+          pagination={pagination}
+          isLoading={Boolean(query) && isLoading}
+        />
+      </div>
     </DefaultLayout>
   );
 }

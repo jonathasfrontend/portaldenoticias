@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { Box, DefaultLayout, Heading, Text } from '@/TabNewsUI';
+import { DefaultLayout } from '@/TabNewsUI';
 
 export default function ConfirmSignup() {
   const [email, setEmail] = useState('');
@@ -13,12 +13,12 @@ export default function ConfirmSignup() {
 
   return (
     <DefaultLayout containerWidth="medium" metadata={{ title: 'Confirme seu email' }}>
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', mt: 10 }}>
-        <Heading as="h1">Confira seu e-mail: {email}</Heading>
-        <Text>
+      <div className="mx-auto mt-10 flex w-full max-w-2xl flex-col items-center gap-4 text-center">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">Confira seu e-mail: {email}</h1>
+        <p className="text-muted-foreground">
           Caso o e-mail esteja disponível, você receberá um link para confirmar seu cadastro e ativar a sua conta.
-        </Text>
-      </Box>
+        </p>
+      </div>
     </DefaultLayout>
   );
 }

@@ -1,44 +1,28 @@
 import Image from 'next/image';
 
-import { Box, DefaultLayout, Link } from '@/TabNewsUI';
+import { DefaultLayout, Link } from '@/TabNewsUI';
 import botSleepyFaceDarkTransparent from 'public/brand/bot-sleepy-face-dark-transparent.svg';
 
 export default function Custom404() {
   return (
     <DefaultLayout metadata={{ title: '404 - Página não encontrada' }}>
-      <Box
-        sx={{
-          height: 'calc(90vh - 64px)',
-          width: '100%',
-          display: 'flex',
-          alignContent: 'center',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexDirection: 'column',
-        }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', alignContent: 'center' }}>
+      <div className="flex min-h-[calc(90vh-64px)] w-full flex-col items-center justify-center gap-2 text-center">
+        <div className="flex items-center gap-4">
           <Image
             src={botSleepyFaceDarkTransparent.src}
             height={100}
             width={100}
-            sx={{ opacity: '0.7' }}
+            className="opacity-70"
             alt="Ícone do Bot triste"
           />
-          <Box
-            sx={{
-              height: '80px',
-              margin: '10px',
-              borderWidth: 0,
-              borderLeftWidth: 1,
-              borderColor: 'border.muted',
-              borderStyle: 'solid',
-              paddingRight: '10px',
-            }}></Box>
-          <h1>404</h1>
-        </Box>
-        <h2>Página não encontrada</h2>
-        <Link href="/">Retornar à tela inicial</Link>
-      </Box>
+          <div className="h-20 w-px bg-border" aria-hidden="true" />
+          <p className="font-display text-6xl font-semibold tracking-tight text-foreground">404</p>
+        </div>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">Página não encontrada</h1>
+        <Link href="/" className="mt-2 text-primary-strong underline underline-offset-4 hover:text-primary">
+          Retornar à tela inicial
+        </Link>
+      </div>
     </DefaultLayout>
   );
 }

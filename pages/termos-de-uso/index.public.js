@@ -1,4 +1,4 @@
-import { Box, DefaultLayout, Heading, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/TabNewsUI';
 
 export default function Page() {
   const body = `Ao utilizar o TabNews você está de acordo com os seguintes termos:
@@ -44,10 +44,10 @@ export default function Page() {
 
   return (
     <DefaultLayout metadata={{ title: 'Termos de Uso' }}>
-      <Box>
-        <Heading as="h1">Termos de Uso</Heading>
+      <article className="mx-auto w-full max-w-2xl">
+        <h1 className="mb-4 font-display text-3xl font-semibold tracking-tight">Termos de Uso</h1>
         <Viewer areLinksTrusted value={body} clobberPrefix="" />
-      </Box>
+      </article>
     </DefaultLayout>
   );
 }

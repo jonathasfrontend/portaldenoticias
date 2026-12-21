@@ -1,4 +1,3 @@
-import { ThemeProvider } from '@primer/react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import Login from 'pages/login/index.public.js';
@@ -52,11 +51,7 @@ describe('Login com código de verificação (2FA)', () => {
   it('revela o campo de código quando o servidor exige 2FA', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(resposta(401, TOTP_CODE_REQUIRED)));
 
-    render(
-      <ThemeProvider>
-        <Login />
-      </ThemeProvider>,
-    );
+    render(<Login />);
     preencherCredenciais();
 
     expect(await screen.findByLabelText('Código de verificação')).toBeTruthy();
@@ -69,11 +64,7 @@ describe('Login com código de verificação (2FA)', () => {
       .mockResolvedValueOnce(resposta(201, { id: 'session-1', token: 'token' }));
     vi.stubGlobal('fetch', fetchMock);
 
-    render(
-      <ThemeProvider>
-        <Login />
-      </ThemeProvider>,
-    );
+    render(<Login />);
     preencherCredenciais();
 
     fireEvent.change(await screen.findByLabelText('Código de verificação'), { target: { value: '123456' } });
@@ -101,11 +92,7 @@ describe('Login com código de verificação (2FA)', () => {
       );
     vi.stubGlobal('fetch', fetchMock);
 
-    render(
-      <ThemeProvider>
-        <Login />
-      </ThemeProvider>,
-    );
+    render(<Login />);
     preencherCredenciais();
 
     fireEvent.change(await screen.findByLabelText('Código de verificação'), { target: { value: '123456' } });

@@ -2,7 +2,8 @@ import { passwordConfirmable, passwordConfirmation, useForm } from '@tabnews/for
 import { FormField } from '@tabnews/ui';
 import { useRouter } from 'next/router';
 
-import { ButtonWithLoader, DefaultLayout, Flash, Heading } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
 import { createErrorMessage } from 'pages/interface';
 
 const formConfig = {
@@ -15,11 +16,10 @@ const formConfig = {
 export default function RecoverPassword() {
   return (
     <DefaultLayout containerWidth="small" metadata={{ title: 'Recuperação de Senha' }}>
-      <Heading as="h1" sx={{ mb: 3 }}>
-        Defina uma nova senha
-      </Heading>
-
-      <RecoverPasswordForm />
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <h1 className="mb-6 font-display text-3xl font-semibold tracking-tight">Defina uma nova senha</h1>
+        <RecoverPasswordForm />
+      </div>
     </DefaultLayout>
   );
 }
@@ -80,21 +80,21 @@ function RecoverPasswordForm() {
   }
 
   return (
-    <form style={{ width: '100%' }} onSubmit={handleSubmit(onSubmit)}>
+    <form className="w-full space-y-4" onSubmit={handleSubmit(onSubmit)}>
       <FormField {...getFieldProps('passwordConfirmable')} />
       <FormField {...getFieldProps('passwordConfirmation')} />
 
       {globalErrorMessage && (
-        <Flash variant="danger" sx={{ mt: 3 }}>
-          {globalErrorMessage}
-        </Flash>
+        <Alert variant="destructive">
+          <AlertDescription>{globalErrorMessage}</AlertDescription>
+        </Alert>
       )}
 
       <ButtonWithLoader
         variant="primary"
         size="large"
         type="submit"
-        sx={{ width: '100%', mt: 3 }}
+        className="mt-2 w-full"
         aria-label="Alterar senha"
         isLoading={state.loading.value}>
         Alterar senha

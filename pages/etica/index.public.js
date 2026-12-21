@@ -1,4 +1,4 @@
-import { Box, DefaultLayout, Heading, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/TabNewsUI';
 
 export default function Page() {
   const body = `Esta é a política editorial do TabNews. Ela vale para todo conteúdo publicado nas editorias do site.
@@ -20,10 +20,10 @@ Autores e editores devem declarar qualquer vínculo com organizações citadas n
 Relatos de erro, parcialidade ou violação desta política devem ser enviados pela página de [contato](/contato).`;
   return (
     <DefaultLayout metadata={{ title: 'Ética e princípios editoriais' }}>
-      <Box sx={{ width: '100%' }}>
-        <Heading as="h1">Ética e princípios editoriais</Heading>
+      <article className="mx-auto w-full max-w-2xl">
+        <h1 className="mb-4 font-display text-3xl font-semibold tracking-tight">Ética e princípios editoriais</h1>
         <Viewer areLinksTrusted value={body} clobberPrefix="" />
-      </Box>
+      </article>
     </DefaultLayout>
   );
 }
