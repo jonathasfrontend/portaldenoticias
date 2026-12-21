@@ -1,7 +1,7 @@
 # Redesign visual do TabNews com o design editorial do `tabnews_frontend` — Tailwind CSS v4 + shadcn/ui
 
 - **Data:** 2026-12-19
-- **Status:** aguardando aprovação do Jonathas (brainstorming concluído; nenhum código escrito)
+- **Status:** aprovado pelo Jonathas em 2026-12-19; plano de implementação em `docs/superpowers/plans/2026-12-19-redesign-tabnews-frontend.md` (nenhum código escrito ainda)
 - **Branch de trabalho:** branch nova a partir de `fase-2` (`e54af76`)
 - **Protótipo de referência:** `D:\portifolios\tabnews_frontend` (Lovable/TanStack Start "TabNews")
 - **Alvo:** `D:\portifolios\tabnews` (Next.js 15.5 Pages Router, React 18.3)
@@ -57,7 +57,7 @@ Consequência: a **linguagem** (tokens, tipografia, geometria, padrões de super
 - **Coexistência durante a migração**: Tailwind preflight (reset global) brigaria com o CSS/BaseStyles do Primer. Durante a transição importar só `tailwindcss/theme.css` + `tailwindcss/utilities.css` (sem preflight); ligar o preflight pleno só na fase de corte, quando o Primer sair. `@tabnews/ui/css` e `compiler.styledComponents` permanecem até esse corte.
 - **Lint/format**: ESLint `--max-warnings 0` e Prettier em todo arquivo tocado antes de commit. Commits semânticos locais; push só com OK explícito; nunca commitar `.superpowers/**` ou `.env*`.
 - **Ambiente**: nunca `next dev`; build/start/testes de integração com banco local e env do helper (sem tocar Neon/Upstash reais). `migration:run` proibido contra Neon.
-- **Markdown**: `@tabnews/ui/markdown` (bytemd + plugins) **não importa Primer nem styled-components** (verificado) — pode ficar como peça funcional. `@tabnews/forms` é lógica pura (hook + validadores), fica.
+- **Markdown**: correção do reconhecimento — `@tabnews/ui/markdown` **importa `@primer/react`** (`Box`, `useTheme`) e renderiza `EditorStyles` como `<style>` inline. Para o aceite "zero Primer emitido", o wrapper local `pages/interface/components/Markdown` passa a usar `@bytemd/react` direto + plugins locais (bytemd/editor **não** é reescrito; ver plano, Task 7). `@tabnews/forms` é lógica pura (hook + validadores), fica.
 
 ## 7. Abordagens consideradas
 
@@ -91,7 +91,7 @@ Fonte: `D:\portifolios\tabnews_frontend\src\styles.css`, `src\components\{SiteHe
 - `--chart-1..5`, `--sidebar-*` (o app não tem sidebar fixa; mantemos os tokens por paridade do shadcn)
 - Fontes: `--font-sans: "Inter", ui-sans-serif, system-ui, sans-serif`; `--font-display: "Newsreader", Georgia, serif`
 
-Observação: alguns valores do protótipo são sobras do preset frio do shadcn (matizes 247–265 em `card-foreground`, `secondary`, `accent`, `input`, `ring`, `chart-*`, `sidebar-*`). **Normalizaremos para quentes** (matiz ~60–80) mantendo a identidade percebida — decisão nossa (§13).
+Observação: alguns valores do protótipo são sobras do preset frio do shadcn (matizes 247–265 em `card-foreground`, `secondary`, `accent`, `input`, `ring`, `chart-*`, `sidebar-*`). **Normalizaremos para quentes** (matiz ~60–80) mantendo a identidade percebida — decisão nossa (§13). Os valores finais (oklch light/dark, `primary-strong`, charts, sidebar e raios) estão na tabela de Global Constraints do plano.
 
 ### 8.2 Dark (extrapolação nossa)
 
@@ -157,31 +157,32 @@ O `.dark` do protótipo é o slate padrão do shadcn — destoa do papel quente.
 - Componentes gerados vivem em `pages/interface/components/ui/` (não viram rotas — `pageExtensions` filtra) e `lib/utils.js` com `cn()` (clsx + tailwind-merge). Código é nosso, versionado.
 - Instalar **só o que for usado** (inventário abaixo é ponto de partida): button, input, textarea, label, select, checkbox, radio-group, switch, dropdown-menu, dialog, alert-dialog, sheet (drawer mobile), tooltip, popover, avatar, badge, card, separator, tabs, accordion, alert, progress, skeleton, table, breadcrumb, pagination, command (se o SearchBox pedir), sonner (só se substituir o padrão atual de avisos; caso contrário não), collapsible, toggle-group, scroll-area.
 - Adicionar apenas se necessário na implementação; evitar JS extra onde CSS/Tailwind resolve (links/botões, listas, cards).
+- Primitivas pinadas no plano (21): button, input, textarea, label, select, checkbox, dropdown-menu, dialog, alert-dialog, sheet, tooltip, popover, avatar, badge, card, separator, tabs, alert, skeleton, table, breadcrumb. `ThemeSelector` usa botões `aria-pressed` em `role="group"` (sem `toggle-group`/`radio-group`).
 
 ### 9.3 Mapa de primitivos Primer → componentes locais
 
 A fachada `pages/interface/components/TabNewsUI/index.js` mantém os nomes de export (83 arquivos importam dela). Por trás, cada nome passa a apontar para implementação Tailwind/shadcn. Principais (frequência de uso no código não-API):
 
-| Primer/`@tabnews/ui`                                                                              | Uso         | Substituto                                                                                                        |
-| ------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
-| `Box` (80)                                                                                        | layout      | divs/seções com utilitários Tailwind (sem recriar Box; nos componentes locais)                                    |
-| `Heading` (51)                                                                                    | títulos     | `<h1..h4>` com classes `font-display`; variantes por nível                                                        |
-| `Text` (42)                                                                                       | textos      | `<p>/<span>` com classes semânticas                                                                               |
-| `Link` (33)                                                                                       | links       | `next/link` + classes (manter `HeaderLink`, `NavItem`, `TabNavLink` como wrappers estilizados)                    |
-| `Flash` (26)                                                                                      | avisos      | `Alert` (variantes success/danger/warning/default), preservando `message`/`action`/`error_id` (BUG-015)           |
-| `Button`/`IconButton`/`ButtonWithLoader` (20/5/15)                                                | ações       | `Button` (variantes default/outline/ghost/destructive/link; estados de loading preservados)                       |
-| `Viewer`/`Editor` (19/2)                                                                          | markdown    | mantém `@tabnews/ui/markdown` (bytemd) — estilo só no container (prosa)                                           |
-| `FormControl`/`Label`/`TextInput`/`Textarea`/`Select`/`Checkbox` (14/7/13/2/2/3)                  | formulários | `Label` + `Input` + `Textarea` + `Select` + `Checkbox` (shadcn) com `aria-invalid`/`aria-describedby` preservados |
-| `Tooltip`/`TooltipV1`/`AnchoredOverlay`/`Overlay` (9/1/1/1)                                       | popovers    | `Tooltip`, `Popover`, `Dialog`/`Sheet`                                                                            |
-| `ActionMenu`/`ActionList` (2/2)                                                                   | menus       | `DropdownMenu` (Header, menus)                                                                                    |
-| `TabNav`/`TabNavLink`/`NavList`/`NavItem`/`SegmentedControl` (3/2/2/1/2)                          | navegação   | `Tabs`/`ToggleGroup`/nav Tailwind                                                                                 |
-| `Truncate`/`LabelGroup`/`CounterLabel`/`BranchName`                                               | detalhes    | utilitários Tailwind / `Badge`                                                                                    |
-| `Pagination` (2)                                                                                  | paginação   | componente local restilizado (links)                                                                              |
-| `SkeletonLoader`/`Spinner` (2/2)                                                                  | loading     | `Skeleton` / `Loader` (animate-spin)                                                                              |
-| `useConfirm` (4)                                                                                  | confirmação | hook próprio sobre `AlertDialog` com a mesma API usada em Content, painel/capa, perfil, [username]                |
-| `useTheme`/`AutoThemeProvider`/`ThemeSelector`/`ThemeSwitcher`                                    | tema        | provider próprio (`.dark`), ver §9.7                                                                              |
-| `PrimerHeader`/`PrimerLink`                                                                       | re-exports  | remover (uso interno)                                                                                             |
-| `Turnstile`/`useSearchBox`/`NextNProgress`/`PastTime`/`ReadTime`/`TabCoin*`/`EditorialBadge`/etc. | locais      | reimplementar o visual com Tailwind mantendo lógica e exports atuais                                              |
+| Primer/`@tabnews/ui`                                                                              | Uso         | Substituto                                                                                                                 |
+| ------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `Box` (80)                                                                                        | layout      | divs/seções com utilitários Tailwind (sem recriar Box; nos componentes locais)                                             |
+| `Heading` (51)                                                                                    | títulos     | `<h1..h4>` com classes `font-display`; variantes por nível                                                                 |
+| `Text` (42)                                                                                       | textos      | `<p>/<span>` com classes semânticas                                                                                        |
+| `Link` (33)                                                                                       | links       | `next/link` + classes (manter `HeaderLink`, `NavItem`, `TabNavLink` como wrappers estilizados)                             |
+| `Flash` (26)                                                                                      | avisos      | `Alert` (variantes success/danger/warning/default), preservando `message`/`action`/`error_id` (BUG-015)                    |
+| `Button`/`IconButton`/`ButtonWithLoader` (20/5/15)                                                | ações       | `Button` (variantes default/outline/ghost/destructive/link; estados de loading preservados)                                |
+| `Viewer`/`Editor` (19/2)                                                                          | markdown    | wrapper local com `@bytemd/react` + plugins locais (bytemd não é reescrito; plano, Task 7); prosa/edição com nossos tokens |
+| `FormControl`/`Label`/`TextInput`/`Textarea`/`Select`/`Checkbox` (14/7/13/2/2/3)                  | formulários | `Label` + `Input` + `Textarea` + `Select` + `Checkbox` (shadcn) com `aria-invalid`/`aria-describedby` preservados          |
+| `Tooltip`/`TooltipV1`/`AnchoredOverlay`/`Overlay` (9/1/1/1)                                       | popovers    | `Tooltip`, `Popover`, `Dialog`/`Sheet`                                                                                     |
+| `ActionMenu`/`ActionList` (2/2)                                                                   | menus       | `DropdownMenu` (Header, menus)                                                                                             |
+| `TabNav`/`TabNavLink`/`NavList`/`NavItem`/`SegmentedControl` (3/2/2/1/2)                          | navegação   | `Tabs`/`ToggleGroup`/nav Tailwind                                                                                          |
+| `Truncate`/`LabelGroup`/`CounterLabel`/`BranchName`                                               | detalhes    | utilitários Tailwind / `Badge`                                                                                             |
+| `Pagination` (2)                                                                                  | paginação   | componente local restilizado (links)                                                                                       |
+| `SkeletonLoader`/`Spinner` (2/2)                                                                  | loading     | `Skeleton` / `Loader` (animate-spin)                                                                                       |
+| `useConfirm` (4)                                                                                  | confirmação | hook próprio sobre `AlertDialog` com a mesma API usada em Content, painel/capa, perfil, [username]                         |
+| `useTheme`/`AutoThemeProvider`/`ThemeSelector`/`ThemeSwitcher`                                    | tema        | provider próprio (`.dark`), ver §9.7                                                                                       |
+| `PrimerHeader`/`PrimerLink`                                                                       | re-exports  | remover (uso interno)                                                                                                      |
+| `Turnstile`/`useSearchBox`/`NextNProgress`/`PastTime`/`ReadTime`/`TabCoin*`/`EditorialBadge`/etc. | locais      | reimplementar o visual com Tailwind mantendo lógica e exports atuais                                                       |
 
 Demais componentes locais (lista completa em `pages/interface/components/`): `AdBanner`, `Analytics`, `BreakingBar`, `CharacterCount`, `Charts`, `Confetti`, `ConsentBanner`, `Content`, `ContentList`, `ContentTagsField`, `CorrectionBlock`, `CorrectionForm`, `DefaultLayout`, `EditorialPanel`, `EmptyState`, `FollowButton`, `Footer`, `Graph`, `Head` (sem estilo), `Header`, `HeroCard`, `LiveBlogFeed`, `NewsletterForm`, `PaywallGate`, `Progressbar`, `PushSubscribe`, `RecentTabNav`, `RelatedContent`, `SchedulePicker`, `SearchBox`, `SearchResults`, `SectionNav`, `TabCashCount`, `TabCoinBalanceTooltip`, `TabCoinButtons`, `TabCoinCount`, `UserHeader`, `UserList`, `VideoEmbed`, `ButtonWithLoader`, `ReadTime`, `PastTime`, `Tooltip`, `ThemeProvider`, `ThemeSelector`.
 
@@ -207,9 +208,9 @@ Sem protótipo → extrapolação pela linguagem (§8): títulos display, eyebro
 
 ### 9.7 Tema e dark mode
 
-- Provider próprio `ThemeProvider` (contexto com `colorMode`: `auto|day|night` + `resolvedColorScheme`: `light|dark` + `setColorMode`), controlando a classe `.dark` no `<html>` e `color-scheme`.
+- Provider próprio `ThemeProvider` (contexto com `colorMode`: `light|dark|auto`, normalizado a partir de `light|dark|auto|day|night`; `resolvedColorMode`/`resolvedColorScheme`/`colorScheme`: `light|dark`; `setColorMode`; `theme` de compatibilidade temporária para `Charts`/`Graph`/`SkeletonLoader`), controlando a classe `.dark` no `<html>` e `color-scheme`.
 - **Compatibilidade com preferência existente**: manter a chave `localStorage.colorMode` e os valores atuais (`auto`, `day`, `night`, `dark`, `light` — o script atual aceita os 5). **Sem preferência salva (primeira visita), o padrão é `light`** — igual ao comportamento atual; `auto` só vale quando o usuário escolhe e então segue `prefers-color-scheme` (com listener de mudança do sistema).
-- `ThemeSelector`/`ThemeSwitcher` re-estilizados (DropdownMenu) com as mesmas opções.
+- `ThemeSelector`/`ThemeSwitcher` re-estilizados (botões pill; o seletor de 3 modos usa `role="group"` + `aria-pressed`) com as mesmas opções.
 - `useTheme` (4 usos: Charts, Graph, SkeletonLoader, ThemeSelector) passa a consumir o provider novo.
 - Script sem flash: inline no `<head>`, adiciona `.dark` antes da pintura quando modo resolvido = dark; substitui o atual `id="theme"` (`@tabnews/ui/document`), ver §9.8.
 
@@ -223,7 +224,7 @@ Sem protótipo → extrapolação pela linguagem (§8): títulos display, eyebro
 ### 9.9 Coexistência e fachada `@/TabNewsUI`
 
 - Fluxo por componente: implementação nova em Tailwind/shadcn → a fachada `TabNewsUI/index.js` passa a exportá-la (mesmos nomes/props/contratos) → telas que usam o componente já mudam → seguem as páginas.
-- Durante a coexistência: `@tabnews/ui/css` continua importado em `_app.public.js` (Primer precisa), Tailwind entra sem preflight. Quando todos os componentes visuais estiverem migrados (fase 4), remover CSS do Primer, `compiler.styledComponents`, imports restantes de `@primer/react`/`@tabnews/ui` (salvo `@tabnews/ui/markdown` e libs de lógica), ativar preflight pleno, remover `TailwindUI` de re-exports mortos.
+- Durante a coexistência: `@tabnews/ui/css` continua importado em `_app.public.js` (Primer precisa), Tailwind entra sem preflight. Quando todos os componentes visuais estiverem migrados (fase 4), remover CSS do Primer, `compiler.styledComponents`, imports restantes de `@primer/react`/`@tabnews/ui` (inclusive `@tabnews/ui/markdown`, substituído na Task 7; libs de lógica como `@tabnews/helpers`/`@tabnews/forms` ficam), ativar preflight pleno, remover `TailwindUI` de re-exports mortos.
 - Nunca quebrar um componente que ainda tem chamadores Primer: a fachada é o contrato.
 
 ### 9.10 O que não muda (lógica intocada)
@@ -267,8 +268,8 @@ Fases de UI exigem aprovação de avanço? Não — aprovação deste doc libera
 
 ## 13. Decisões tomadas (calls) — para revisar
 
-1. **Estado final sem Primer**: nenhum CSS/componente visual do `@tabnews/ui`/Primer; exceção funcional: `@tabnews/ui/markdown` (bytemd, sem Primer) e libs de lógica (`@tabnews/forms`, `@tabnews/helpers`, etc.).
-2. **Editor Markdown não é reescrito**: mantém bytemd via `@tabnews/ui/markdown`; visual de leitura/edição do markdown é vestido por CSS com nossos tokens (não é um componente shadcn). Se ficar visualmente destoante, é item de outro projeto.
+1. **Estado final sem Primer**: nenhum CSS/componente visual do `@tabnews/ui`/Primer, inclusive `@tabnews/ui/markdown` (que importa Primer); o wrapper local usa `@bytemd/react` direto. Exceção: libs de lógica (`@tabnews/forms`, `@tabnews/helpers`, etc.).
+2. **Editor Markdown não é reescrito**: bytemd continua (agora via `@bytemd/react` no wrapper local, sem `@tabnews/ui`); o visual de leitura/edição é vestido por CSS com nossos tokens (não é um componente shadcn). Se ficar visualmente destoante, é item de outro projeto.
 3. **Dark quente próprio** (não o slate `.dark` do protótipo), com contraste AA; manter `localStorage.colorMode` (`auto/day/night/dark/light`) para não perder a preferência dos usuários atuais.
 4. **Tokens frios remanescentes do protótipo normalizados** para quentes (card-foreground, secondary, accent, input, ring, charts, sidebar) — identidade quente consistente.
 5. **Fontes via `next/font`** (self-host no build); fallback vendorizado se necessário.
@@ -292,4 +293,4 @@ Fases de UI exigem aprovação de avanço? Não — aprovação deste doc libera
 
 ## 15. Aprovação
 
-Pendente: aprovação explícita do Jonathas neste documento antes de qualquer código (HARD-GATE do brainstorming). Aprovado o doc, o próximo passo é o plano de implementação (`writing-plans`), não código.
+Aprovado pelo Jonathas em 2026-12-19. Plano de implementação: `docs/superpowers/plans/2026-12-19-redesign-tabnews-frontend.md`. A execução só começa após revisão/aprovação do plano; push só com OK explícito.
