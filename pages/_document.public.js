@@ -8,7 +8,7 @@ const DocumentBase = NextDocument?.default ?? NextDocument;
 export default class MyDocument extends DocumentBase {
   render() {
     return (
-      <Html lang="pt-BR">
+      <Html lang="pt-BR" suppressHydrationWarning>
         <Head>
           <link
             rel="stylesheet"
