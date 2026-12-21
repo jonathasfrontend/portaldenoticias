@@ -5,7 +5,7 @@ import NProgress from 'nprogress';
 import { useEffect } from 'react';
 
 export default function NextNProgress({
-  color = '#29D',
+  color = 'var(--primary)',
   startPosition = 0.3,
   stopDelayMs = 200,
   height = 3,

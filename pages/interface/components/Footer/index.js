@@ -1,68 +1,51 @@
-import { Box, Link } from '@/TabNewsUI';
+import { Link } from '@/TabNewsUI';
 import { CgTab } from '@/TabNewsUI/icons';
+
+const footerLinks = [
+  { href: '/contato', label: 'Contato' },
+  { href: '/politica-de-correcoes', label: 'Correções' },
+  { href: '/etica', label: 'Ética' },
+  { href: '/expediente', label: 'Expediente' },
+  { href: '/faq', label: 'FAQ' },
+  { href: 'https://github.com/filipedeschamps/tabnews.com.br', label: 'GitHub' },
+  { href: '/museu', label: 'Museu' },
+  { href: '/privacidade', label: 'Privacidade' },
+  { href: '/recentes/rss', label: 'RSS' },
+  { href: '/sobre', label: 'Sobre' },
+  { href: '/status', label: 'Status' },
+  { href: '/termos-de-uso', label: 'Termos de Uso' },
+];
 
 export default function Footer(props) {
   return (
-    <Box as="footer" {...props}>
-      <Box
-        fontSize={1}
-        sx={{
-          borderColor: 'border.default',
-          borderTopStyle: 'solid',
-          borderTopWidth: 1,
-          width: '100%',
-          paddingX: 2,
-          paddingY: [4, null, null, 5],
-          display: 'flex',
-          justifyContent: 'center',
-          flexWrap: 'wrap-reverse',
-          gap: 3,
-        }}>
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: 1,
-            color: 'fg.subtle',
-          }}>
+    <footer className="mt-24 border-t border-border py-10" {...props}>
+      <div className="mx-auto flex w-full max-w-5xl flex-col-reverse items-center justify-center gap-6 px-4 sm:px-6 lg:flex-row lg:justify-between">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Link
-            sx={{
-              color: 'fg.subtle',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
             href="/"
-            aria-label="Voltar para a página inicial">
+            aria-label="Voltar para a página inicial"
+            className="inline-flex items-center text-muted-foreground hover:text-foreground">
             <CgTab size={26} />
           </Link>
-          &copy; {new Date().getFullYear()} TabNews
-        </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: [3, null, 4, 5],
-            paddingX: [2, null, null, 5],
-            flexWrap: 'wrap',
-          }}>
-          {/* Ordered alphabetically. */}
-          <Link href="/contato">Contato</Link>
-          <Link href="/politica-de-correcoes">Correções</Link>
-          <Link href="/etica">Ética</Link>
-          <Link href="/expediente">Expediente</Link>
-          <Link href="/faq">FAQ</Link>
-          <Link href="https://github.com/filipedeschamps/tabnews.com.br">GitHub</Link>
-          <Link href="/museu">Museu</Link>
-          <Link href="/privacidade">Privacidade</Link>
-          <Link href="/recentes/rss">RSS</Link>
-          <Link href="/sobre">Sobre</Link>
-          <Link href="/status">Status</Link>
-          <Link href="/termos-de-uso">Termos de Uso</Link>
-        </Box>
-      </Box>
-    </Box>
+          <span className="font-display text-base font-semibold text-foreground">TabNews</span>
+          <span aria-hidden="true">·</span>
+          <span>&copy; {new Date().getFullYear()}</span>
+        </div>
+
+        <nav aria-label="Links institucionais">
+          <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+            {footerLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="text-sm text-muted-foreground no-underline hover:text-foreground hover:underline">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </footer>
   );
 }

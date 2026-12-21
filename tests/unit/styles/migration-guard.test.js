@@ -7,7 +7,7 @@ const manifestPath = path.join(import.meta.dirname, 'migration-manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
 describe('migration guard (F1 shell)', () => {
-  it('manifest lista os arquivos migrados das tasks 3-5', () => {
+  it('manifest lista os arquivos migrados das tasks 3-6', () => {
     expect(manifest).toStrictEqual([
       'pages/interface/components/ThemeProvider/index.js',
       'pages/interface/components/ThemeSelector/index.js',
@@ -18,10 +18,16 @@ describe('migration guard (F1 shell)', () => {
       'pages/interface/components/Header/index.js',
       'pages/interface/components/SearchBox/index.js',
       'pages/interface/components/SectionNav/index.js',
+      'pages/interface/components/BreakingBar/index.js',
+      'pages/interface/components/Footer/index.js',
+      'pages/interface/components/NewsletterForm/index.js',
+      'pages/interface/components/ConsentBanner/index.js',
+      'pages/interface/components/Progressbar/index.js',
+      'pages/interface/components/ButtonWithLoader/index.js',
     ]);
   });
 
-  it.each(manifest)('%s nÃ£o contÃ©m @primer/react nem prop sx=', (relativePath) => {
+  it.each(manifest)('%s não contém @primer/react nem prop sx=', (relativePath) => {
     const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
     expect(source).not.toMatch(/@primer\/react/);
     expect(source).not.toMatch(/\bsx\s*=/);

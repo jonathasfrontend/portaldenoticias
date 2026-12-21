@@ -1,13 +1,18 @@
 import { useState } from 'react';
 
-import { Box, ButtonWithLoader, Flash, FormControl, Heading, Text, TextInput } from '@/TabNewsUI';
+import { ButtonWithLoader } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
 import { createErrorMessage } from 'pages/interface';
+
+const initialMessage = null;
 
 export default function NewsletterForm() {
   const [email, setEmail] = useState('');
   const [frequency, setFrequency] = useState('daily');
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState(null);
+  const [message, setMessage] = useState(initialMessage);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -43,73 +48,55 @@ export default function NewsletterForm() {
   }
 
   return (
-    <Box
-      as="section"
+    <section
       aria-labelledby="newsletter-title"
-      sx={{
-        width: '100%',
-        mt: 4,
-        p: 4,
-        borderWidth: 1,
-        borderStyle: 'solid',
-        borderColor: 'border.default',
-        borderRadius: '6px',
-      }}>
-      <Heading as="h2" id="newsletter-title" sx={{ fontSize: 2, mb: 1 }}>
+      className="mt-6 w-full rounded-2xl border border-border bg-card p-6 text-card-foreground">
+      <h2 id="newsletter-title" className="font-display text-xl font-semibold tracking-tight">
         Receba o resumo diário
-      </Heading>
-      <Text as="p" sx={{ mb: 3, color: 'fg.muted' }}>
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
         As principais notícias do dia no seu e-mail. Sem spam; cancele com um clique.
-      </Text>
+      </p>
 
-      {message && (
-        <Flash variant={message.variant} sx={{ mb: 3 }}>
-          {message.text}
-        </Flash>
-      )}
+      {message ? (
+        <Alert
+          className={`mt-4 ${message.variant === 'danger' ? 'border-destructive/50 text-destructive' : 'border-primary/30 text-foreground'}`}>
+          <AlertDescription>{message.text}</AlertDescription>
+        </Alert>
+      ) : null}
 
-      <Box as="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, alignItems: 'end' }}>
-        <FormControl sx={{ flex: '1 1 260px' }}>
-          <FormControl.Label>E-mail</FormControl.Label>
-          <TextInput
+      <form onSubmit={handleSubmit} className="mt-4 flex flex-wrap items-end gap-3">
+        <div className="min-w-[260px] flex-1 space-y-2">
+          <Label htmlFor="newsletter-email">E-mail</Label>
+          <Input
+            id="newsletter-email"
             type="email"
             name="email"
             autoComplete="email"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            sx={{ width: '100%' }}
           />
-        </FormControl>
+        </div>
 
-        <FormControl sx={{ flex: '0 1 150px' }}>
-          <FormControl.Label htmlFor="newsletter-frequency">Frequência</FormControl.Label>
-          <Box
-            as="select"
+        <div className="w-full space-y-2 sm:w-[180px] sm:flex-none">
+          <Label htmlFor="newsletter-frequency">Frequência</Label>
+          <select
             id="newsletter-frequency"
             name="frequency"
             aria-label="Frequência do resumo"
             value={frequency}
             onChange={(event) => setFrequency(event.target.value)}
-            sx={{
-              width: '100%',
-              p: 2,
-              borderRadius: '6px',
-              borderWidth: 1,
-              borderStyle: 'solid',
-              borderColor: 'border.default',
-              backgroundColor: 'canvas.default',
-              color: 'fg.default',
-            }}>
+            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
             <option value="daily">Diária</option>
             <option value="weekly">Semanal</option>
-          </Box>
-        </FormControl>
+          </select>
+        </div>
 
         <ButtonWithLoader type="submit" isLoading={isLoading} variant="primary">
           Assinar
         </ButtonWithLoader>
-      </Box>
-    </Box>
+      </form>
+    </section>
   );
 }

@@ -7,5 +7,11 @@
   "pages/interface/components/DefaultLayout/index.js",
   "pages/interface/components/Header/index.js",
   "pages/interface/components/SearchBox/index.js",
-  "pages/interface/components/SectionNav/index.js"
+  "pages/interface/components/SectionNav/index.js",
+  "pages/interface/components/BreakingBar/index.js",
+  "pages/interface/components/Footer/index.js",
+  "pages/interface/components/NewsletterForm/index.js",
+  "pages/interface/components/ConsentBanner/index.js",
+  "pages/interface/components/Progressbar/index.js",
+  "pages/interface/components/ButtonWithLoader/index.js"
 ]

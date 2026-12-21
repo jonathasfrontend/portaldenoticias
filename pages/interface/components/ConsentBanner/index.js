@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { Box, Button, Link, Text } from '@/TabNewsUI';
+import { Link } from '@/TabNewsUI';
+import { Button } from '@/ui/button';
 
 export const CONSENT_STORAGE_KEY = 'tabnews-analytics-consent';
 
@@ -42,44 +43,26 @@ export default function ConsentBanner({ onDecide }) {
   }
 
   return (
-    <Box
-      as="section"
+    <section
       aria-label="Consentimento de cookies"
-      sx={{
-        position: 'fixed',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        zIndex: 100,
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 3,
-        p: 3,
-        backgroundColor: 'canvas.overlay',
-        borderTopWidth: 1,
-        borderTopStyle: 'solid',
-        borderColor: 'border.default',
-        boxShadow: 'shadow.medium',
-      }}>
-      <Text sx={{ maxWidth: '60ch', fontSize: 1 }}>
+      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-2xl border border-border bg-background p-5 shadow-lg">
+      <p className="text-sm text-foreground">
         Usamos cookies necessários para manter sua sessão. O analytics de audiência só é carregado com o seu
         consentimento. Saiba mais na{' '}
-        <Link href="/privacidade" sx={{ color: 'accent.fg' }}>
+        <Link href="/privacidade" className="font-medium text-primary-strong underline underline-offset-4">
           política de privacidade
         </Link>
         .
-      </Text>
+      </p>
 
-      <Box sx={{ display: 'flex', gap: 2 }}>
-        <Button variant="invisible" onClick={() => decide('rejected')}>
+      <div className="mt-4 flex items-center justify-end gap-2">
+        <Button type="button" variant="ghost" onClick={() => decide('rejected')}>
           Recusar
         </Button>
-        <Button variant="primary" onClick={() => decide('accepted')}>
+        <Button type="button" onClick={() => decide('accepted')}>
           Aceitar
         </Button>
-      </Box>
-    </Box>
+      </div>
+    </section>
   );
 }
