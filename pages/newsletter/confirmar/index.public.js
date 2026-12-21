@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { DefaultLayout, Flash, Heading, Text } from '@/TabNewsUI';
+import { DefaultLayout } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
 
 export default function ConfirmNewsletter() {
   const [status, setStatus] = useState(null); // 'loading' | 'ok' | 'error'
@@ -41,17 +42,29 @@ export default function ConfirmNewsletter() {
 
   return (
     <DefaultLayout metadata={{ title: 'Confirmar inscrição na newsletter' }}>
-      <Heading as="h1" sx={{ mb: 3 }}>
-        Confirmar inscrição
-      </Heading>
+      <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <h1 className="mb-4 font-display text-2xl font-semibold tracking-tight">Confirmar inscrição</h1>
 
-      {status === 'loading' && <Flash variant="info">Confirmando sua inscrição…</Flash>}
+        {status === 'loading' && (
+          <Alert>
+            <AlertDescription>Confirmando sua inscrição…</AlertDescription>
+          </Alert>
+        )}
 
-      {status === 'ok' && <Flash variant="success">{message}</Flash>}
+        {status === 'ok' && (
+          <Alert>
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        )}
 
-      {status === 'error' && <Flash variant="danger">{message}</Flash>}
+        {status === 'error' && (
+          <Alert variant="destructive">
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        )}
 
-      {status === null && <Text>Nenhuma ação de confirmação foi iniciada.</Text>}
+        {status === null && <p className="text-sm text-muted-foreground">Nenhuma ação de confirmação foi iniciada.</p>}
+      </div>
     </DefaultLayout>
   );
 }

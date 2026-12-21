@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { DefaultLayout, Flash, Heading, Text } from '@/TabNewsUI';
+import { DefaultLayout } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
 
 export default function UnsubscribeNewsletter() {
   const [status, setStatus] = useState(null); // 'loading' | 'ok' | 'error'
@@ -39,17 +40,29 @@ export default function UnsubscribeNewsletter() {
 
   return (
     <DefaultLayout metadata={{ title: 'Descadastrar newsletter' }}>
-      <Heading as="h1" sx={{ mb: 3 }}>
-        Descadastro da newsletter
-      </Heading>
+      <div className="mx-auto max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <h1 className="mb-4 font-display text-2xl font-semibold tracking-tight">Descadastro da newsletter</h1>
 
-      {status === 'loading' && <Flash variant="info">Processando seu descadastro…</Flash>}
+        {status === 'loading' && (
+          <Alert>
+            <AlertDescription>Processando seu descadastro…</AlertDescription>
+          </Alert>
+        )}
 
-      {status === 'ok' && <Flash variant="success">{message}</Flash>}
+        {status === 'ok' && (
+          <Alert>
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        )}
 
-      {status === 'error' && <Flash variant="danger">{message}</Flash>}
+        {status === 'error' && (
+          <Alert variant="destructive">
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        )}
 
-      {status === null && <Text>Nenhuma ação de descadastro foi iniciada.</Text>}
+        {status === null && <p className="text-sm text-muted-foreground">Nenhuma ação de descadastro foi iniciada.</p>}
+      </div>
     </DefaultLayout>
   );
 }

@@ -86,9 +86,17 @@ const task11 = [
   'pages/publicar/index.public.js',
 ];
 
+const task12 = [
+  'pages/conta/seguranca/index.public.js',
+  'pages/assinatura/index.public.js',
+  'pages/moderacao/usuarios/[page]/index.public.js',
+  'pages/newsletter/confirmar/index.public.js',
+  'pages/newsletter/descadastrar/index.public.js',
+];
+
 describe('migration guard (F1 shell)', () => {
-  it('manifest lista os arquivos migrados das tasks 3-11', () => {
-    for (const f of [...task38, ...task9, ...task11]) {
+  it('manifest lista os arquivos migrados das tasks 3-12', () => {
+    for (const f of [...task38, ...task9, ...task11, ...task12]) {
       expect(manifest).toContain(f);
     }
     expect(new Set(manifest).size).toBe(manifest.length);

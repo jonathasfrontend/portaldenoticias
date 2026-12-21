@@ -1,6 +1,6 @@
-import { ThemeProvider } from '@primer/react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
+import ThemeProvider from '@/ThemeProvider';
 import Seguranca from 'pages/conta/seguranca/index.public.js';
 
 const mocks = vi.hoisted(() => ({
@@ -10,7 +10,12 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('next/router', () => ({
+  default: { events: { on: vi.fn(), off: vi.fn() } },
   useRouter: () => ({ isReady: true, query: {}, push: vi.fn(), replace: mocks.replace }),
+}));
+
+vi.mock('@tabnews/ui', () => ({
+  ThemeProvider: ({ children }) => <>{children}</>,
 }));
 
 vi.mock('pages/interface', () => ({
@@ -18,7 +23,7 @@ vi.mock('pages/interface', () => ({
   createErrorMessage: (body) => body?.message ?? 'erro',
 }));
 
-// FormField, Button, Flash etc. reais — só o DefaultLayout é substituído para
+// FormField, Button, Flash etc. reais - só o DefaultLayout é substituído para
 // não puxar header/footer no jsdom.
 vi.mock('@/TabNewsUI', async (importOriginal) => {
   const actual = await importOriginal();

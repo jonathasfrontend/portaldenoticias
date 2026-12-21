@@ -1,9 +1,12 @@
-import { FormField } from '@tabnews/ui';
 import { useRouter } from 'next/router';
 import QRCode from 'qrcode';
 import { useCallback, useEffect, useState } from 'react';
 
-import { Box, Button, ButtonWithLoader, DefaultLayout, Flash, Heading, Text } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
 import { createErrorMessage, useUser } from 'pages/interface';
 
 const totpEndpoint = '/api/v1/users/me/totp';
@@ -97,7 +100,7 @@ export default function Seguranca() {
   if (isLoading) {
     return (
       <DefaultLayout metadata={{ title: 'Segurança', canonical: '/conta/seguranca' }}>
-        <Heading>Carregando...</Heading>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">Carregando...</h1>
       </DefaultLayout>
     );
   }
@@ -213,231 +216,226 @@ export default function Seguranca() {
 
   return (
     <DefaultLayout containerWidth="small" metadata={metadata}>
-      <Heading as="h1" sx={{ mb: 3 }}>
-        Segurança
-      </Heading>
+      <div className="mx-auto w-full max-w-2xl space-y-6">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">Segurança</h1>
 
-      {error && (
-        <Flash variant="danger" sx={{ mb: 3 }}>
-          {error}
-        </Flash>
-      )}
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
-      {notice && (
-        <Flash variant={notice.variant} sx={{ mb: 3 }} aria-live="polite">
-          {notice.text}
-        </Flash>
-      )}
+        {notice && (
+          <Alert variant={notice.variant === 'danger' ? 'destructive' : 'default'} aria-live="polite">
+            <AlertDescription>{notice.text}</AlertDescription>
+          </Alert>
+        )}
 
-      {phase === 'disabled' && (
-        <Box as="form" sx={{ width: '100%' }} onSubmit={handleSetup}>
-          <Heading as="h2" sx={{ fontSize: 2, mb: 2 }}>
-            Autenticação em dois fatores
-          </Heading>
-          <Text as="p" sx={{ mb: 3, color: 'fg.muted' }}>
-            Adicione uma segunda camada de proteção à sua conta: após digitar sua senha, você confirma um código gerado
-            pelo seu aplicativo autenticador.
-          </Text>
+        {phase === 'disabled' && (
+          <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+            <form className="w-full space-y-4" onSubmit={handleSetup}>
+              <div className="space-y-2">
+                <h2 className="font-display text-xl font-semibold tracking-tight">Autenticação em dois fatores</h2>
+                <p className="text-sm text-muted-foreground">
+                  Adicione uma segunda camada de proteção à sua conta: após digitar sua senha, você confirma um código
+                  gerado pelo seu aplicativo autenticador.
+                </p>
+              </div>
 
-          <FormField
-            label="Senha"
-            name="senha"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoFocus
-          />
+              <div className="grid gap-2">
+                <Label htmlFor="senha">Senha</Label>
+                <Input
+                  id="senha"
+                  name="senha"
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoFocus
+                />
+              </div>
 
-          <ButtonWithLoader
-            variant="primary"
-            size="large"
-            type="submit"
-            sx={{ width: '100%', mt: 3 }}
-            aria-label="Ativar autenticação em dois fatores"
-            isLoading={isSubmitting}>
-            Ativar autenticação em dois fatores
-          </ButtonWithLoader>
-        </Box>
-      )}
+              <ButtonWithLoader
+                variant="primary"
+                size="large"
+                type="submit"
+                className="mt-2 w-full"
+                aria-label="Ativar autenticação em dois fatores"
+                isLoading={isSubmitting}>
+                Ativar autenticação em dois fatores
+              </ButtonWithLoader>
+            </form>
+          </section>
+        )}
 
-      {phase === 'qr' && (
-        <Box as="form" sx={{ width: '100%' }} onSubmit={handleEnable}>
-          <Heading as="h2" sx={{ fontSize: 2, mb: 2 }}>
-            Escaneie o QR Code
-          </Heading>
-          <Text as="p" sx={{ mb: 3, color: 'fg.muted' }}>
-            No seu aplicativo autenticador (Google Authenticator, Aegis, 1Password, etc.), escolha adicionar uma conta e
-            escaneie o código abaixo. Se preferir, digite a chave manualmente.
-          </Text>
+        {phase === 'qr' && (
+          <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+            <form className="w-full space-y-4" onSubmit={handleEnable}>
+              <div className="space-y-2">
+                <h2 className="font-display text-xl font-semibold tracking-tight">Escaneie o QR Code</h2>
+                <p className="text-sm text-muted-foreground">
+                  No seu aplicativo autenticador (Google Authenticator, Aegis, 1Password, etc.), escolha adicionar uma
+                  conta e escaneie o código abaixo. Se preferir, digite a chave manualmente.
+                </p>
+              </div>
 
-          {qrCodeUrl ? (
-            <Box
-              as="img"
-              src={qrCodeUrl}
-              alt="QR Code do autenticador"
-              sx={{ display: 'block', mx: 'auto', mb: 3, p: 2, bg: 'canvas.default', borderRadius: '6px' }}
-            />
-          ) : (
-            <Box sx={{ display: 'block', mx: 'auto', mb: 3, textAlign: 'center', color: 'fg.muted' }}>
-              Gerando QR Code...
-            </Box>
-          )}
+              {qrCodeUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- QR code gerado localmente como data URL.
+                <img
+                  src={qrCodeUrl}
+                  alt="QR Code do autenticador"
+                  className="mx-auto block rounded-md border border-border bg-white p-2"
+                />
+              ) : (
+                <p className="text-center text-sm text-muted-foreground">Gerando QR Code...</p>
+              )}
 
-          <Box sx={{ mb: 3 }}>
-            <Text sx={{ display: 'block', mb: 1, fontSize: 1 }}>Chave de configuração manual:</Text>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-                flexWrap: 'wrap',
-              }}>
-              <Text as="code" sx={{ fontFamily: 'mono', fontSize: 1, wordBreak: 'break-all' }}>
-                {setup?.secret}
-              </Text>
-              <Button
-                type="button"
-                variant="invisible"
-                size="small"
-                onClick={() => copyToClipboard(setup?.secret ?? '', 'Chave copiada.')}>
-                Copiar segredo
-              </Button>
-            </Box>
-          </Box>
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Chave de configuração manual:</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <code className="break-all rounded bg-muted px-2 py-1 font-mono text-sm">{setup?.secret}</code>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => copyToClipboard(setup?.secret ?? '', 'Chave copiada.')}>
+                    Copiar segredo
+                  </Button>
+                </div>
+              </div>
 
-          <FormField
-            label="Código de 6 dígitos"
-            name="codigo"
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-            inputMode="numeric"
-            maxLength={6}
-            autoComplete="one-time-code"
-            placeholder="123456"
-            caption="Digite o código atual mostrado pelo aplicativo autenticador."
-            autoFocus
-          />
+              <div className="grid gap-2">
+                <Label htmlFor="codigo">Código de 6 dígitos</Label>
+                <Input
+                  id="codigo"
+                  name="codigo"
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                  inputMode="numeric"
+                  maxLength={6}
+                  autoComplete="one-time-code"
+                  placeholder="123456"
+                  autoFocus
+                />
+                <p className="text-xs text-muted-foreground">
+                  Digite o código atual mostrado pelo aplicativo autenticador.
+                </p>
+              </div>
 
-          <ButtonWithLoader
-            variant="primary"
-            size="large"
-            type="submit"
-            sx={{ width: '100%', mt: 3 }}
-            aria-label="Confirmar ativação"
-            isLoading={isSubmitting}>
-            Confirmar ativação
-          </ButtonWithLoader>
-        </Box>
-      )}
+              <ButtonWithLoader
+                variant="primary"
+                size="large"
+                type="submit"
+                className="mt-2 w-full"
+                aria-label="Confirmar ativação"
+                isLoading={isSubmitting}>
+                Confirmar ativação
+              </ButtonWithLoader>
+            </form>
+          </section>
+        )}
 
-      {phase === 'recovery' && (
-        <Box sx={{ width: '100%' }}>
-          <Heading as="h2" sx={{ fontSize: 2, mb: 2 }}>
-            Autenticação em dois fatores ativada!
-          </Heading>
-          <Text as="p" sx={{ mb: 3, color: 'fg.muted' }}>
-            Guarde estes códigos de recuperação em um lugar seguro. Cada código pode ser usado uma única vez para
-            acessar sua conta se você perder o autenticador.
-          </Text>
+        {phase === 'recovery' && (
+          <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+            <div className="w-full space-y-4">
+              <div className="space-y-2">
+                <h2 className="font-display text-xl font-semibold tracking-tight">
+                  Autenticação em dois fatores ativada!
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Guarde estes códigos de recuperação em um lugar seguro. Cada código pode ser usado uma única vez para
+                  acessar sua conta se você perder o autenticador.
+                </p>
+              </div>
 
-          <Box
-            as="ul"
-            sx={{
-              p: 3,
-              mb: 3,
-              listStyle: 'none',
-              borderWidth: 1,
-              borderStyle: 'solid',
-              borderColor: 'border.default',
-              borderRadius: '6px',
-              display: 'grid',
-              gap: 2,
-            }}>
-            {recoveryCodes.map((recoveryCode) => (
-              <Text key={recoveryCode} as="li" sx={{ fontFamily: 'mono', fontSize: 2, textAlign: 'center' }}>
-                {recoveryCode}
-              </Text>
-            ))}
-          </Box>
+              <ul className="grid gap-2 rounded-xl border border-border bg-muted/30 p-4">
+                {recoveryCodes.map((recoveryCode) => (
+                  <li key={recoveryCode} className="text-center font-mono text-base">
+                    {recoveryCode}
+                  </li>
+                ))}
+              </ul>
 
-          <Flash variant="warning" sx={{ mb: 3 }}>
-            Estes códigos não serão exibidos novamente.
-          </Flash>
+              <Alert>
+                <AlertDescription>Estes códigos não serão exibidos novamente.</AlertDescription>
+              </Alert>
 
-          <Box sx={{ display: 'grid', gap: 2 }}>
-            <Button
-              type="button"
-              variant="primary"
-              onClick={() => copyToClipboard(recoveryCodes.join('\n'), 'Códigos copiados.')}>
-              Copiar códigos
-            </Button>
+              <div className="grid gap-2">
+                <Button
+                  type="button"
+                  variant="default"
+                  onClick={() => copyToClipboard(recoveryCodes.join('\n'), 'Códigos copiados.')}>
+                  Copiar códigos
+                </Button>
 
-            <Button type="button" variant="invisible" onClick={handleDismissRecoveryCodes}>
-              Já salvei os códigos
-            </Button>
-          </Box>
-        </Box>
-      )}
+                <Button type="button" variant="ghost" onClick={handleDismissRecoveryCodes}>
+                  Já salvei os códigos
+                </Button>
+              </div>
+            </div>
+          </section>
+        )}
 
-      {phase === 'enabled' && (
-        <Box sx={{ width: '100%' }}>
-          <Heading as="h2" sx={{ fontSize: 2, mb: 2 }}>
-            Autenticação em dois fatores está ativa
-          </Heading>
-          <Box aria-live="polite" sx={{ mb: 3 }}>
-            <Text>
-              {status?.recovery_codes_remaining === 1
-                ? '1 código de recuperação restante'
-                : `${status?.recovery_codes_remaining ?? 0} códigos de recuperação restantes`}
-            </Text>
-          </Box>
+        {phase === 'enabled' && (
+          <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+            <div className="w-full space-y-4">
+              <div className="space-y-2">
+                <h2 className="font-display text-xl font-semibold tracking-tight">
+                  Autenticação em dois fatores está ativa
+                </h2>
+                <div aria-live="polite">
+                  <p className="text-sm text-muted-foreground">
+                    {status?.recovery_codes_remaining === 1
+                      ? '1 código de recuperação restante'
+                      : `${status?.recovery_codes_remaining ?? 0} códigos de recuperação restantes`}
+                  </p>
+                </div>
+              </div>
 
-          <Box
-            as="form"
-            onSubmit={handleDisable}
-            sx={{
-              display: 'grid',
-              gap: 3,
-              p: 4,
-              borderWidth: 1,
-              borderStyle: 'solid',
-              borderColor: 'border.danger',
-              borderRadius: '6px',
-            }}>
-            <Text as="p" sx={{ color: 'fg.muted' }}>
-              Para desativar, confirme sua senha e um código de verificação (do autenticador ou de recuperação).
-            </Text>
+              <form
+                onSubmit={handleDisable}
+                className="grid gap-4 rounded-xl border border-destructive/40 bg-destructive/5 p-4">
+                <p className="text-sm text-muted-foreground">
+                  Para desativar, confirme sua senha e um código de verificação (do autenticador ou de recuperação).
+                </p>
 
-            <FormField
-              label="Senha"
-              name="senha"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoFocus
-            />
+                <div className="grid gap-2">
+                  <Label htmlFor="senha">Senha</Label>
+                  <Input
+                    id="senha"
+                    name="senha"
+                    type="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    autoFocus
+                  />
+                </div>
 
-            <FormField
-              label="Código de verificação"
-              name="codigo"
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              inputMode="text"
-              maxLength={9}
-              autoComplete="one-time-code"
-              placeholder="123456 ou XXXX-XXXX"
-            />
+                <div className="grid gap-2">
+                  <Label htmlFor="codigo">Código de verificação</Label>
+                  <Input
+                    id="codigo"
+                    name="codigo"
+                    value={code}
+                    onChange={(event) => setCode(event.target.value)}
+                    inputMode="text"
+                    maxLength={9}
+                    autoComplete="one-time-code"
+                    placeholder="123456 ou XXXX-XXXX"
+                  />
+                </div>
 
-            <ButtonWithLoader
-              variant="danger"
-              type="submit"
-              aria-label="Desativar autenticação em dois fatores"
-              isLoading={isSubmitting}>
-              Desativar autenticação em dois fatores
-            </ButtonWithLoader>
-          </Box>
-        </Box>
-      )}
+                <ButtonWithLoader
+                  variant="danger"
+                  type="submit"
+                  aria-label="Desativar autenticação em dois fatores"
+                  isLoading={isSubmitting}>
+                  Desativar autenticação em dois fatores
+                </ButtonWithLoader>
+              </form>
+            </div>
+          </section>
+        )}
+      </div>
     </DefaultLayout>
   );
 }

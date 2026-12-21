@@ -102,5 +102,10 @@
   "pages/painel/capa/index.public.js",
   "pages/painel/editorias/index.public.js",
   "pages/painel/metricas/index.public.js",
-  "pages/publicar/index.public.js"
+  "pages/publicar/index.public.js",
+  "pages/conta/seguranca/index.public.js",
+  "pages/assinatura/index.public.js",
+  "pages/moderacao/usuarios/[page]/index.public.js",
+  "pages/newsletter/confirmar/index.public.js",
+  "pages/newsletter/descadastrar/index.public.js"
 ]

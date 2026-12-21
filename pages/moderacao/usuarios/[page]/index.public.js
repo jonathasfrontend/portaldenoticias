@@ -67,7 +67,15 @@ export default function UsersPage() {
         title: `Página ${pagination.currentPage} · Usuários`,
         description: 'Lista de usuários do TabNews.',
       }}>
-      <UserList userList={userListFound} pagination={pagination} />
+      <div className="mx-auto w-full max-w-4xl">
+        <div className="mb-6">
+          <h1 className="font-display text-3xl font-semibold tracking-tight">Usuários</h1>
+          <p className="text-sm text-muted-foreground">Lista de usuários do TabNews.</p>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
+          <UserList userList={userListFound} pagination={pagination} />
+        </div>
+      </div>
     </DefaultLayout>
   );
 }

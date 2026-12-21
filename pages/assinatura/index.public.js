@@ -2,7 +2,9 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { Box, Button, ButtonWithLoader, DefaultLayout, Flash, Heading, Link, Text } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout, Link } from '@/TabNewsUI';
+import { Alert, AlertDescription } from '@/ui/alert';
+import { Button } from '@/ui/button';
 import { createErrorMessage, useUser } from 'pages/interface';
 
 const PLAN_LABELS = {
@@ -86,87 +88,81 @@ export default function AssinaturaPage() {
 
   const flash = message ?? checkoutFlash;
 
+  const alertVariant = flash?.variant === 'danger' ? 'destructive' : 'default';
+
   return (
     <DefaultLayout metadata={{ title: 'Assinatura' }}>
-      <Box sx={{ width: '100%', maxWidth: '640px', marginX: 'auto' }}>
-        <Heading as="h1" sx={{ mb: 2 }}>
-          Assinatura
-        </Heading>
-        <Text as="p" sx={{ mb: 4, color: 'fg.muted' }}>
-          Assine para ler as análises completas do portal e apoiar o jornalismo independente.
-        </Text>
+      <div className="mx-auto w-full max-w-2xl space-y-4">
+        <div className="space-y-2">
+          <h1 className="font-display text-3xl font-semibold tracking-tight">Assinatura</h1>
+          <p className="text-muted-foreground">
+            Assine para ler as análises completas do portal e apoiar o jornalismo independente.
+          </p>
+        </div>
 
         {flash && (
-          <Flash variant={flash.variant} sx={{ mb: 3 }}>
-            {flash.text}
-          </Flash>
+          <Alert variant={alertVariant}>
+            <AlertDescription>{flash.text}</AlertDescription>
+          </Alert>
         )}
 
         {!isUserLoading && !user && (
-          <Flash variant="warning">
-            Faça <Link href="/login?redirect=/assinatura">login</Link> para assinar.
-          </Flash>
+          <Alert>
+            <AlertDescription>
+              Faça{' '}
+              <Link
+                href="/login?redirect=/assinatura"
+                className="font-medium text-primary-strong underline underline-offset-4">
+                login
+              </Link>{' '}
+              para assinar.
+            </AlertDescription>
+          </Alert>
         )}
 
         {user && entitlement && (
-          <Box
-            sx={{
-              p: 4,
-              borderWidth: 1,
-              borderStyle: 'solid',
-              borderColor: 'success.emphasis',
-              borderRadius: '6px',
-              mb: 3,
-            }}>
-            <Heading as="h2" sx={{ fontSize: 2, mb: 2 }}>
-              Assinatura ativa
-            </Heading>
-            <Text as="p">Plano: {PLAN_LABELS[entitlement.plan] ?? entitlement.plan}</Text>
+          <section className="rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-6">
+            <h2 className="font-display text-xl font-semibold tracking-tight">Assinatura ativa</h2>
+            <p className="mt-2 text-sm">Plano: {PLAN_LABELS[entitlement.plan] ?? entitlement.plan}</p>
             {entitlement.expires_at && (
-              <Text as="p" sx={{ fontSize: 0, color: 'fg.muted' }}>
+              <p className="mt-1 text-xs text-muted-foreground">
                 Válida até {new Date(entitlement.expires_at).toLocaleDateString('pt-BR')}
-              </Text>
+              </p>
             )}
-          </Box>
+          </section>
         )}
 
         {user && !entitlement && (
-          <Box
-            sx={{
-              p: 4,
-              borderWidth: 1,
-              borderStyle: 'solid',
-              borderColor: 'border.default',
-              borderRadius: '6px',
-            }}>
-            <Heading as="h2" sx={{ fontSize: 2, mb: 2 }}>
-              Escolha seu plano
-            </Heading>
+          <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+            <h2 className="font-display text-xl font-semibold tracking-tight">Escolha seu plano</h2>
 
-            <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
+            <div className="mt-4 flex flex-wrap gap-2">
               {Object.entries(PLAN_LABELS).map(([value, label]) => (
                 <Button
                   key={value}
-                  variant={plan === value ? 'primary' : 'default'}
+                  type="button"
+                  variant={plan === value ? 'default' : 'outline'}
                   aria-pressed={plan === value}
                   onClick={() => setPlan(value)}>
                   {label}
                 </Button>
               ))}
-            </Box>
+            </div>
 
-            <ButtonWithLoader variant="primary" isLoading={isSubmitting} onClick={handleSubscribe}>
-              Assinar
-            </ButtonWithLoader>
+            <div className="mt-4">
+              <ButtonWithLoader variant="primary" isLoading={isSubmitting} onClick={handleSubscribe}>
+                Assinar
+              </ButtonWithLoader>
+            </div>
 
-            <Text as="p" sx={{ mt: 3, fontSize: 0, color: 'fg.muted' }}>
+            <p className="mt-4 text-xs text-muted-foreground">
               {billingProvider === 'stripe'
                 ? 'Você será redirecionado ao ambiente seguro de pagamento do Stripe. O acesso é liberado após a confirmação do pagamento.'
                 : 'O gateway de pagamento está em integração. Nesta instalação a assinatura é ativada imediatamente, sem cobrança, para testes.'}
-            </Text>
-          </Box>
+            </p>
+          </section>
         )}
-      </Box>
+      </div>
     </DefaultLayout>
   );
 }
