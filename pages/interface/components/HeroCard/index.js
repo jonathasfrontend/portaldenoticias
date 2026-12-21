@@ -1,68 +1,49 @@
-import { Box, Heading, Link, Text } from '@/TabNewsUI';
+import { Link } from '@/TabNewsUI';
 
-// Capa editorial (Fase 1, Item 3). P1.2: quando recebe `title` e `href`,
-// a manchete vira link — o destaque principal precisa ser clicável
-// (BUG-013). Sem título/href, mantém o comportamento anterior de figura.
 export default function HeroCard({ title, href, imageUrl, imageAlt, caption, credit, subtitle }) {
   if (!title && !subtitle && !imageUrl) {
     return null;
   }
 
   return (
-    <Box as="figure" sx={{ m: 0, mb: 3, width: '100%' }}>
-      {title && href && (
-        <Heading as="h2" sx={{ mt: 0, mb: 3, fontSize: 4 }}>
-          <Link href={href} sx={{ color: 'fg.default', ':hover': { color: 'accent.fg' } }}>
-            {title}
-          </Link>
-        </Heading>
-      )}
+    <figure className="m-0 mb-3 w-full">
+      <div className="grid items-center gap-6 md:grid-cols-2">
+        {imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- external editorial image URL; no fixed domain allowlist.
+          <img
+            src={imageUrl}
+            alt={imageAlt ?? ''}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="block aspect-[16/10] w-full rounded-2xl bg-muted object-cover"
+          />
+        ) : null}
 
-      {title && !href && (
-        <Heading as="h2" sx={{ mt: 0, mb: 3, fontSize: 4 }}>
-          {title}
-        </Heading>
-      )}
+        <div>
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Destaque</p>
 
-      {subtitle && (
-        <Text as="p" sx={{ mt: 0, mb: 3, fontSize: 2, color: 'fg.muted', lineHeight: '1.4' }}>
-          {subtitle}
-        </Text>
-      )}
+          {title && href ? (
+            <h2 className="font-display text-3xl leading-tight text-foreground md:text-4xl">
+              <Link className="text-foreground hover:text-primary" href={href}>
+                {title}
+              </Link>
+            </h2>
+          ) : null}
 
-      {imageUrl && (
-        <Box
-          as="img"
-          src={imageUrl}
-          alt={imageAlt ?? ''}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          sx={{
-            display: 'block',
-            width: '100%',
-            aspectRatio: '16 / 9',
-            objectFit: 'cover',
-            borderRadius: '6px',
-            backgroundColor: 'canvas.subtle',
-          }}
-        />
-      )}
+          {title && !href ? (
+            <h2 className="font-display text-3xl leading-tight text-foreground md:text-4xl">{title}</h2>
+          ) : null}
+
+          {subtitle ? <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{subtitle}</p> : null}
+        </div>
+      </div>
 
       {(caption || credit) && (
-        <Box
-          as="figcaption"
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            gap: 2,
-            mt: 1,
-            fontSize: 0,
-            color: 'fg.muted',
-          }}>
-          {caption && <Text>{caption}</Text>}
-          {credit && <Text sx={{ whiteSpace: 'nowrap' }}>Crédito: {credit}</Text>}
-        </Box>
+        <figcaption className="mt-2 flex items-start justify-between gap-2 text-xs text-muted-foreground">
+          {caption ? <span>{caption}</span> : <span />}
+          {credit ? <span className="whitespace-nowrap">Crédito: {credit}</span> : null}
+        </figcaption>
       )}
-    </Box>
+    </figure>
   );
 }

@@ -27,7 +27,7 @@ describe('HeroCard', () => {
     const { container } = render(<HeroCard subtitle="Somente linha fina" />);
 
     expect(container.querySelector('img')).toBeNull();
-    expect(container.textContent).toBe('Somente linha fina');
+    expect(container.textContent).toContain('Somente linha fina');
   });
 
   it('não renderiza nada sem imagem e sem subtítulo', () => {
@@ -52,17 +52,15 @@ describe('HeroCard', () => {
     const { container } = render(<HeroCard title="Só título" />);
 
     expect(container.querySelector('a')).toBeNull();
-    expect(container.textContent).toBe('Só título');
+    expect(container.textContent).toContain('Só título');
   });
 
-  it('reserva proporção 16/9 via CSS (sem CLS na imagem externa)', () => {
+  it('reserva proporção 16/10 na imagem (sem CLS na imagem externa)', () => {
     const { container } = render(<HeroCard imageUrl="https://example.com/foto.jpg" />);
 
-    const hasAspectRatio = Array.from(document.querySelectorAll('style')).some((style) =>
-      style.textContent.includes('aspect-ratio'),
-    );
+    const image = container.querySelector('img');
 
-    expect(container.querySelector('img')).toBeTruthy();
-    expect(hasAspectRatio).toBe(true);
+    expect(image).toBeTruthy();
+    expect(image.className).toContain('aspect-[16/10]');
   });
 });

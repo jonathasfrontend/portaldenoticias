@@ -6,14 +6,13 @@ import { useTheme } from '@/TabNewsUI';
  * @param {import('react-content-loader').IContentLoaderProps} props
  */
 export default function SkeletonLoader(props) {
-  const { colorScheme, theme } = useTheme();
-
-  const foregroundColor = colorScheme === 'dark' ? theme.colors.neutral.emphasis : theme.colors.canvas.subtle;
+  const { resolvedColorMode } = useTheme();
+  void resolvedColorMode;
 
   return (
     <ContentLoader
-      backgroundColor={theme.colors.switchTrack.activeBg}
-      foregroundColor={foregroundColor}
+      backgroundColor="var(--muted)"
+      foregroundColor="var(--muted-foreground)"
       title="Carregando..."
       speed={1}
       {...props}

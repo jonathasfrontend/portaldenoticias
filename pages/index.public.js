@@ -1,6 +1,6 @@
 import { getStaticPropsRevalidate } from 'next-swr';
 
-import { AdBanner, Box, ContentList, DefaultLayout, HeroCard } from '@/TabNewsUI';
+import { AdBanner, ContentList, DefaultLayout, HeroCard } from '@/TabNewsUI';
 import webserver from 'infra/webserver.js';
 import content from 'models/content.js';
 import homeSlot from 'models/home-slot.js';
@@ -10,6 +10,7 @@ export default function Home({ heroContent, highlights, ranking }) {
 
   return (
     <DefaultLayout
+      containerWidth="large"
       metadata={{
         title: 'TabNews: notícias e análises de tecnologia',
         description: 'Reportagens, análises e discussões sobre tecnologia, programação e o mundo do trabalho.',
@@ -20,8 +21,8 @@ export default function Home({ heroContent, highlights, ranking }) {
       {/* O plantão é renderizado pela `BreakingBar` do DefaultLayout (única
           região `aria-live` e com link para a matéria — BUG-022). */}
 
-      <Box sx={{ maxWidth: 'max-content', marginX: 'auto', px: 3, py: 2, mb: 3 }}>
-        {showHero && heroContent && (
+      <div className="mx-auto mb-10 max-w-6xl px-3 py-2">
+        {showHero && heroContent ? (
           <HeroCard
             title={heroContent.title}
             href={`/${heroContent.owner_username}/${heroContent.slug}`}
@@ -31,39 +32,43 @@ export default function Home({ heroContent, highlights, ranking }) {
             credit={heroContent.credit}
             subtitle={heroContent.subtitle}
           />
-        )}
-      </Box>
+        ) : null}
+      </div>
 
-      <Box sx={{ maxWidth: 'max-content', marginX: 'auto', px: 3 }}>
-        <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: ['1fr', '1fr 1fr', '1fr 1fr 1fr'], mb: 3 }}>
-          {highlights.map((slot) =>
-            slot.slot_key.startsWith('ad_') ? (
-              <Box
-                key={slot.slot_key}
-                sx={{
-                  display: 'grid',
-                  p: 3,
-                  borderWidth: 1,
-                  borderStyle: 'solid',
-                  borderColor: 'border.default',
-                  borderRadius: '6px',
-                }}>
-                <AdBanner ad={slot.content} />
-              </Box>
-            ) : (
-              <ContentList key={slot.slot_key} contentList={[slot.content]} />
-            ),
-          )}
-        </Box>
+      <div className="mx-auto max-w-6xl px-3">
+        {highlights.length > 0 ? (
+          <section aria-label="Destaques" className="mb-10">
+            <div className="grid gap-6 md:grid-cols-3">
+              {highlights.map((slot) =>
+                slot.slot_key.startsWith('ad_') ? (
+                  <div
+                    key={slot.slot_key}
+                    className="rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-sm">
+                    <AdBanner ad={slot.content} />
+                  </div>
+                ) : (
+                  <div
+                    key={slot.slot_key}
+                    className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm">
+                    <ContentList contentList={[slot.content]} />
+                  </div>
+                ),
+              )}
+            </div>
+          </section>
+        ) : null}
 
-        <ContentList
-          contentList={ranking}
-          emptyStateProps={{
-            title: 'Nenhum conteúdo publicado ainda',
-            description: 'Quando eu cheguei era tudo mato...',
-          }}
-        />
-      </Box>
+        <section aria-label="Últimas">
+          <h2 className="mb-6 font-display text-2xl text-foreground">Últimas</h2>
+          <ContentList
+            contentList={ranking}
+            emptyStateProps={{
+              title: 'Nenhum conteúdo publicado ainda',
+              description: 'Quando eu cheguei era tudo mato...',
+            }}
+          />
+        </section>
+      </div>
     </DefaultLayout>
   );
 }

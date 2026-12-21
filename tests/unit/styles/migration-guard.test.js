@@ -7,7 +7,7 @@ const manifestPath = path.join(import.meta.dirname, 'migration-manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
 describe('migration guard (F1 shell)', () => {
-  it('manifest lista os arquivos migrados das tasks 3-6', () => {
+  it('manifest lista os arquivos migrados das tasks 3-8', () => {
     expect(manifest).toStrictEqual([
       'pages/interface/components/ThemeProvider/index.js',
       'pages/interface/components/ThemeSelector/index.js',
@@ -30,6 +30,14 @@ describe('migration guard (F1 shell)', () => {
       'pages/interface/components/Markdown/plugins/external-links.js',
       'pages/interface/components/Markdown/plugins/remove-duplicate-clobber-prefix.js',
       'pages/interface/components/Markdown/editor-styles.js',
+      'pages/interface/components/HeroCard/index.js',
+      'pages/interface/components/ContentList/index.js',
+      'pages/interface/components/AdBanner/index.js',
+      'pages/interface/components/EmptyState/index.js',
+      'pages/interface/components/Pagination/index.js',
+      'pages/interface/components/SkeletonLoader/index.js',
+      'pages/index.public.js',
+      'pages/pagina/[page]/index.public.js',
     ]);
   });
 

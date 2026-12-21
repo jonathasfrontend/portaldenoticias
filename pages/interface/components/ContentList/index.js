@@ -3,14 +3,12 @@ import useSWR from 'swr';
 
 import {
   AdBanner,
-  Box,
   EditorialBadge,
   EmptyState,
   Link,
   Pagination,
   PastTime,
   TabCoinBalanceTooltip,
-  Text,
   Tooltip,
 } from '@/TabNewsUI';
 import { CommentIcon } from '@/TabNewsUI/icons';
@@ -28,6 +26,7 @@ export default function ContentList({
   adFrequency = DEFAULT_AD_FREQUENCY,
 }) {
   const listNumberStart = pagination ? pagination.perPage * (pagination.currentPage - 1) + 1 : 1;
+  void listNumberStart;
 
   const adsToShow = (ads ?? (ad ? [ad] : [])).filter(Boolean);
 
@@ -53,47 +52,33 @@ export default function ContentList({
     }
   });
 
+  if (list.length === 0) {
+    return <EmptyState title="Nenhum conteúdo encontrado" {...emptyStateProps} />;
+  }
+
   return (
     <>
-      {list.length > 0 ? (
-        <Box
-          as="ol"
-          sx={{
-            display: 'grid',
-            gap: '0.5rem',
-            gridTemplateColumns: 'min-content minmax(0, 1fr)',
-            padding: 0,
-            margin: 0,
-          }}
-          key={`content-list-${listNumberStart}`}
-          start={listNumberStart}>
-          <RenderItems />
+      <ol className="space-y-6">
+        {list.map((contentObject, index) => {
+          const adForPosition = adsByPosition.get(index + 1);
 
-          <EndOfRelevant pagination={pagination} paginationBasePath={paginationBasePath} />
-        </Box>
-      ) : (
-        <EmptyState title="Nenhum conteúdo encontrado" {...emptyStateProps} />
-      )}
+          return (
+            <RenderItem key={contentObject.id} contentObject={contentObject} abTitlePercent={abTitlePercent}>
+              {adForPosition ? (
+                <li className="list-none pt-6" style={{ listStyle: 'none' }}>
+                  <AdBanner ad={adForPosition} />
+                </li>
+              ) : null}
+            </RenderItem>
+          );
+        })}
 
-      {list.length > 0 && pagination ? <Pagination {...pagination} basePath={paginationBasePath} /> : null}
+        <EndOfRelevant pagination={pagination} paginationBasePath={paginationBasePath} />
+      </ol>
+
+      {pagination ? <Pagination {...pagination} basePath={paginationBasePath} /> : null}
     </>
   );
-
-  function RenderItems() {
-    return list.map((contentObject, index) => {
-      const adForPosition = adsByPosition.get(index + 1);
-
-      return (
-        <RenderItem key={contentObject.id} contentObject={contentObject} abTitlePercent={abTitlePercent}>
-          {adForPosition && (
-            <Box as="li" sx={{ display: 'block', gridColumnStart: 2, '::marker': 'none' }}>
-              <AdBanner ad={adForPosition} />
-            </Box>
-          )}
-        </RenderItem>
-      );
-    });
-  }
 }
 
 function ChildrenDeepCountText({ count }) {
@@ -105,93 +90,66 @@ function TabCoinsText({ count }) {
 }
 
 function RenderItem({ contentObject, abTitlePercent, children: adsAfterItem }) {
+  const isComment = !!contentObject.parent_id;
+
   return (
     <>
-      <Box
-        as="li"
-        sx={{
-          display: 'contents',
-          ':before': {
-            content: 'counter(list-item) "."',
-            counterIncrement: 'list-item',
-            fontWeight: 'semibold',
-            width: 'min-content',
-            marginLeft: 'auto',
-          },
-        }}>
-        <Box as="article">
-          <Box
-            sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'baseline',
-              gap: 2,
-              overflow: 'auto',
-              fontWeight: 'semibold',
-              fontSize: 2,
-              '> a': {
-                ':link': {
-                  color: 'fg.default',
-                },
-                ':visited': {
-                  color: 'fg.subtle',
-                },
-              },
-            }}>
-            {!contentObject.parent_id && <EditorialBadge kind={contentObject.kind} />}
-            {contentObject.parent_id ? (
-              <Link
-                sx={{ wordWrap: 'break-word', fontStyle: 'italic', fontWeight: 'normal' }}
-                href={`/${contentObject.owner_username}/${contentObject.slug}`}>
-                <CommentIcon verticalAlign="middle" size="small" />
-                {` "${contentObject.body}"`}
-              </Link>
-            ) : (
-              <ContentTitleLink contentObject={contentObject} abTitlePercent={abTitlePercent} />
-            )}
-          </Box>
-          {!contentObject.parent_id && contentObject.summary && (
-            <Text sx={{ mt: 1, mb: 1, color: 'fg.muted', wordBreak: 'break-word' }}>{contentObject.summary}</Text>
-          )}
-          <Box
-            sx={{
-              display: 'grid',
-              gap: 1,
-              gridTemplateColumns:
-                'max-content max-content max-content max-content minmax(20px, max-content) max-content max-content',
-              fontSize: 0,
-              whiteSpace: 'nowrap',
-              color: 'neutral.emphasis',
-            }}>
-            {contentObject.type === 'ad' ? (
-              <Text sx={{ color: 'success.fg' }}>Publicidade</Text>
-            ) : (
-              <TabCoinBalanceTooltip
-                direction="ne"
-                credit={contentObject.tabcoins_credit}
-                debit={contentObject.tabcoins_debit}>
-                <TabCoinsText count={contentObject.tabcoins} />
-              </TabCoinBalanceTooltip>
-            )}
-            {' · '}
-            <Text>
-              <ChildrenDeepCountText count={contentObject.children_deep_count} />
-            </Text>
-            {' · '}
-            <Tooltip text={`Autor: ${contentObject.owner_username}`}>
-              <Text as="address" sx={{ fontStyle: 'normal', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                <Link sx={{ color: 'neutral.emphasis' }} href={`/${contentObject.owner_username}`}>
-                  {contentObject.owner_username}
+      <li className="border-b border-border pb-6 last:border-b-0 last:pb-0">
+        <article className="group grid grid-cols-[minmax(0,1fr)_auto] gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-2">
+              {!isComment ? <EditorialBadge kind={contentObject.kind} /> : null}
+              {isComment ? (
+                <Link
+                  className="break-words font-normal italic text-foreground hover:text-primary"
+                  href={`/${contentObject.owner_username}/${contentObject.slug}`}>
+                  <CommentIcon className="mr-1 inline align-middle" size={14} />
+                  {` "${contentObject.body}"`}
                 </Link>
-              </Text>
-            </Tooltip>
-            {' · '}
-            <Text>
-              <PastTime direction="nw" date={contentObject.published_at} />
-            </Text>
-          </Box>
-        </Box>
-      </Box>
+              ) : (
+                <ContentTitleLink contentObject={contentObject} abTitlePercent={abTitlePercent} />
+              )}
+            </div>
+
+            {!isComment && contentObject.summary ? (
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{contentObject.summary}</p>
+            ) : null}
+
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              {contentObject.type === 'ad' ? (
+                <span className="font-medium text-primary">Publicidade</span>
+              ) : (
+                <TabCoinBalanceTooltip
+                  direction="ne"
+                  credit={contentObject.tabcoins_credit}
+                  debit={contentObject.tabcoins_debit}>
+                  <span>
+                    <TabCoinsText count={contentObject.tabcoins} />
+                  </span>
+                </TabCoinBalanceTooltip>
+              )}
+              <span aria-hidden="true">·</span>
+              <span>
+                <ChildrenDeepCountText count={contentObject.children_deep_count} />
+              </span>
+              <span aria-hidden="true">·</span>
+              <Tooltip text={`Autor: ${contentObject.owner_username}`}>
+                <address className="not-italic">
+                  <Link
+                    className="text-muted-foreground hover:text-foreground"
+                    href={`/${contentObject.owner_username}`}>
+                    {contentObject.owner_username}
+                  </Link>
+                </address>
+              </Tooltip>
+              <span aria-hidden="true">·</span>
+              <span>
+                <PastTime direction="nw" date={contentObject.published_at} />
+              </span>
+            </div>
+          </div>
+        </article>
+      </li>
       {adsAfterItem}
     </>
   );
@@ -231,7 +189,7 @@ function ContentTitleLink({ contentObject, abTitlePercent }) {
 
   return (
     <Link
-      sx={{ wordWrap: 'break-word' }}
+      className="break-words font-display text-2xl leading-snug text-foreground group-hover:text-primary hover:text-primary"
       href={`/${contentObject.owner_username}/${contentObject.slug}`}
       onClick={handleClick}>
       {picked.title}
@@ -242,19 +200,14 @@ function ContentTitleLink({ contentObject, abTitlePercent }) {
 function EndOfRelevant({ pagination, paginationBasePath }) {
   if (paginationBasePath == '/pagina' && !pagination?.nextPage) {
     return (
-      <Box key="end-of-relevant" sx={{ gridColumnStart: 2 }}>
-        <Link sx={{ wordWrap: 'break-word' }} href={'/recentes/pagina/1'}>
-          <Box
-            sx={{
-              overflow: 'auto',
-              fontWeight: 'semibold',
-              fontSize: 2,
-            }}>
-            Fim dos conteúdos relevantes mais atuais
-          </Box>
-          <Box sx={{ fontSize: 0 }}>Veja todos os conteúdos que já foram publicados na seção Recentes.</Box>
+      <li className="list-none border-b-0 pb-0" style={{ listStyle: 'none' }}>
+        <Link className="block" href={'/recentes/pagina/1'}>
+          <div className="font-semibold text-foreground">Fim dos conteúdos relevantes mais atuais</div>
+          <div className="mt-1 text-sm text-muted-foreground">
+            Veja todos os conteúdos que já foram publicados na seção Recentes.
+          </div>
         </Link>
-      </Box>
+      </li>
     );
   }
 

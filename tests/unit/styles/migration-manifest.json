@@ -19,5 +19,13 @@
   "pages/interface/components/Markdown/plugins/copy-code-to-clipboard.js",
   "pages/interface/components/Markdown/plugins/external-links.js",
   "pages/interface/components/Markdown/plugins/remove-duplicate-clobber-prefix.js",
-  "pages/interface/components/Markdown/editor-styles.js"
+  "pages/interface/components/Markdown/editor-styles.js",
+  "pages/interface/components/HeroCard/index.js",
+  "pages/interface/components/ContentList/index.js",
+  "pages/interface/components/AdBanner/index.js",
+  "pages/interface/components/EmptyState/index.js",
+  "pages/interface/components/Pagination/index.js",
+  "pages/interface/components/SkeletonLoader/index.js",
+  "pages/index.public.js",
+  "pages/pagina/[page]/index.public.js"
 ]

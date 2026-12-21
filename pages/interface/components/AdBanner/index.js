@@ -2,10 +2,11 @@ import { getDomain, isExternalLink, isTrustedDomain, truncate } from '@tabnews/h
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
-import { Box, Link, SkeletonLoader, Text, Tooltip } from '@/TabNewsUI';
+import { cn } from '@/lib/utils';
+import { Link, SkeletonLoader, Tooltip } from '@/TabNewsUI';
 import { LinkExternalIcon } from '@/TabNewsUI/icons';
 
-export default function AdBanner({ ad: newAd, isLoading, ...props }) {
+export default function AdBanner({ ad: newAd, isLoading, className, ...props }) {
   const [ad, setAd] = useState(newAd);
   const router = useRouter();
 
@@ -29,43 +30,28 @@ export default function AdBanner({ ad: newAd, isLoading, ...props }) {
   const title = truncate(ad.title, 70);
 
   return (
-    <Box {...props} as="aside" sx={{ display: 'grid', ...props.sx }}>
-      <Box>
-        <Link
-          sx={{
-            overflow: 'auto',
-            fontWeight: 'semibold',
-            wordWrap: 'break-word',
-            ':link': {
-              color: 'success.fg',
-            },
-            ':visited': {
-              color: 'success.fg',
-            },
-          }}
-          href={link}
-          rel={isTrustedDomain(link) ? undefined : 'nofollow'}>
-          <Text sx={{ wordBreak: 'break-word', marginRight: 1 }}>
-            {title} {domain}
-          </Text>
-          {isAdToExternalLink && <LinkExternalIcon verticalAlign="middle" />}
-        </Link>
-      </Box>
+    <aside className={cn('grid gap-2 rounded-2xl border border-dashed border-border p-5', className)} {...props}>
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Publicidade</p>
 
-      <Text sx={{ whiteSpace: 'nowrap', overflow: 'hidden', fontSize: 0, color: 'neutral.emphasis' }}>
-        <Text as="span" sx={{ color: 'success.fg', fontWeight: 'semibold', mr: 1 }}>
-          Publicidade
-        </Text>
+      <Link
+        className="inline-flex items-start gap-1 font-semibold text-foreground hover:text-primary"
+        href={link}
+        rel={isTrustedDomain(link) ? undefined : 'nofollow'}>
+        <span className="break-words">
+          {title} {domain}
+        </span>
+        {isAdToExternalLink ? <LinkExternalIcon className="mt-1 shrink-0" size={14} /> : null}
+      </Link>
+
+      <p className="overflow-hidden text-xs text-muted-foreground">
         Contribuindo com{' '}
-        <Tooltip text={`Autor: ${ad.owner_username}`} direction="nw" sx={{ position: 'absolute', display: 'grid' }}>
-          <Link
-            sx={{ overflow: 'hidden', textOverflow: 'ellipsis', color: 'neutral.emphasis', mr: 2 }}
-            href={`/${ad.owner_username}`}>
-            {ad.owner_username}
+        <Tooltip text={`Autor: ${ad.owner_username}`} direction="nw">
+          <Link className="text-muted-foreground hover:text-foreground" href={`/${ad.owner_username}`}>
+            @{ad.owner_username}
           </Link>
         </Tooltip>
-      </Text>
-    </Box>
+      </p>
+    </aside>
   );
 }
 
@@ -79,8 +65,8 @@ function AdBannerLoading() {
       title="Carregando publicação patrocinada..."
       style={{ height: '2.3rem', width: '100%' }}
       uniqueKey="ad-loading">
-      <rect x="28" y={titleY} rx="5" ry="5" width="600" height={titleHeight} />
-      <rect x="28" y={titleY + spaceBetweenRows + titleHeight} rx="5" ry="5" width="180" height="12" />
+      <rect x="0" y={titleY} rx="5" ry="5" width="600" height={titleHeight} />
+      <rect x="0" y={titleY + spaceBetweenRows + titleHeight} rx="5" ry="5" width="180" height="12" />
     </SkeletonLoader>
   );
 }
