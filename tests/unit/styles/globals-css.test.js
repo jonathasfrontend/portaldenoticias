@@ -90,6 +90,15 @@ describe('styles/globals.css (Tailwind v4 CSS-first)', () => {
     expect(css).toMatch(/(^|\n)\s*\.dark\s*\{/);
   });
 
+  it('define estilos de prosa/markdown e bytemd usando tokens', () => {
+    const css = readRepoFile('pages/interface/styles/globals.css');
+
+    expect(css).toContain('.markdown-body');
+    expect(css).toContain('.hljs');
+    expect(css).toContain('.bytemd');
+    expect(css).toContain('var(--primary-strong)');
+  });
+
   it('não mantém tailwind.config.* na raiz', () => {
     const configs = fs.readdirSync(ROOT).filter((entry) => entry.startsWith('tailwind.config.'));
 

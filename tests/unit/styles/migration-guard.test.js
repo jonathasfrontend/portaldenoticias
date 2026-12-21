@@ -24,6 +24,12 @@ describe('migration guard (F1 shell)', () => {
       'pages/interface/components/ConsentBanner/index.js',
       'pages/interface/components/Progressbar/index.js',
       'pages/interface/components/ButtonWithLoader/index.js',
+      'pages/interface/components/Markdown/index.js',
+      'pages/interface/components/Markdown/plugins/anchor-headers.js',
+      'pages/interface/components/Markdown/plugins/copy-code-to-clipboard.js',
+      'pages/interface/components/Markdown/plugins/external-links.js',
+      'pages/interface/components/Markdown/plugins/remove-duplicate-clobber-prefix.js',
+      'pages/interface/components/Markdown/editor-styles.js',
     ]);
   });
 

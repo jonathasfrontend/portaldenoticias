@@ -1,7 +1,8 @@
-import { RevalidateProvider } from 'next-swr';
+﻿import { RevalidateProvider } from 'next-swr';
 import { useEffect, useState } from 'react';
 import { SWRConfig } from 'swr';
 import '@tabnews/ui/css';
+import 'bytemd/dist/index.css';
 import './interface/styles/globals.css';
 
 import ConsentBanner, { readAnalyticsConsent } from '@/ConsentBanner';
@@ -15,7 +16,7 @@ async function SWRFetcher(resource, init) {
 
   if (!response.ok) {
     // Preserva o corpo da API (message/action/error_id) para que os
-    // componentes exibam o erro real em vez de "Bad Request" genérico (BUG-015).
+    // componentes exibam o erro real em vez de "Bad Request" genǸrico (BUG-015).
     let responseBody = null;
 
     try {
@@ -37,8 +38,8 @@ async function SWRFetcher(resource, init) {
 }
 
 function MyApp({ Component, pageProps }) {
-  // `null` (e não `undefined`): o banner precisa renderizar no HTML estático
-  // e só sumir pós-hidratação se houver decisão salva no localStorage.
+  // `null` (e nǜo `undefined`): o banner precisa renderizar no HTML estǭtico
+  // e s�� sumir p��s-hidrata��ǜo se houver decisǜo salva no localStorage.
   const [analyticsConsent, setAnalyticsConsent] = useState(null);
   const fontClassName = `${inter.variable} ${newsreader.variable}`;
 
@@ -46,8 +47,8 @@ function MyApp({ Component, pageProps }) {
     setAnalyticsConsent(readAnalyticsConsent());
   }, []);
 
-  // As variáveis das fontes ficam no wrapper SSR (`display: contents`); no
-  // documentElement também cobrem portais Radix renderizados fora da árvore.
+  // As variǭveis das fontes ficam no wrapper SSR (`display: contents`); no
+  // documentElement tambǸm cobrem portais Radix renderizados fora da ǭrvore.
   useEffect(() => {
     document.documentElement.classList.add(inter.variable, newsreader.variable);
 
@@ -56,9 +57,9 @@ function MyApp({ Component, pageProps }) {
     };
   }, []);
 
-  // PWA (Fase 3, Item 6): registra o service worker único (`public/sw.js`)
+  // PWA (Fase 3, Item 6): registra o service worker ǧnico (`public/sw.js`)
   // para todos os visitantes; o push da Fase 1 reaproveita o mesmo registro.
-  // Em desenvolvimento o registro fica desligado para não cachear HMR.
+  // Em desenvolvimento o registro fica desligado para nǜo cachear HMR.
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') return;
     if (!('serviceWorker' in navigator)) return;

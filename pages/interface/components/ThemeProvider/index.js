@@ -68,6 +68,20 @@ export function useTheme() {
   return context;
 }
 
+export function useThemeSafe() {
+  const context = useContext(ThemeContext);
+  return (
+    context || {
+      colorMode: 'light',
+      resolvedColorMode: 'light',
+      resolvedColorScheme: 'light',
+      colorScheme: 'light',
+      setColorMode: () => {},
+      theme: LIGHT_THEME,
+    }
+  );
+}
+
 export default function ThemeProvider({ children, ...props }) {
   // SSR/light first render matches server; real mode is read on mount to avoid
   // hydration mismatch and to avoid removing the inline-script .dark before resolve.

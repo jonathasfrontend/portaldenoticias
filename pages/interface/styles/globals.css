@@ -131,3 +131,194 @@
   --sidebar-ring: oklch(0.7 0.16 35);
   --radius: 0.625rem;
 }
+
+/* Markdown / bytemd (Task 7) — prosa com tokens, sem camada base. */
+.markdown-body {
+  color: color-mix(in oklab, var(--foreground) 90%, transparent);
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.markdown-body h1 {
+  font-size: 2rem;
+}
+.markdown-body h2 {
+  font-size: 1.5rem;
+}
+.markdown-body h3 {
+  font-size: 1.25rem;
+}
+
+.markdown-body p,
+.markdown-body ul,
+.markdown-body ol,
+.markdown-body pre,
+.markdown-body blockquote,
+.markdown-body table {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.markdown-body a {
+  color: var(--primary-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.markdown-body a:hover {
+  color: var(--primary);
+}
+
+.markdown-body blockquote {
+  margin-left: 0;
+  padding: 0.25rem 1rem;
+  border-left: 3px solid var(--primary);
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.markdown-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 4px);
+  padding: 0.1em 0.35em;
+}
+
+.markdown-body pre {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.markdown-body pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  color: inherit;
+}
+
+.markdown-body hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1.5rem 0;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.markdown-body th {
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 1.5rem;
+}
+
+/* highlight.js / código */
+.hljs {
+  color: var(--foreground);
+  background: transparent;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-type {
+  color: var(--chart-1);
+}
+.hljs-string,
+.hljs-attr,
+.hljs-template-variable {
+  color: var(--chart-2);
+}
+.hljs-number,
+.hljs-literal,
+.hljs-symbol {
+  color: var(--chart-3);
+}
+.hljs-title,
+.hljs-name,
+.hljs-section {
+  color: var(--chart-4);
+}
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+  color: var(--muted-foreground);
+}
+.hljs-built_in,
+.hljs-builtin-name {
+  color: var(--chart-5);
+}
+
+/* bytemd (editor) */
+.bytemd {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.bytemd-toolbar {
+  border-bottom: 1px solid var(--border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.bytemd-status {
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+}
+
+.bytemd-editor .CodeMirror {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.bytemd-preview {
+  background: var(--background);
+}
+
+.bytemd:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+}
+
+.bytemd .is-invalid,
+.is-invalid .bytemd {
+  border-color: var(--destructive);
+}
