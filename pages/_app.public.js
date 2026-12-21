@@ -2,10 +2,13 @@ import { RevalidateProvider } from 'next-swr';
 import { useEffect, useState } from 'react';
 import { SWRConfig } from 'swr';
 import '@tabnews/ui/css';
+import './interface/styles/globals.css';
 
 import ConsentBanner, { readAnalyticsConsent } from '@/ConsentBanner';
 import { ThemeProvider, Turnstile } from '@/TabNewsUI';
 import { Analytics, DefaultHead, UserProvider } from 'pages/interface';
+
+import { inter, newsreader } from './interface/fonts';
 
 async function SWRFetcher(resource, init) {
   const response = await fetch(resource, init);
@@ -37,9 +40,20 @@ function MyApp({ Component, pageProps }) {
   // `null` (e não `undefined`): o banner precisa renderizar no HTML estático
   // e só sumir pós-hidratação se houver decisão salva no localStorage.
   const [analyticsConsent, setAnalyticsConsent] = useState(null);
+  const fontClassName = `${inter.variable} ${newsreader.variable}`;
 
   useEffect(() => {
     setAnalyticsConsent(readAnalyticsConsent());
+  }, []);
+
+  // As variáveis das fontes ficam no wrapper SSR (`display: contents`); no
+  // documentElement também cobrem portais Radix renderizados fora da árvore.
+  useEffect(() => {
+    document.documentElement.classList.add(inter.variable, newsreader.variable);
+
+    return () => {
+      document.documentElement.classList.remove(inter.variable, newsreader.variable);
+    };
   }, []);
 
   // PWA (Fase 3, Item 6): registra o service worker único (`public/sw.js`)
@@ -53,19 +67,21 @@ function MyApp({ Component, pageProps }) {
   }, []);
 
   return (
-    <ThemeProvider>
-      <Turnstile />
-      <UserProvider>
-        <DefaultHead />
-        <SWRConfig value={{ fetcher: SWRFetcher }}>
-          <RevalidateProvider swr={{ swrPath: '/api/v1/swr', ...pageProps.swr }}>
-            <Component {...pageProps} />
-          </RevalidateProvider>
-        </SWRConfig>
-        {analyticsConsent === null && <ConsentBanner onDecide={setAnalyticsConsent} />}
-        <Analytics hasConsent={analyticsConsent === 'accepted'} />
-      </UserProvider>
-    </ThemeProvider>
+    <div className={fontClassName} style={{ display: 'contents' }}>
+      <ThemeProvider>
+        <Turnstile />
+        <UserProvider>
+          <DefaultHead />
+          <SWRConfig value={{ fetcher: SWRFetcher }}>
+            <RevalidateProvider swr={{ swrPath: '/api/v1/swr', ...pageProps.swr }}>
+              <Component {...pageProps} />
+            </RevalidateProvider>
+          </SWRConfig>
+          {analyticsConsent === null && <ConsentBanner onDecide={setAnalyticsConsent} />}
+          <Analytics hasConsent={analyticsConsent === 'accepted'} />
+        </UserProvider>
+      </ThemeProvider>
+    </div>
   );
 }
 

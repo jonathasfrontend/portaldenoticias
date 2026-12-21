@@ -1,0 +1,105 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+
+function readRepoFile(relativePath) {
+  return fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
+}
+
+const COLOR_TOKENS = [
+  'background',
+  'foreground',
+  'card',
+  'card-foreground',
+  'popover',
+  'popover-foreground',
+  'primary',
+  'primary-foreground',
+  'primary-strong',
+  'secondary',
+  'secondary-foreground',
+  'muted',
+  'muted-foreground',
+  'accent',
+  'accent-foreground',
+  'destructive',
+  'destructive-foreground',
+  'border',
+  'input',
+  'ring',
+  'chart-1',
+  'chart-2',
+  'chart-3',
+  'chart-4',
+  'chart-5',
+  'sidebar',
+  'sidebar-foreground',
+  'sidebar-primary',
+  'sidebar-primary-foreground',
+  'sidebar-accent',
+  'sidebar-accent-foreground',
+  'sidebar-border',
+  'sidebar-ring',
+];
+
+describe('styles/globals.css (Tailwind v4 CSS-first)', () => {
+  it('importa theme, utilities e tw-animate-css sem preflight', () => {
+    const css = readRepoFile('pages/interface/styles/globals.css');
+
+    expect(css).toMatch(/@import\s+['"]tailwindcss\/theme\.css['"]\s+layer\(theme\);/);
+    expect(css).toMatch(/@import\s+['"]tailwindcss\/utilities\.css['"]\s+layer\(utilities\);/);
+    expect(css).toMatch(/@import\s+['"]tw-animate-css['"];/);
+    expect(css).toContain('@source "../..";');
+    expect(css).toContain('@custom-variant dark (&:is(.dark *));');
+  });
+
+  it('não usa import nu do Tailwind, preflight nem @layer base', () => {
+    const css = readRepoFile('pages/interface/styles/globals.css');
+
+    expect(css).not.toMatch(/@import\s+["']tailwindcss["']/);
+    expect(css).not.toMatch(/preflight/);
+    expect(css).not.toContain('@layer base');
+  });
+
+  it('define @theme inline com tokens de cor, fontes e raios', () => {
+    const css = readRepoFile('pages/interface/styles/globals.css');
+    const themeBlock = css.match(/@theme\s+inline\s*\{([\s\S]*?)\}/);
+
+    expect(themeBlock).not.toBeNull();
+    const theme = themeBlock[1];
+
+    for (const token of COLOR_TOKENS) {
+      expect(theme, `@theme inline sem --color-${token}`).toContain(`--color-${token}: var(--${token});`);
+    }
+
+    expect(theme).toContain('--font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;');
+    expect(theme).toContain('--font-display: var(--font-newsreader), Georgia, serif;');
+
+    expect(theme).toContain('--radius-sm: calc(var(--radius) - 4px);');
+    expect(theme).toContain('--radius-md: calc(var(--radius) - 2px);');
+    expect(theme).toContain('--radius-lg: var(--radius);');
+    expect(theme).toContain('--radius-xl: calc(var(--radius) + 4px);');
+    expect(theme).toContain('--radius-2xl: calc(var(--radius) + 8px);');
+  });
+
+  it('declara os temas :root e .dark', () => {
+    const css = readRepoFile('pages/interface/styles/globals.css');
+
+    expect(css).toMatch(/(^|\n)\s*:root\s*\{/);
+    expect(css).toMatch(/(^|\n)\s*\.dark\s*\{/);
+  });
+
+  it('não mantém tailwind.config.* na raiz', () => {
+    const configs = fs.readdirSync(ROOT).filter((entry) => entry.startsWith('tailwind.config.'));
+
+    expect(configs).toStrictEqual([]);
+  });
+
+  it('postcss.config.mjs registra @tailwindcss/postcss', () => {
+    const postcssConfig = readRepoFile('postcss.config.mjs');
+
+    expect(postcssConfig).toContain('@tailwindcss/postcss');
+    expect(postcssConfig).toMatch(/export\s+default\s*\{/);
+  });
+});
