@@ -1,10 +1,7 @@
-/*
- * Folha global do redesign (Tailwind v4 CSS-first, sem tailwind.config).
- * F0–F3: apenas tema e utilitários, sem reset global, para conviver com o
- * CSS do Primer/@tabnews/ui; reset completo e regras base ficam para a Task 13.
+﻿/*
+ * Folha global do redesign (Tailwind v4 CSS-first).
  */
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities);
+@import 'tailwindcss' source(none);
 @import 'tw-animate-css';
 
 @source "../..";
@@ -132,7 +129,15 @@
   --radius: 0.625rem;
 }
 
-/* Markdown / bytemd (Task 7) — prosa com tokens, sem camada base. */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+/* Markdown / bytemd (Task 7) â€” prosa com tokens, sem camada base. */
 .markdown-body {
   color: color-mix(in oklab, var(--foreground) 90%, transparent);
   line-height: 1.75;
@@ -250,7 +255,7 @@
   padding-left: 1.5rem;
 }
 
-/* highlight.js / código */
+/* highlight.js / cÃ³digo */
 .hljs {
   color: var(--foreground);
   background: transparent;

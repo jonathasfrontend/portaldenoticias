@@ -1,7 +1,7 @@
 import { passwordConfirmable, passwordConfirmation, useForm } from '@tabnews/forms';
-import { FormField } from '@tabnews/ui';
 import { useRouter } from 'next/router';
 
+import FormField from '@/FormField';
 import { ButtonWithLoader, DefaultLayout } from '@/TabNewsUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { createErrorMessage } from 'pages/interface';

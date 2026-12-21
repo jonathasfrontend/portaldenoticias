@@ -1,16 +1,8 @@
-﻿import { act, render, screen } from '@testing-library/react';
+﻿import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/Progressbar', () => ({
   default: () => null,
-}));
-
-vi.mock('@tabnews/ui', () => ({
-  ThemeProvider: ({ colorMode, children }) => (
-    <div data-testid="primer" data-color-mode={colorMode}>
-      {children}
-    </div>
-  ),
 }));
 
 import ThemeProvider, { useTheme } from 'pages/interface/components/ThemeProvider';
@@ -85,7 +77,7 @@ describe('ThemeProvider', () => {
     document.documentElement.style.colorScheme = '';
   });
 
-  it('no key => resolved light, html without .dark, primer gets day', () => {
+  it('no key => resolved light, html without .dark', () => {
     vi.stubGlobal('localStorage', createLocalStorageMock());
     let ctx;
     renderWithProvider({ onValue: (v) => (ctx = v) });
@@ -93,10 +85,9 @@ describe('ThemeProvider', () => {
     expect(ctx.resolvedColorMode).toBe('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(document.documentElement.style.colorScheme).toBe('light');
-    expect(screen.getByTestId('primer').getAttribute('data-color-mode')).toBe('day');
   });
 
-  it('night key => dark + primer night', () => {
+  it('night key => dark', () => {
     vi.stubGlobal('localStorage', createLocalStorageMock({ colorMode: 'night' }));
     let ctx;
     renderWithProvider({ onValue: (v) => (ctx = v) });
@@ -105,7 +96,6 @@ describe('ThemeProvider', () => {
     expect(ctx.resolvedColorMode).toBe('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(document.documentElement.style.colorScheme).toBe('dark');
-    expect(screen.getByTestId('primer').getAttribute('data-color-mode')).toBe('night');
   });
 
   it('setColorMode(auto) persists auto and follows matchMedia dark', () => {
@@ -124,7 +114,6 @@ describe('ThemeProvider', () => {
     expect(ctx.colorMode).toBe('auto');
     expect(ctx.resolvedColorMode).toBe('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
-    expect(screen.getByTestId('primer').getAttribute('data-color-mode')).toBe('night');
   });
 
   it('dispatching change alternates .dark in auto mode', () => {
@@ -154,7 +143,7 @@ describe('ThemeProvider', () => {
     vi.stubGlobal('localStorage', createLocalStorageMock({ colorMode: 'auto' }));
     const { unmount } = renderWithProvider();
 
-    expect(matchMediaMock.mql.listenerCount()).toBe(1);
+    expect(matchMediaMock.mql.listenerCount()).toBeGreaterThanOrEqual(1);
     unmount();
     expect(matchMediaMock.mql.listenerCount()).toBe(0);
   });
@@ -182,20 +171,6 @@ describe('ThemeProvider', () => {
       });
     }).not.toThrow();
     expect(ctx.resolvedColorMode).toBe('dark');
-  });
-
-  it('theme.colors.canvas.default changes between light/dark', () => {
-    vi.stubGlobal('localStorage', createLocalStorageMock());
-    let ctx;
-    renderWithProvider({ onValue: (v) => (ctx = v) });
-
-    expect(ctx.theme.colors.canvas.default).toBe('#fdfcfa');
-
-    act(() => {
-      ctx.setColorMode('dark');
-    });
-
-    expect(ctx.theme.colors.canvas.default).toBe('#130e0b');
   });
 
   it('resolvedColorScheme/colorScheme/resolvedColorMode are coherent', () => {

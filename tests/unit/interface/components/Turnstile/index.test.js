@@ -1,6 +1,6 @@
-import ThemeProvider from '@/ThemeProvider';
 import { act, render } from '@testing-library/react';
 
+import ThemeProvider from '@/ThemeProvider';
 import Turnstile from 'pages/interface/components/Turnstile';
 
 // Garante que o useEffect do Turnstile rode no jsdom mesmo sem `.env`

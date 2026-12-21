@@ -1,4 +1,4 @@
-import defineConfig from '@tabnews/config/vitest';
+﻿import defineConfig from '@tabnews/config/vitest';
 import { config } from 'dotenv';
 import { defaultExclude } from 'vitest/config';
 
@@ -6,7 +6,6 @@ config();
 
 export default defineConfig({
   test: {
-    server: { deps: { inline: ['@tabnews/ui'] } },
     setupFiles: ['tests/setup.js'],
     workspace: [
       {

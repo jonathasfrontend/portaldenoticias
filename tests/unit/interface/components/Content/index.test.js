@@ -1,6 +1,6 @@
-﻿import ThemeProvider from '@/ThemeProvider';
-import { render, screen } from '@testing-library/react';
+﻿import { render, screen } from '@testing-library/react';
 
+import ThemeProvider from '@/ThemeProvider';
 import Content from 'pages/interface/components/Content';
 
 vi.mock('next/router', () => ({

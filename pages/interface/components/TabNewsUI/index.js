@@ -1,7 +1,7 @@
-export { default as AdBanner } from '@/AdBanner';
+﻿export { default as AdBanner } from '@/AdBanner';
 export { default as ButtonWithLoader } from '@/ButtonWithLoader';
 export { default as CharacterCount } from '@/CharacterCount';
-// Confetti NÒO é re-exportado aqui: react-confetti cairia no chunk compartilhado
+// Confetti NÃO é re-exportado aqui: react-confetti cairia no chunk compartilhado
 // do _app (evidência Task 10). Consumidores importam via next/dynamic.
 export { default as Content } from '@/Content';
 export { default as ContentList } from '@/ContentList';
@@ -41,38 +41,7 @@ export { default as Turnstile } from '@/Turnstile';
 export { default as UserHeader } from '@/UserHeader';
 export { default as UserList } from '@/UserList';
 export { default as useConfirm } from '@/useConfirm';
-export {
-  ActionList,
-  ActionMenu,
-  AnchoredOverlay,
-  AutoThemeProvider,
-  Box,
-  Button,
-  BranchName,
-  Checkbox,
-  CounterLabel,
-  Flash,
-  FormControl,
-  Heading,
-  IconButton,
-  Label,
-  LabelGroup,
-  NavList,
-  Overlay,
-  SegmentedControl,
-  Select,
-  Spinner,
-  TabNav,
-  Text,
-  TextInput,
-  TooltipV1,
-  Truncate,
-} from '@tabnews/ui';
-export { Textarea } from '@tabnews/ui/primer';
-
 export { default as BreakingBar } from '@/BreakingBar';
 export { default as LiveBlogFeed } from '@/LiveBlogFeed';
 export { default as NewsletterForm } from '@/NewsletterForm';
 export { default as SearchResults } from '@/SearchResults';
-
-export { Header as PrimerHeader, Link as PrimerLink } from '@tabnews/ui/primer';

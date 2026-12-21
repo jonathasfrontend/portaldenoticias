@@ -1,7 +1,7 @@
 import { email, password, useForm, username } from '@tabnews/forms';
-import { FormField, Text } from '@tabnews/ui';
 import { useRouter } from 'next/router';
 
+import FormField from '@/FormField';
 import { ButtonWithLoader, DefaultLayout, Link } from '@/TabNewsUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { createErrorMessage } from 'pages/interface';
@@ -91,13 +91,13 @@ function SignUpForm() {
       <FormField
         {...getFieldProps('termsAccepted')}
         label={
-          <Text fontSize="1">
+          <span className="text-sm">
             Li e estou de acordo com os
             <Link href="/termos-de-uso" className="font-medium text-primary-strong underline underline-offset-4">
               {' '}
               Termos de Uso.
             </Link>
-          </Text>
+          </span>
         }
       />
 

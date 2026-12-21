@@ -1,6 +1,6 @@
-import useSWR from 'swr';
+﻿import useSWR from 'swr';
 
-import { Box, Button, Text, Viewer } from '@/TabNewsUI';
+import Viewer from '@/Markdown';
 
 // O HTML servido já chega truncado pelo servidor (Task 8); o corte no cliente
 // mantém o teaser enquanto o fetch autenticado do texto completo não responde.
@@ -39,22 +39,22 @@ export default function PaywallGate({ body, clobberPrefix, isPremium, fullBodyUr
   const preview = truncateMarkdown(body, PREVIEW_PARAGRAPHS);
 
   return (
-    <Box>
+    <div>
       <Viewer value={preview} clobberPrefix={clobberPrefix} />
 
       {error && (
-        <Box className="paywall mt-3 rounded-2xl border border-border bg-muted/60 p-6 text-center">
-          <Text as="p" className="mb-2 font-semibold">
-            Esta análise é exclusiva para assinantes.
-          </Text>
-          <Text as="p" className="mb-4 text-muted-foreground">
+        <div className="paywall mt-3 rounded-2xl border border-border bg-muted/60 p-6 text-center">
+          <p className="mb-2 font-semibold">Esta análise é exclusiva para assinantes.</p>
+          <p className="mb-4 text-muted-foreground">
             Assine para continuar lendo o texto completo e apoiar o jornalismo independente.
-          </Text>
-          <Button as="a" href="/assinatura" variant="primary">
+          </p>
+          <a
+            href="/assinatura"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
             Assinar e continuar lendo
-          </Button>
-        </Box>
+          </a>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }

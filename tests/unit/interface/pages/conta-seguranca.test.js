@@ -14,10 +14,6 @@ vi.mock('next/router', () => ({
   useRouter: () => ({ isReady: true, query: {}, push: vi.fn(), replace: mocks.replace }),
 }));
 
-vi.mock('@tabnews/ui', () => ({
-  ThemeProvider: ({ children }) => <>{children}</>,
-}));
-
 vi.mock('pages/interface', () => ({
   useUser: () => ({ user: mocks.state.user, isLoading: mocks.state.isLoading, fetchUser: mocks.fetchUser }),
   createErrorMessage: (body) => body?.message ?? 'erro',

@@ -27,8 +27,8 @@ function Graph({ title, data, simulationTimeout = 200 }) {
     physics: true,
   });
 
-  const { theme, resolvedColorMode } = useTheme();
-  const fontColor = theme.colors.fg.default;
+  const { resolvedColorMode } = useTheme();
+  const fontColor = resolvedColorMode === 'dark' ? '#f4f1ed' : '#15110d';
 
   useEffect(() => {
     if (network || !containerRef.current) return;

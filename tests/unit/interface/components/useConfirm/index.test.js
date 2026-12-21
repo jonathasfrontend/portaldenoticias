@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import useConfirm from 'pages/interface/components/useConfirm';
 
@@ -20,20 +20,20 @@ describe('useConfirm', () => {
     );
 
     let p1;
-    await act(async () => {
+    await act(() => {
       p1 = confirm({ title: 'Tem certeza?', cancelButtonContent: 'Cancelar', confirmButtonContent: 'Sim' });
     });
     expect(screen.getByText('Tem certeza?')).toBeTruthy();
-    await act(async () => {
+    await act(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Sim' }));
     });
     await expect(p1).resolves.toBe(true);
 
     let p2;
-    await act(async () => {
+    await act(() => {
       p2 = confirm({ title: 'Outra', cancelButtonContent: 'Cancelar', confirmButtonContent: 'Sim' });
     });
-    await act(async () => {
+    await act(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     });
     await expect(p2).resolves.toBe(false);
@@ -50,7 +50,7 @@ describe('useConfirm', () => {
     );
 
     let p;
-    await act(async () => {
+    await act(() => {
       p = confirm({
         title: 'Apagar?',
         content: 'Isto remove.',
@@ -63,7 +63,7 @@ describe('useConfirm', () => {
     expect(screen.getByText('Isto remove.')).toBeTruthy();
     const dangerBtn = screen.getByRole('button', { name: 'Apagar' });
     expect(dangerBtn.className).toMatch(/destructive|danger/);
-    await act(async () => {
+    await act(() => {
       fireEvent.click(screen.getByRole('button', { name: 'Nao' }));
     });
     await expect(p).resolves.toBe(false);

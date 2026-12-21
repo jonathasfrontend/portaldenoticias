@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+﻿import { useEffect, useRef } from 'react';
 
-import { FormControl, TextInput } from '@/TabNewsUI';
+import { Input } from '@/ui/input';
+import { Label } from '@/ui/label';
 
 export function parseTagsInput(tagsString) {
   return (tagsString ?? '')
@@ -48,21 +49,28 @@ export default function ContentTagsField({ content, value, onChange, errorObject
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contentId]);
 
+  const errorMessage = errorObject?.key === 'tags' ? errorObject.message : null;
+
   return (
-    <FormControl id="content-tags">
-      <FormControl.Label>Tags</FormControl.Label>
-      <TextInput
-        contrast
+    <div className="space-y-2">
+      <Label htmlFor="content-tags">Tags</Label>
+      <Input
+        id="content-tags"
         name="tags"
         onChange={onChange}
         placeholder="Separadas por vírgula. Ex.: Economia, Juros"
-        block={true}
         value={value}
+        aria-invalid={errorMessage ? true : undefined}
+        aria-describedby={errorMessage ? 'content-tags-error' : 'content-tags-caption'}
       />
-      <FormControl.Caption>Até 10 tags; novas são criadas automaticamente ao salvar.</FormControl.Caption>
-      {errorObject?.key === 'tags' && (
-        <FormControl.Validation variant="error">{errorObject.message}</FormControl.Validation>
-      )}
-    </FormControl>
+      <p id="content-tags-caption" className="text-sm text-muted-foreground">
+        Até 10 tags; novas são criadas automaticamente ao salvar.
+      </p>
+      {errorMessage ? (
+        <p id="content-tags-error" className="text-sm text-destructive" role="alert">
+          {errorMessage}
+        </p>
+      ) : null}
+    </div>
   );
 }

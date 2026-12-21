@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+﻿import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
@@ -44,22 +44,23 @@ const COLOR_TOKENS = [
 ];
 
 describe('styles/globals.css (Tailwind v4 CSS-first)', () => {
-  it('importa theme, utilities e tw-animate-css sem preflight', () => {
+  it('importa tailwindcss pleno (source none), tw-animate-css e diretivas', () => {
     const css = readRepoFile('pages/interface/styles/globals.css');
 
-    expect(css).toMatch(/@import\s+['"]tailwindcss\/theme\.css['"]\s+layer\(theme\);/);
-    expect(css).toMatch(/@import\s+['"]tailwindcss\/utilities\.css['"]\s+layer\(utilities\);/);
-    expect(css).toMatch(/@import\s+['"]tw-animate-css['"];/);
+    expect(css).toMatch(/@import\s+["']tailwindcss["']\s+source\(none\);/);
+    expect(css).toMatch(/@import\s+["']tw-animate-css["'];/);
     expect(css).toContain('@source "../..";');
     expect(css).toContain('@custom-variant dark (&:is(.dark *));');
   });
 
-  it('não usa import nu do Tailwind, preflight nem @layer base', () => {
+  it('nao usa imports separados theme.css/utilities.css e tem @layer base', () => {
     const css = readRepoFile('pages/interface/styles/globals.css');
 
-    expect(css).not.toMatch(/@import\s+["']tailwindcss["']/);
-    expect(css).not.toMatch(/preflight/);
-    expect(css).not.toContain('@layer base');
+    expect(css).not.toMatch(/tailwindcss\/theme\.css/);
+    expect(css).not.toMatch(/tailwindcss\/utilities\.css/);
+    expect(css).toContain('@layer base');
+    expect(css).toMatch(/@apply\s+border-border\s+outline-ring\/50/);
+    expect(css).toMatch(/@apply\s+bg-background\s+text-foreground\s+font-sans/);
   });
 
   it('define @theme inline com tokens de cor, fontes e raios', () => {
@@ -99,7 +100,7 @@ describe('styles/globals.css (Tailwind v4 CSS-first)', () => {
     expect(css).toContain('var(--primary-strong)');
   });
 
-  it('não mantém tailwind.config.* na raiz', () => {
+  it('nao mantem tailwind.config.* na raiz', () => {
     const configs = fs.readdirSync(ROOT).filter((entry) => entry.startsWith('tailwind.config.'));
 
     expect(configs).toStrictEqual([]);

@@ -21,10 +21,6 @@ vi.mock('next/router', () => ({
   }),
 }));
 
-vi.mock('@tabnews/ui', () => ({
-  ThemeProvider: ({ children }) => <>{children}</>,
-}));
-
 vi.mock('pages/interface', () => ({
   useUser: () => ({ user: mocks.state.user, isLoading: mocks.state.isLoading }),
 }));

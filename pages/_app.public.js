@@ -1,7 +1,6 @@
 ﻿import { RevalidateProvider } from 'next-swr';
 import { useEffect, useState } from 'react';
 import { SWRConfig } from 'swr';
-import '@tabnews/ui/css';
 import 'bytemd/dist/index.css';
 import './interface/styles/globals.css';
 

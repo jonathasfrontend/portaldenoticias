@@ -20,10 +20,11 @@ describe('GoToTopButton', () => {
     const observe = vi.fn();
     const disconnect = vi.fn();
 
-    vi.spyOn(global, 'IntersectionObserver').mockImplementation((callback) => {
+    const IntersectionObserverMock = vi.fn((callback) => {
       observerCallback = callback;
       return { observe, disconnect, unobserve: vi.fn() };
     });
+    vi.stubGlobal('IntersectionObserver', IntersectionObserverMock);
 
     const target = document.createElement('div');
     target.id = 'header';
@@ -31,7 +32,7 @@ describe('GoToTopButton', () => {
 
     render(<GoToTopButton target="header" />);
 
-    expect(global.IntersectionObserver).toHaveBeenCalled();
+    expect(IntersectionObserverMock).toHaveBeenCalled();
     expect(observe).toHaveBeenCalledWith(target);
 
     const button = screen.getByRole('button', { name: 'Retornar ao topo' });

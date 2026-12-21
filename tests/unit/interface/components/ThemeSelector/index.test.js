@@ -5,14 +5,6 @@ vi.mock('@/Progressbar', () => ({
   default: () => null,
 }));
 
-vi.mock('@tabnews/ui', () => ({
-  ThemeProvider: ({ colorMode, children }) => (
-    <div data-testid="primer" data-color-mode={colorMode}>
-      {children}
-    </div>
-  ),
-}));
-
 import ThemeProvider from 'pages/interface/components/ThemeProvider';
 import ThemeSelector, { ThemeSwitcher } from 'pages/interface/components/ThemeSelector';
 

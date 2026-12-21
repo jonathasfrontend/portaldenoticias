@@ -1,9 +1,9 @@
 import { email, password, useForm } from '@tabnews/forms';
 import { tryParseUrl } from '@tabnews/helpers';
-import { FormField } from '@tabnews/ui';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
+import FormField from '@/FormField';
 import { ButtonWithLoader, DefaultLayout, Link } from '@/TabNewsUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Input } from '@/ui/input';

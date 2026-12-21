@@ -20,18 +20,18 @@ Navegador ──► Next.js 15.3.2 (React 18.3.1 + SWR)
                  └─► analytics (Umami)
 ```
 
-| Camada                | Tecnologia                                                             | Onde                                         |
-| --------------------- | ---------------------------------------------------------------------- | -------------------------------------------- |
-| Front e API           | Next.js **15.3.2**, React **18.3.1**, SWR                              | `pages/`                                     |
-| Banco                 | PostgreSQL 18 (Neon em dev), migrations com `node-pg-migrate`          | `infra/migrations/`                          |
-| Regras de negócio     | —                                                                      | `models/`                                    |
-| Queries               | SQL declarativo (ranking)                                              | `queries/rankingQueries.js`                  |
-| Validação e segurança | Joi, bcryptjs, next-connect, `@upstash/ratelimit`                      | `models/validator.js`, `infra/rate-limit.js` |
-| E-mail                | react-email, Resend, Nodemailer                                        | `infra/email.js`                             |
-| Imagens sociais       | satori + resvg-js                                                      | `models/thumbnail.js`                        |
-| Qualidade             | **Vitest 3.1.3**, ESLint, Prettier, Husky, commitlint                  | `vitest.config.mjs`                          |
-| Pacotes internos      | monorepo `@tabnews/ui`, `forms`, `helpers`, `hooks`, `infra`, `config` | —                                            |
-| Ambiente local        | Node **20** (`engines` + `.nvmrc: lts/iron`), Docker Compose           | `infra/docker-compose.development.yml`       |
+| Camada                | Tecnologia                                                                                                                                                   | Onde                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Front e API           | Next.js **15.3.2**, React **18.3.1**, SWR                                                                                                                    | `pages/`                                     |
+| Banco                 | PostgreSQL 18 (Neon em dev), migrations com `node-pg-migrate`                                                                                                | `infra/migrations/`                          |
+| Regras de negócio     | —                                                                                                                                                            | `models/`                                    |
+| Queries               | SQL declarativo (ranking)                                                                                                                                    | `queries/rankingQueries.js`                  |
+| Validação e segurança | Joi, bcryptjs, next-connect, `@upstash/ratelimit`                                                                                                            | `models/validator.js`, `infra/rate-limit.js` |
+| E-mail                | react-email, Resend, Nodemailer                                                                                                                              | `infra/email.js`                             |
+| Imagens sociais       | satori + resvg-js                                                                                                                                            | `models/thumbnail.js`                        |
+| Qualidade             | **Vitest 3.1.3**, ESLint, Prettier, Husky, commitlint                                                                                                        | `vitest.config.mjs`                          |
+| Pacotes internos      | `@tabnews/forms`, `@tabnews/helpers`, `@tabnews/infra`, `@tabnews/config`; UI local (Tailwind v4 + shadcn/Radix), sem `@tabnews/ui`/Primer/styled-components | -                                            |
+| Ambiente local        | Node **20** (`engines` + `.nvmrc: lts/iron`), Docker Compose                                                                                                 | `infra/docker-compose.development.yml`       |
 
 **Ausências que o portal vai precisar:** fila de jobs, motor de busca dedicado, armazenamento de mídia (ver ADR-3 — deliberadamente ausente nesta rodada).
 
@@ -193,7 +193,7 @@ Histórico do check: `1654104499933` (`draft|published|deleted`), `1713103898124
 
 **Decisão:** a capa é um campo `hero_image_url TEXT` validado como `http`/`https`. Sem endpoint de upload, sem bucket, sem tabela de mídia.
 
-**Justificativa técnica:** o sanitizer do viewer já exige `http`/`https` no `src` (`node_modules/hast-util-sanitize/lib/schema.js:17`) — URL externa passa sem trava nova. O editor ByteMD (`node_modules/@tabnews/ui/dist/Markdown/Markdown.js:23-33`) também não tem plugin de upload, então nada quebra por omissão.
+**Justificativa técnica:** o sanitizer do viewer já exige `http`/`https` no `src` (`node_modules/hast-util-sanitize/lib/schema.js:17`) — URL externa passa sem trava nova. O editor Markdown local (wrapper `pages/interface/components/Markdown/index.js` sobre `@bytemd/react`) também não tem plugin de upload, então nada quebra por omissão.
 
 **Consequência:** dependência de hotlink externo (imagem pode sumir ou mudar). Mitigação futura: proxy via `/_next/image` com cache. **`media_assets` fica registrado como futuro**, não como pendência.
 
@@ -241,13 +241,15 @@ Histórico do check: `1654104499933` (`draft|published|deleted`), `1713103898124
 
 ---
 
-### ADR-7 — CSP com hash fixo em `script-src`; `style-src` mantém `'unsafe-inline'`
+### ADR-7 — CSP com hash fixo em `script-src`; UI local (Tailwind v4 + shadcn)
 
-**Contexto:** a CSP estática tinha `'unsafe-inline'` em `script-src` (`ARCH-009`). As páginas pré-renderizadas via `getStaticProps` não aceitam nonce por requisição. Decisão tomada por evidência do build no Bloco 2 (Task 11, commit `a2995ef`).
+**Contexto:** a CSP estática tinha `'unsafe-inline'` em `script-src` (`ARCH-009`). As páginas pré-renderizadas via `getStaticProps` não aceitam nonce por requisição. Decisão tomada por evidência do build no Bloco 2 (Task 11, commit `a2995ef`) e mantida no redesign (Task 13).
 
-**Decisão:** remover `'unsafe-inline'` de `script-src` e substituir pelo **hash fixo `'sha256-h/PPCPPASPVslHinUU3xFBRUW5qjomjYbI1elnNfpRM='`** do único script inline executável do HTML pré-renderizado — o script de tema `id="theme"` (147 bytes), **byte a byte idêntico nas 53/53 páginas** do build (varredura de `.next/server/pages/**/*.html`; o JSON-LD é data block `application/ld+json`, não executável). **`style-src` mantém `'unsafe-inline'`** — styled-components injeta `<style>` em runtime. **Sem nonce/SSR:** exigiria render dinâmico para páginas estáticas, custo maior que o ganho dado o restante da CSP.
+**Decisão:** remover `'unsafe-inline'` de `script-src` e substituir pelo **hash fixo `'sha256-aXItC98jPoHCrvCqbn19Y9vy5ZqnuALMBw730a2YIBw='`** do único script inline executável do HTML pré-renderizado — o script de tema `id="theme"` (331 bytes ASCII), byte a byte idêntico nas páginas geradas (varredura de `.next/server/pages/**/*.html`; o JSON-LD é data block `application/ld+json`, não executável). `style-src` mantém `'unsafe-inline'` (estilos em runtime). Sem nonce/SSR: exigiria render dinâmico para páginas estáticas.
 
-**Consequência:** `headers()` é resolvido em build time (`routes-manifest.json`) — mudança de CSP exige re-build (e limpeza de `route-cache` entre builds) para validar. Se o script de tema mudar (atualização do `@tabnews/ui`), o hash passa a bloqueá-lo com erro visível no console — falha rápida e rastreável, não silenciosa. Validação Playwright: zero violações de `script-src` nas rotas principais (aviso KaTeX `style-src` de CDN é pré-existente e segue em backlog).
+**UI (Task 13):** a camada visual migrou de `@tabnews/ui`/Primer/styled-components para **Tailwind v4 (CSS-first) + tokens OKLCH + componentes shadcn/Radix locais** (`pages/interface/components/ui/*`), com `globals.css` em preflight pleno (`@import "tailwindcss" source(none)`). O tema permanece no único script inline de 331 bytes (`pages/interface/theme-script.js`) aplicado no `_document` com `strategy="beforeInteractive"`; o `ThemeProvider` local só sincroniza `localStorage`/`.dark`/`colorScheme` e não depende mais de provider externo.
+
+**Consequência:** `headers()` é resolvido em build time (`routes-manifest.json`) — mudança de CSP exige re-build (e limpeza de `route-cache` entre builds) para validar. Se o script de tema mudar, o hash passa a bloqueá-lo com erro visível no console — falha rápida e rastreável, não silenciosa. `npm run verify:inline-scripts` valida 1 script inline idêntico por página e o hash CSP.
 
 ---
 

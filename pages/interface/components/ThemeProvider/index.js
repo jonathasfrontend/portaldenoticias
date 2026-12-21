@@ -1,25 +1,6 @@
-import { ThemeProvider as PrimerThemeProvider } from '@tabnews/ui';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+﻿import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import NextNProgress from '@/Progressbar';
-
-const LIGHT_THEME = {
-  colors: {
-    canvas: { default: '#fdfcfa', subtle: '#f6f3ef' },
-    fg: { default: '#15110d' },
-    neutral: { emphasis: '#68625e' },
-    switchTrack: { activeBg: '#d7371d' },
-  },
-};
-
-const DARK_THEME = {
-  colors: {
-    canvas: { default: '#130e0b', subtle: '#28231f' },
-    fg: { default: '#f4f1ed' },
-    neutral: { emphasis: '#a9a49e' },
-    switchTrack: { activeBg: '#f07456' },
-  },
-};
 
 const ThemeContext = createContext(null);
 
@@ -77,12 +58,11 @@ export function useThemeSafe() {
       resolvedColorScheme: 'light',
       colorScheme: 'light',
       setColorMode: () => {},
-      theme: LIGHT_THEME,
     }
   );
 }
 
-export default function ThemeProvider({ children, ...props }) {
+export default function ThemeProvider({ children }) {
   // SSR/light first render matches server; real mode is read on mount to avoid
   // hydration mismatch and to avoid removing the inline-script .dark before resolve.
   const [colorMode, setColorModeState] = useState('light');
@@ -144,16 +124,13 @@ export default function ThemeProvider({ children, ...props }) {
       resolvedColorScheme: resolved,
       colorScheme: resolved,
       setColorMode,
-      theme: resolved === 'dark' ? DARK_THEME : LIGHT_THEME,
     };
   }, [colorMode, systemPrefersDark, setColorMode]);
 
   return (
     <ThemeContext.Provider value={value}>
-      <PrimerThemeProvider {...props} colorMode={resolvedColorMode === 'dark' ? 'night' : 'day'}>
-        <NextNProgress options={{ showSpinner: false }} />
-        {children}
-      </PrimerThemeProvider>
+      <NextNProgress options={{ showSpinner: false }} />
+      {children}
     </ThemeContext.Provider>
   );
 }

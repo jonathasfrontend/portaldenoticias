@@ -35,9 +35,9 @@ function buildContentSecurityPolicy() {
       'https://www.google.com',
       ...(umamiOrigin ? [umamiOrigin] : []),
     ],
-    'style-src': ["'self'", "'unsafe-inline'"],
+    'style-src': ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
-    'font-src': ["'self'", 'data:'],
+    'font-src': ["'self'", 'data:', 'https://cdn.jsdelivr.net'],
     'connect-src': [
       "'self'",
       'https://challenges.cloudflare.com',
@@ -80,7 +80,7 @@ function isPublicHost(host) {
 }
 
 module.exports = {
-  transpilePackages: ['@primer/react', '@tabnews/ui', '@tabnews/forms'],
+  transpilePackages: ['@tabnews/forms'],
   experimental: {
     scrollRestoration: true,
     // Reduz o pico de RAM do webpack em `next dev` (~40%): obrigatório em
@@ -95,9 +95,6 @@ module.exports = {
   pageExtensions: ['public.js', 'workaround.js'],
   eslint: {
     ignoreDuringBuilds: true,
-  },
-  compiler: {
-    styledComponents: true,
   },
   redirects() {
     return [

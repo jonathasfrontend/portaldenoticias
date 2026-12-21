@@ -7,7 +7,6 @@ import useSWR from 'swr';
 
 import {
   AdBanner,
-  Button,
   Content,
   CorrectionBlock,
   CorrectionForm,
@@ -18,7 +17,7 @@ import {
   TabCoinButtons,
   Tooltip,
 } from '@/TabNewsUI';
-import { CommentDiscussionIcon, CommentIcon, FoldIcon, UnfoldIcon } from '@/TabNewsUI/icons';
+import { CommentDiscussionIcon, CommentIcon, UnfoldIcon } from '@/TabNewsUI/icons';
 import { NotFoundError, ValidationError } from 'errors';
 import webserver from 'infra/webserver.js';
 import authorization from 'models/authorization.js';
@@ -303,10 +302,13 @@ function RenderChildrenTree({ childrenList, pageRootOwnerId, renderIntent, rende
             </div>
           </>
         ) : (
-          <Button onClick={() => handleExpand(id)} variant="ghost" className="text-primary">
+          <button
+            type="button"
+            onClick={() => handleExpand(id)}
+            className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
             <UnfoldIcon /> {`Ver mais ${labelShowMore} resposta${plural}`}
             {labelShowMore != groupedCount && ` (${groupedCount} ocultas)`}
-          </Button>
+          </button>
         )}
       </div>
     );

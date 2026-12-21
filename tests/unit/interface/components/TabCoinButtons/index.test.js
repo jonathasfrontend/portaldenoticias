@@ -56,6 +56,6 @@ describe('TabCoinButtons', () => {
     fireEvent.click(credit);
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/contents/alice/post/tabcoins');
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ transaction_type: 'credit' });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toStrictEqual({ transaction_type: 'credit' });
   });
 });

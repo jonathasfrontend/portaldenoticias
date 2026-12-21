@@ -111,20 +111,20 @@ describe('components.json (shadcn/ui em JS)', () => {
   });
 });
 
-describe('Tailwind v4 CSS-first preservado após gerar shadcn', () => {
+describe('Tailwind v4 CSS-first (corte final Task 13)', () => {
   it('não cria tailwind.config.* na raiz', () => {
     const configs = fs.readdirSync(ROOT).filter((entry) => entry.startsWith('tailwind.config.'));
 
     expect(configs).toStrictEqual([]);
   });
 
-  it('globals.css continua sem import nu do Tailwind e mantém theme/utilities/tw-animate-css', () => {
+  it('globals.css usa tailwindcss pleno source(none) com @layer base e sem imports separados', () => {
     const css = readRepoFile('pages/interface/styles/globals.css');
 
-    expect(css).not.toMatch(/@import\s+["']tailwindcss["']/);
-    expect(css).not.toMatch(/preflight/);
-    expect(css).toMatch(/@import\s+['"]tailwindcss\/theme\.css['"]\s+layer\(theme\);/);
-    expect(css).toMatch(/@import\s+['"]tailwindcss\/utilities\.css['"]\s+layer\(utilities\);/);
-    expect(css).toMatch(/@import\s+['"]tw-animate-css['"];/);
+    expect(css).toMatch(/@import\s+["']tailwindcss["']\s+source\(none\);/);
+    expect(css).toMatch(/@import\s+["']tw-animate-css["'];/);
+    expect(css).toContain('@layer base');
+    expect(css).not.toMatch(/tailwindcss\/theme\.css/);
+    expect(css).not.toMatch(/tailwindcss\/utilities\.css/);
   });
 });
