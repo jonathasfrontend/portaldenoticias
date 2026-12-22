@@ -123,7 +123,7 @@ Ordem: 1 → 2 (relacionados leva follow como sinal); 3–4 independentes; 5 dep
 
 ### Decisões e observações da implementação
 
-- **Gateway de pagamento real** é decisão de negócio (Mercado Pago/Pagar.me/Stripe), fora do PRD: implementado com provider `dev` simulado atrás da abstração `models/billing.js` (`BILLING_PROVIDER`); trocar provider = preencher os métodos de checkout/webhook. O webhook exige `BILLING_WEBHOOK_SECRET` e HMAC `sha256` no header `x-tabnews-signature`.
+- **Gateway de pagamento real** é decisão de negócio (Mercado Pago/Pagar.me/Stripe), fora do PRD: implementado com provider `dev` simulado atrás da abstração `models/billing.js` (`BILLING_PROVIDER`); trocar provider = preencher os métodos de checkout/webhook. O webhook exige `BILLING_WEBHOOK_SECRET` e HMAC `sha256` no header `x-marco-signature`.
 - **Paywall é client-side de propósito**: o HTML SSR mantém a matéria inteira para Googlebot/SEO (`PaywallGate` corta por parágrafos após o mount). Quem paga é `kind === 'analysis'` publicado na raiz — sem coluna nova de paywall.
 - **Gate do painel de métricas**: features de papel editorial (`review:content`, `publish:content`, `manage:sections`). `create:content:news` NÃO dá acesso — é feature de qualquer usuário que submete notícia (reporter recebe 403).
 - **Correção estrutural no webhook (`bodyParser: false`)**: o compose do next-connect (`Router.exec`) só awaita o primeiro handler da cadeia; chamar `next()` dentro do listener `'end'` rodava o handler fora da chain — erro de assinatura virava `unhandledRejection` e a requisição nunca respondia. O corpo agora é lido com promise async (`pages/api/v1/billing/webhook/index.public.js:readRawBody`), devolvendo 401/422 normal pelo `onError`.

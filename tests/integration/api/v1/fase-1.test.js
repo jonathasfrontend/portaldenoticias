@@ -88,27 +88,27 @@ describe('Fase 1 — Operação de redação', () => {
       const subscriptionsRequestBuilder = new RequestBuilder('/api/v1/subscriptions');
 
       const { response, responseBody } = await subscriptionsRequestBuilder.post({
-        email: 'fase1-teste@tabnews.com.br',
+        email: 'fase1-teste@marco.local',
         frequency: 'daily',
       });
 
       expect.soft(response.status).toBe(201);
-      expect(responseBody.email).toBe('fase1-teste@tabnews.com.br');
+      expect(responseBody.email).toBe('fase1-teste@marco.local');
       expect(responseBody).not.toHaveProperty('confirmation_token');
-      expect(uuidVersion(await getTokenByEmail('fase1-teste@tabnews.com.br'))).toBe(4);
+      expect(uuidVersion(await getTokenByEmail('fase1-teste@marco.local'))).toBe(4);
     });
 
     test('PATCH /api/v1/subscriptions confirma inscrição por token', async () => {
       const subscriptionsRequestBuilder = new RequestBuilder('/api/v1/subscriptions');
 
       await subscriptionsRequestBuilder.post({
-        email: 'fase1-confirm@tabnews.com.br',
+        email: 'fase1-confirm@marco.local',
         frequency: 'daily',
       });
 
       const confirmRequestBuilder = new RequestBuilder('/api/v1/subscriptions');
       const { response, responseBody } = await confirmRequestBuilder.patch({
-        token: await getTokenByEmail('fase1-confirm@tabnews.com.br'),
+        token: await getTokenByEmail('fase1-confirm@marco.local'),
       });
 
       expect.soft(response.status).toBe(200);
@@ -119,11 +119,11 @@ describe('Fase 1 — Operação de redação', () => {
       const subscriptionsRequestBuilder = new RequestBuilder('/api/v1/subscriptions');
 
       await subscriptionsRequestBuilder.post({
-        email: 'fase1-unsub@tabnews.com.br',
+        email: 'fase1-unsub@marco.local',
         frequency: 'daily',
       });
 
-      const token = await getTokenByEmail('fase1-unsub@tabnews.com.br');
+      const token = await getTokenByEmail('fase1-unsub@marco.local');
       const unsubscribeRequestBuilder = new RequestBuilder('/api/v1/subscriptions');
       const { response, responseBody } = await unsubscribeRequestBuilder.delete(`?token=${token}`);
 

@@ -1,4 +1,4 @@
-﻿import { render } from '@testing-library/react';
+import { render } from '@testing-library/react';
 
 import Head, { DefaultHead } from 'pages/interface/components/Head';
 
@@ -12,7 +12,7 @@ vi.mock('next/router', () => ({
 
 vi.mock('infra/webserver.js', () => ({
   default: {
-    host: 'https://www.tabnews.com.br',
+    host: 'https://www.marco.local',
     isProduction: false,
     isServerlessRuntime: false,
     isBuildTime: false,
@@ -74,8 +74,8 @@ describe('Head', () => {
           headline: 'Título da matéria',
           author: 'autor',
           section: 'economia',
-          url: 'https://www.tabnews.com.br/autor/titulo-da-materia',
-          image: 'https://www.tabnews.com.br/imagem.png',
+          url: 'https://www.marco.local/autor/titulo-da-materia',
+          image: 'https://www.marco.local/imagem.png',
           published_time: '2026-12-01T10:00:00.000Z',
           modified_time: '2026-12-05T14:32:00.000Z',
         }}
@@ -100,7 +100,7 @@ describe('Head', () => {
       }),
     );
     expect(jsonLd.publisher.name).toBe('MARCO');
-    expect(jsonLd.publisher.logo.url).toBe('https://www.tabnews.com.br/favicon.png');
+    expect(jsonLd.publisher.logo.url).toBe('https://www.marco.local/favicon.png');
   });
 
   it('marca matéria premium como paywall no JSON-LD', () => {

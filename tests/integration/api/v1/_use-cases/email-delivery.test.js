@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+﻿import { randomUUID } from 'node:crypto';
 
 import activation from 'models/activation.js';
 import user from 'models/user.js';
@@ -15,7 +15,7 @@ beforeEach(async () => {
 });
 
 describe('Fase 0A - Item 5: entrega de e-mail', () => {
-  test('POST /api/v1/users envia e-mail de ativação e o link confirma a conta', async () => {
+  test('POST /api/v1/users envia e-mail de ativaÃ§Ã£o e o link confirma a conta', async () => {
     const email = `activation-${randomUUID()}@example.com`;
     const username = `user${randomUUID().replaceAll('-', '').slice(0, 12)}`;
 
@@ -36,7 +36,7 @@ describe('Fase 0A - Item 5: entrega de e-mail', () => {
     const activationEmail = await orchestrator.waitForFirstEmail();
 
     expect(activationEmail.recipients[0].includes(email)).toBe(true);
-    expect(activationEmail.subject).toBe('Ative seu cadastro no TabNews');
+    expect(activationEmail.subject).toBe('Ative seu cadastro no MARCO');
 
     const createdUser = await user.findOneByEmail(email);
     const activationToken = await activation.findOneTokenByUserId(createdUser.id);
@@ -70,7 +70,7 @@ describe('Fase 0A - Item 5: entrega de e-mail', () => {
     expect.soft(loginResponse.status).toBe(201);
   });
 
-  test('POST /api/v1/recovery envia e-mail de recuperação', async () => {
+  test('POST /api/v1/recovery envia e-mail de recuperaÃ§Ã£o', async () => {
     const email = `recovery-${randomUUID()}@example.com`;
     const username = `user${randomUUID().replaceAll('-', '').slice(0, 12)}`;
 
@@ -107,7 +107,7 @@ describe('Fase 0A - Item 5: entrega de e-mail', () => {
     const recoveryEmail = await orchestrator.waitForFirstEmail();
 
     expect(recoveryEmail.recipients[0].includes(email)).toBe(true);
-    expect(recoveryEmail.subject).toBe('Recuperação de Senha');
+    expect(recoveryEmail.subject).toBe('RecuperaÃ§Ã£o de Senha');
     expect(recoveryEmail.text).toContain(username);
     expect(recoveryEmail.html).toContain(username);
   });

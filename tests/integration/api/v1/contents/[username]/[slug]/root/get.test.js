@@ -425,7 +425,7 @@ describe('GET /api/v1/contents/[username]/[slug]/root', () => {
         owner_id: firstUser.id,
         title: 'Root content title',
         body: 'Root content body',
-        source_url: 'https://www.tabnews.com.br/',
+        source_url: 'https://www.marco.local/',
       });
 
       const childContentLevel1 = await orchestrator.createContent({
@@ -486,7 +486,7 @@ describe('GET /api/v1/contents/[username]/[slug]/root', () => {
         title: 'Root content title',
         body: relevantBody,
         status: 'published',
-        source_url: 'https://www.tabnews.com.br/',
+        source_url: 'https://www.marco.local/',
       });
 
       const childContentLevel1 = await orchestrator.createContent({

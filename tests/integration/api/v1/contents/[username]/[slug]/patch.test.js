@@ -186,7 +186,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
 
       const { response, responseBody } = await contentsRequestBuilder.patch(
         `/${userWithoutFeature.username}/${rootContent.slug}`,
-        { source_url: 'http://www.tabnews.com.br/' },
+        { source_url: 'http://www.marco.local/' },
       );
 
       expect.soft(response.status).toBe(200);
@@ -200,7 +200,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
         body: 'It should be possible, even without the "create:content:text_child" feature.',
         status: 'published',
         type: 'content',
-        source_url: 'http://www.tabnews.com.br/',
+        source_url: 'http://www.marco.local/',
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
         published_at: responseBody.published_at,
@@ -1778,7 +1778,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
 
       const { response, responseBody } = await contentsRequestBuilder.patch(
         `/${defaultUser.username}/${defaultUserContent.slug}`,
-        { source_url: 'http://www.tabnews.com.br/' },
+        { source_url: 'http://www.marco.local/' },
       );
 
       expect.soft(response.status).toBe(200);
@@ -1792,7 +1792,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
         body: 'Body velho',
         status: 'draft',
         type: 'content',
-        source_url: 'http://www.tabnews.com.br/',
+        source_url: 'http://www.marco.local/',
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
         published_at: null,
@@ -1821,7 +1821,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
 
       const { response, responseBody } = await contentsRequestBuilder.patch(
         `/${defaultUser.username}/${defaultUserContent.slug}`,
-        { source_url: 'https://www.tabnews.com.br/museu' },
+        { source_url: 'https://www.marco.local/museu' },
       );
 
       expect.soft(response.status).toBe(200);
@@ -1835,7 +1835,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
         body: 'Body velho',
         status: 'draft',
         type: 'content',
-        source_url: 'https://www.tabnews.com.br/museu',
+        source_url: 'https://www.marco.local/museu',
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
         published_at: null,
@@ -2004,7 +2004,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
 
       const { response, responseBody } = await contentsRequestBuilder.patch(
         `/${defaultUser.username}/${defaultUserContent.slug}`,
-        { source_url: 'ftp://www.tabnews.com.br' },
+        { source_url: 'ftp://www.marco.local' },
       );
 
       expect.soft(response.status).toBe(400);
@@ -2031,7 +2031,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
 
       const { response, responseBody } = await contentsRequestBuilder.patch(
         `/${defaultUser.username}/${defaultUserContent.slug}`,
-        { source_url: 'www.tabnews.com.br' },
+        { source_url: 'www.marco.local' },
       );
 
       expect.soft(response.status).toBe(400);
@@ -2085,7 +2085,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
 
       const { response, responseBody } = await contentsRequestBuilder.patch(
         `/${defaultUser.username}/${defaultUserContent.slug}`,
-        { source_url: 'https://www.tabnews.com.br/api/v1/contents?strategy=old' },
+        { source_url: 'https://www.marco.local/api/v1/contents?strategy=old' },
       );
 
       expect.soft(response.status).toBe(200);
@@ -2099,7 +2099,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
         body: 'Body velho',
         status: 'draft',
         type: 'content',
-        source_url: 'https://www.tabnews.com.br/api/v1/contents?strategy=old',
+        source_url: 'https://www.marco.local/api/v1/contents?strategy=old',
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
         published_at: null,
@@ -2129,7 +2129,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
 
       const { response, responseBody } = await contentsRequestBuilder.patch(
         `/${defaultUser.username}/${defaultUserContent.slug}`,
-        { source_url: 'https://www.tabnews.com.br/#:~:text=TabNews,-Status' },
+        { source_url: 'https://www.marco.local/#:~:text=Marco,-Status' },
       );
 
       expect.soft(response.status).toBe(200);
@@ -2143,7 +2143,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
         body: 'Body velho',
         status: 'draft',
         type: 'content',
-        source_url: 'https://www.tabnews.com.br/#:~:text=TabNews,-Status',
+        source_url: 'https://www.marco.local/#:~:text=Marco,-Status',
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
         published_at: null,
@@ -2194,7 +2194,7 @@ describe('PATCH /api/v1/contents/[username]/[slug]', () => {
         owner_id: defaultUser.id,
         title: 'Título velho',
         body: 'Body velho',
-        source_url: 'https://www.tabnews.com.br',
+        source_url: 'https://www.marco.local',
       });
 
       const { response, responseBody } = await contentsRequestBuilder.patch(

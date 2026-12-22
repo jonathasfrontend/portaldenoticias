@@ -1143,9 +1143,9 @@ describe('POST /api/v1/contents', () => {
       const defaultUser = await contentsRequestBuilder.buildUser();
 
       const { response, responseBody } = await contentsRequestBuilder.post({
-        title: 'TabNews',
+        title: 'Marco',
         body: 'Somos pessoas brutalmente exatas e empáticas, simultaneamente.',
-        source_url: 'http://www.tabnews.com.br/',
+        source_url: 'http://www.marco.local/',
       });
 
       expect.soft(response.status).toBe(201);
@@ -1154,12 +1154,12 @@ describe('POST /api/v1/contents', () => {
         id: responseBody.id,
         owner_id: defaultUser.id,
         parent_id: null,
-        slug: 'tabnews',
-        title: 'TabNews',
+        slug: 'marco',
+        title: 'Marco',
         body: 'Somos pessoas brutalmente exatas e empáticas, simultaneamente.',
         status: 'draft',
         type: 'content',
-        source_url: 'http://www.tabnews.com.br/',
+        source_url: 'http://www.marco.local/',
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
         published_at: null,
@@ -1180,9 +1180,9 @@ describe('POST /api/v1/contents', () => {
       const defaultUser = await contentsRequestBuilder.buildUser();
 
       const { response, responseBody } = await contentsRequestBuilder.post({
-        title: 'TabNews: Onde Tudo Começou',
+        title: 'Marco: Onde Tudo Começou',
         body: 'Aqui você vai encontrar POCs que foram criadas pela turma no início do projeto.',
-        source_url: 'https://www.tabnews.com.br/museu',
+        source_url: 'https://www.marco.local/museu',
       });
 
       expect.soft(response.status).toBe(201);
@@ -1191,12 +1191,12 @@ describe('POST /api/v1/contents', () => {
         id: responseBody.id,
         owner_id: defaultUser.id,
         parent_id: null,
-        slug: 'tabnews-onde-tudo-comecou',
-        title: 'TabNews: Onde Tudo Começou',
+        slug: 'marco-onde-tudo-comecou',
+        title: 'Marco: Onde Tudo Começou',
         body: 'Aqui você vai encontrar POCs que foram criadas pela turma no início do projeto.',
         status: 'draft',
         type: 'content',
-        source_url: 'https://www.tabnews.com.br/museu',
+        source_url: 'https://www.marco.local/museu',
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
         published_at: null,
@@ -1337,7 +1337,7 @@ describe('POST /api/v1/contents', () => {
       const { response, responseBody } = await contentsRequestBuilder.post({
         title: 'Titulo',
         body: 'Corpo',
-        source_url: 'ftp://www.tabnews.com.br',
+        source_url: 'ftp://www.marco.local',
       });
 
       expect.soft(response.status).toBe(400);
@@ -1359,7 +1359,7 @@ describe('POST /api/v1/contents', () => {
       const { response, responseBody } = await contentsRequestBuilder.post({
         title: 'Titulo',
         body: 'Corpo',
-        source_url: 'www.tabnews.com.br',
+        source_url: 'www.marco.local',
       });
 
       expect.soft(response.status).toBe(400);
@@ -1403,7 +1403,7 @@ describe('POST /api/v1/contents', () => {
       const { response, responseBody } = await contentsRequestBuilder.post({
         title: 'Titulo',
         body: 'Corpo',
-        source_url: 'https://www.tabnews.com.br/api/v1/contents?strategy=old',
+        source_url: 'https://www.marco.local/api/v1/contents?strategy=old',
       });
 
       expect.soft(response.status).toBe(201);
@@ -1417,7 +1417,7 @@ describe('POST /api/v1/contents', () => {
         body: 'Corpo',
         status: 'draft',
         type: 'content',
-        source_url: 'https://www.tabnews.com.br/api/v1/contents?strategy=old',
+        source_url: 'https://www.marco.local/api/v1/contents?strategy=old',
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
         published_at: null,
@@ -1440,7 +1440,7 @@ describe('POST /api/v1/contents', () => {
       const { response, responseBody } = await contentsRequestBuilder.post({
         title: 'Titulo',
         body: 'Corpo',
-        source_url: 'http://www.tabnews.com.br/#:~:text=TabNews,-Status',
+        source_url: 'http://www.marco.local/#:~:text=Marco,-Status',
       });
 
       expect.soft(response.status).toBe(201);
@@ -1454,7 +1454,7 @@ describe('POST /api/v1/contents', () => {
         body: 'Corpo',
         status: 'draft',
         type: 'content',
-        source_url: 'http://www.tabnews.com.br/#:~:text=TabNews,-Status',
+        source_url: 'http://www.marco.local/#:~:text=Marco,-Status',
         created_at: responseBody.created_at,
         updated_at: responseBody.updated_at,
         published_at: null,
@@ -3177,7 +3177,7 @@ describe('POST /api/v1/contents', () => {
           body: 'Ad body',
           status: 'published',
           type: 'ad',
-          source_url: 'https://www.tabnews.com.br',
+          source_url: 'https://www.marco.local',
         });
 
         expect.soft(response.status).toBe(201);
@@ -3191,7 +3191,7 @@ describe('POST /api/v1/contents', () => {
           body: 'Ad body',
           status: 'published',
           type: 'ad',
-          source_url: 'https://www.tabnews.com.br',
+          source_url: 'https://www.marco.local',
           created_at: responseBody.created_at,
           updated_at: responseBody.updated_at,
           published_at: responseBody.published_at,

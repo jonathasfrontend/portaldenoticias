@@ -1,4 +1,4 @@
-import { version as uuidVersion } from 'uuid';
+﻿import { version as uuidVersion } from 'uuid';
 
 import emailConfirmation from 'models/email-confirmation.js';
 import user from 'models/user.js';
@@ -111,7 +111,7 @@ describe('PATCH /api/v1/email-confirmation', () => {
 
       expect(responseBody).toStrictEqual({
         name: 'ValidationError',
-        message: '"token_id" não pode estar em branco.',
+        message: '"token_id" nÃ£o pode estar em branco.',
         action: 'Ajuste os dados enviados e tente novamente.',
         status_code: 400,
         error_id: responseBody.error_id,
@@ -140,7 +140,7 @@ describe('PATCH /api/v1/email-confirmation', () => {
 
       expect(responseBody).toStrictEqual({
         name: 'ValidationError',
-        message: '"token_id" deve possuir um token UUID na versão 4.',
+        message: '"token_id" deve possuir um token UUID na versÃ£o 4.',
         action: 'Ajuste os dados enviados e tente novamente.',
         status_code: 400,
         error_id: responseBody.error_id,
@@ -187,13 +187,13 @@ describe('PATCH /api/v1/email-confirmation', () => {
         tokenObjectInDatabase.id,
       );
 
-      expect(confirmationEmail.sender).toBe('<contato@tabnews.com.br>');
+      expect(confirmationEmail.sender).toBe('<nao-responda@marco.local>');
       expect(confirmationEmail.recipients).toStrictEqual(['<new@email.com>']);
       expect(confirmationEmail.subject).toBe('Confirme seu novo email');
       expect(confirmationEmail.text).toContain(defaultUser.username);
       expect(confirmationEmail.html).toContain(defaultUser.username);
-      expect(confirmationEmail.text).toContain('Uma alteração de email foi solicitada.');
-      expect(confirmationEmail.html).toContain('Uma alteração de email foi solicitada.');
+      expect(confirmationEmail.text).toContain('Uma alteraÃ§Ã£o de email foi solicitada.');
+      expect(confirmationEmail.html).toContain('Uma alteraÃ§Ã£o de email foi solicitada.');
       expect(confirmationEmail.text).toContain(emailConfirmationPageEndpoint);
       expect(confirmationEmail.html).toContain(emailConfirmationPageEndpoint);
 
@@ -269,8 +269,8 @@ describe('PATCH /api/v1/email-confirmation', () => {
 
       expect(secondTryResponseBody).toStrictEqual({
         name: 'NotFoundError',
-        message: 'O token de confirmação de email utilizado não foi encontrado no sistema ou expirou.',
-        action: 'Solicite uma nova alteração de email.',
+        message: 'O token de confirmaÃ§Ã£o de email utilizado nÃ£o foi encontrado no sistema ou expirou.',
+        action: 'Solicite uma nova alteraÃ§Ã£o de email.',
         status_code: 404,
         error_id: secondTryResponseBody.error_id,
         request_id: secondTryResponseBody.request_id,
@@ -353,7 +353,7 @@ describe('PATCH /api/v1/email-confirmation', () => {
 
       expect(responseBody).toStrictEqual({
         name: 'ValidationError',
-        message: 'O email informado já está sendo usado.',
+        message: 'O email informado jÃ¡ estÃ¡ sendo usado.',
         action: 'Ajuste os dados enviados e tente novamente.',
         status_code: 400,
         error_id: responseBody.error_id,
@@ -397,8 +397,8 @@ describe('PATCH /api/v1/email-confirmation', () => {
 
       expect(responseBody).toStrictEqual({
         name: 'NotFoundError',
-        message: 'O token de confirmação de email utilizado não foi encontrado no sistema ou expirou.',
-        action: 'Solicite uma nova alteração de email.',
+        message: 'O token de confirmaÃ§Ã£o de email utilizado nÃ£o foi encontrado no sistema ou expirou.',
+        action: 'Solicite uma nova alteraÃ§Ã£o de email.',
         status_code: 404,
         error_id: responseBody.error_id,
         request_id: responseBody.request_id,

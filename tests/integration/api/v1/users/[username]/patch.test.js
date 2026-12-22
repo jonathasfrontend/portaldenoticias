@@ -579,7 +579,7 @@ describe('PATCH /api/v1/users/[username]', () => {
         tokenObjectInDatabase.id,
       );
 
-      expect(confirmationEmail.sender).toBe('<contato@tabnews.com.br>');
+      expect(confirmationEmail.sender).toBe('<nao-responda@marco.local>');
       expect(confirmationEmail.recipients).toStrictEqual(['<different@email.com>']);
       expect(confirmationEmail.subject).toBe('Confirme seu novo email');
       expect(confirmationEmail.text).toContain(defaultUser.username);

@@ -79,7 +79,7 @@ describe('GET /api/v1/contents/[username]/[slug]', () => {
         title: 'Conteúdo publicamente disponível',
         body: 'Conteúdo relevante deveria estar disponível para todos.',
         status: 'published',
-        source_url: 'https://www.tabnews.com.br/',
+        source_url: 'https://www.marco.local/',
       });
 
       const response = await fetch(
@@ -101,7 +101,7 @@ describe('GET /api/v1/contents/[username]/[slug]', () => {
         tabcoins: 1,
         tabcoins_credit: 0,
         tabcoins_debit: 0,
-        source_url: 'https://www.tabnews.com.br/',
+        source_url: 'https://www.marco.local/',
         created_at: defaultUserContent.created_at.toISOString(),
         updated_at: defaultUserContent.updated_at.toISOString(),
         published_at: defaultUserContent.published_at.toISOString(),

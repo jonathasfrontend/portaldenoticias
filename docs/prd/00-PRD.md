@@ -1,6 +1,6 @@
 # PRD — Portal de Notícias Profissional
 
-> **Projeto:** fork de `filipedeschamps/tabnews.com.br` em `D:\portifolios\tabnews` > **Data:** 2026-12-05
+> **Projeto:** fork de `filipedeschamps/marco.local` em `D:\portifolios\marco` > **Data:** 2026-12-05
 > **Fonte:** `docs/relatorio-final-portal-noticias.md` (558 linhas) — análise do código e do produto
 > **Confiança:** alta nas constatações de código (`arquivo:linha`); média nos prazos (ordem de grandeza, `[Baixa]` no relatório)
 
@@ -18,7 +18,7 @@ Para virar um portal profissional faltam camadas inteiras: editorias, home curad
 
 **Dívida já instalada:** seis recursos de segurança/SEO estão quebrados ou desligados neste fork **hoje** — rate limit, Turnstile, CSP, busca, e-mail e `article:section` (relatório §5.3). Não é roadmap, é conserto (§6, Fase 0A). _Reconciliação:_ a **busca** (Google CSE apontando para o site errado) é consertada na **Fase 1** com busca própria; a **Fase 0A** cobre os outros cinco + **2FA** (§7 Fase 0A).
 
-**Recomendação:** não tentar empurrar essas mudanças para o projeto original — a filosofia dele contraria parte delas. Usar o MARCO como base (fork do TabNews, permitido pela MIT) e construir uma **camada editorial** por cima, preservando o que ele tem de melhor: API First, reputação e simplicidade (§9 do relatório).
+**Recomendação:** não tentar empurrar essas mudanças para o projeto original — a filosofia dele contraria parte delas. Usar o MARCO como base (fork do MARCO, permitido pela MIT) e construir uma **camada editorial** por cima, preservando o que ele tem de melhor: API First, reputação e simplicidade (§9 do relatório).
 
 ---
 

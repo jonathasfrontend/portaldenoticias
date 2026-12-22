@@ -158,7 +158,7 @@ CREATE INDEX contents_search_idx ON contents USING gin (search_tsv);
 ```
 
 - **Arquivos:** migration; `queries/searchQueries.js` (novo); `pages/api/v1/search/index.public.js` (GET `?q=&section=&page=`) — **substitui o Google CSE** (variáveis `NEXT_PUBLIC_SEARCH_ID`/`NEXT_PUBLIC_SEARCH_URL` em `.env:9-10`, `pages/interface/components/SearchBox/index.js:6`); `pages/busca/index.public.js`; `pages/interface/components/SearchResults/`.
-- **Critérios de aceite:** busca devolve resultado **local**, não do `tabnews.com.br`; `?q=juros&section=economia` filtra; termo com acento encontra variação sem acento (`pg_trgm`); resposta paginada e <300ms em 10k linhas.
+- **Critérios de aceite:** busca devolve resultado **local**, não do `marco.local`; `?q=juros&section=economia` filtra; termo com acento encontra variação sem acento (`pg_trgm`); resposta paginada e <300ms em 10k linhas.
 
 ---
 
@@ -194,4 +194,4 @@ Ordem: 1 → 2 → 3 (papel → workflow → capa; cada uma depende da anterior)
 | 8. Busca local com acento                                        | `pages/api/v1/search/index.public.js`, `pages/busca/index.public.js`                                                    | ✅     |
 | Global: notícia da redação não entra em "Relevantes" por TabCoin | `models/content.js` (gate type='news'), `queries/rankingQueries.js:intocado`                                            | ✅     |
 | Global: agendada publica sozinha no horário                      | `models/content.js:publishScheduled`, `pages/api/v1/jobs/publish-scheduled/index.public.js`                             | ✅     |
-| Global: busca devolve resultado local, não do `tabnews.com.br`   | `pages/api/v1/search/index.public.js` (consulta local tsvector/pg_trgm)                                                 | ✅     |
+| Global: busca devolve resultado local, não do `marco.local`      | `pages/api/v1/search/index.public.js` (consulta local tsvector/pg_trgm)                                                 | ✅     |

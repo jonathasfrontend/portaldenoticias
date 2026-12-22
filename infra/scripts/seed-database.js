@@ -61,7 +61,7 @@ async function seedDevelopmentUsers() {
   await insertRole('admin', 'admin');
 
   console.log('------------------------------');
-  console.log('> You can now Login to TabNews using the following credentials:');
+  console.log('> You can now Login to MARCO using the following credentials:');
   console.log('> "admin@admin.com" + "password"');
   console.log('> "user@user.com" + "password"');
   console.log('------------------------------');

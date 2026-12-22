@@ -1,4 +1,4 @@
-import { version as uuidVersion } from 'uuid';
+﻿import { version as uuidVersion } from 'uuid';
 
 import activation from 'models/activation.js';
 import password from 'models/password.js';
@@ -58,9 +58,9 @@ describe('Use case: Registration Flow (all successfully)', () => {
     tokenObjectInDatabase = await activation.findOneTokenByUserId(postUserResponseBody.id);
     const activationPageEndpoint = `${activation.getActivationPageEndpoint()}/${tokenObjectInDatabase.id}`;
 
-    expect(activationEmail.sender).toBe('<contato@tabnews.com.br>');
+    expect(activationEmail.sender).toBe('<nao-responda@marco.local>');
     expect(activationEmail.recipients).toStrictEqual(['<regularregistrationflow@gmail.com>']);
-    expect(activationEmail.subject).toBe('Ative seu cadastro no TabNews');
+    expect(activationEmail.subject).toBe('Ative seu cadastro no MARCO');
     expect(activationEmail.text).toContain(postUserResponseBody.username);
     expect(activationEmail.html).toContain(postUserResponseBody.username);
     expect(activationEmail.text).toContain(activationPageEndpoint);

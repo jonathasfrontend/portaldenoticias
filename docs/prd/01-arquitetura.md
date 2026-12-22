@@ -89,7 +89,7 @@ Navegador ──► Next.js 15.3.2 (React 18.3.1 + SWR)
 
 ### 3.1 Tabelas legadas (pré-fases)
 
-Base herdada do fork TabNews, sem mudança estrutural nas fases 0A–3:
+Base herdada do fork MARCO, sem mudança estrutural nas fases 0A–3:
 
 | Tabela                                                   | Migração de origem                                                                       | Nota                                                   |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -329,7 +329,7 @@ Observações: `STRIPE_API_BASE_URL` **não vai para produção** (ignorado em `
 | Teste           | `vitest` — `vitest.config.mjs`; 48 arquivos em `tests/`                                                                                                                                                                                                                                                              |
 | Lint            | `npm run lint` = eslint + prettier                                                                                                                                                                                                                                                                                   |
 | Commits         | convencionais (`feat:`, `fix:`, `docs:`), commitlint via Husky                                                                                                                                                                                                                                                       |
-| Git neste repo  | exige `git -c safe.directory=D:/portifolios/tabnews ...` (dubious ownership)                                                                                                                                                                                                                                         |
+| Git neste repo  | exige `git -c safe.directory=D:/portifolios/marco ...` (dubious ownership)                                                                                                                                                                                                                                           |
 | Env             | `.env` é **rastreado**; `.env.local` é gitignored. `APP_SECRET` vive no `.env.local`                                                                                                                                                                                                                                 |
 | Variáveis novas | sempre documentar em `.env.local`, nunca em `.env`                                                                                                                                                                                                                                                                   |
 | Banco           | `DATABASE_URL` (Neon) tem precedência **exceto em `NODE_ENV==='test'`** — `tests/orchestrator.js` roda `drop schema public cascade` e apagaria o Neon                                                                                                                                                                |
