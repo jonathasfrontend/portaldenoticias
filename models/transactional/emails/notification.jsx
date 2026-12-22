@@ -1,4 +1,4 @@
-﻿import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
+import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
 
 export const NotificationEmailText = ({ username, bodyReplyLine, contentLink }) => {
   const content = `${bodyReplyLine} Para ler a resposta, utilize o link abaixo:

@@ -1,4 +1,4 @@
-﻿import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
+import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
 
 export const RecoveryEmailText = ({ username, recoveryLink }) => {
   const content = `Uma recuperação de senha foi solicitada no MARCO. Caso você não tenha feito a solicitação, ignore esse email.

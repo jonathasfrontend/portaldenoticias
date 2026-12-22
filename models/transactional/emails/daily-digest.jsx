@@ -1,4 +1,4 @@
-﻿import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
+import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
 
 export const DailyDigestEmailText = ({ username, contents }) => {
   const items = contents.map((content) => `- ${content.title}: ${content.url}`).join('\n');

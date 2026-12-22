@@ -1,4 +1,4 @@
-﻿import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
+import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
 
 export const ActivationEmailText = ({ username, activationLink }) => {
   const content = `Clique no link abaixo para ativar seu cadastro no MARCO:

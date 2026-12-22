@@ -1,4 +1,4 @@
-﻿import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
+import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
 
 export const ConfirmationEmailText = ({ username, confirmationLink }) => {
   const content = `Uma confirmação de email foi solicitada no MARCO.

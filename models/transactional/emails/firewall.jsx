@@ -1,4 +1,4 @@
-﻿import { DefaultLayout, DefaultLayoutText, Text } from '../components';
+import { DefaultLayout, DefaultLayoutText, Text } from '../components';
 
 export const FirewallEmailText = ({ username, sideEffectLine, eventId }) => {
   const content = `${sideEffectLine} Caso acredite que isso seja um erro, responda este e-mail para que possamos avaliar a situação.
