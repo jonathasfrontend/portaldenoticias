@@ -1,7 +1,7 @@
-# Relatório Final — TabNews como base para portal de notícias profissional
+# Relatório Final — MARCO como base para portal de notícias profissional
 
 > **Data:** 2026-12-04
-> **Escopo:** fork local em `D:\portifolios\tabnews`. Nenhuma alteração de código foi feita.
+> **Escopo:** fork local em `D:\portifolios\marco`. Nenhuma alteração de código foi feita.
 > **Método:** fusão de duas análises complementares — ver §0.
 > **Confiança:** alta nas constatações de código (derivadas de leitura de arquivo, com `caminho:linha`); alta no diagnóstico de interface; média nos prazos (ordem de grandeza, não estimativa com backlog conhecido); média na comparação com os portais (conhecimento geral, não auditoria feita hoje).
 
@@ -14,7 +14,7 @@ Este relatório une duas análises independentes:
 | Fonte                                       | Origem                                                                            | Força                                                                                 | Limite                                                                                  |
 | ------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | **A — `docs/relatorio-portal-noticias.md`** | leitura integral do repositório (25 migrations, 13 tabelas, 48 arquivos de teste) | precisão de código: schema exato, algoritmos, defeitos instalados com `arquivo:linha` | não olhou o site em produção nem o FAQ/manifesto                                        |
-| **B — `docs/Relatório TabNews.md`**         | site, FAQ, manifesto, página `/status`, README e estrutura no GitHub              | contexto de produto, filosofia, comparação de mercado, roadmap em fases               | GitHub bloqueou leitura automatizada de `models/`, `pages/` etc. → arquitetura inferida |
+| **B — `docs/Relatório MARCO.md`**           | site, FAQ, manifesto, página `/status`, README e estrutura no GitHub              | contexto de produto, filosofia, comparação de mercado, roadmap em fases               | GitHub bloqueou leitura automatizada de `models/`, `pages/` etc. → arquitetura inferida |
 
 A fusão preserva **todos** os tópicos e descrições das duas fontes. Onde houve conflito, o código venceu — ver §0.1.
 
@@ -39,12 +39,12 @@ Correções que **confirmaram** a fonte B: Vitest 3.1.3 (`vitest.config.mjs`), D
 
 ## 1. Resumo executivo
 
-- O TabNews **não é um portal de notícias no sentido jornalístico**: é uma comunidade (um fórum moderno) para quem trabalha com tecnologia, em que os próprios usuários publicam, comentam e avaliam. \[Alta\]
+- O MARCO **não é um portal de notícias no sentido jornalístico**: é uma comunidade (um fórum moderno) para quem trabalha com tecnologia, em que os próprios usuários publicam, comentam e avaliam. \[Alta\]
 - Os diferenciais são o sistema de reputação (TabCoins), o desenho **API First** e a regra de não vender anúncios por dinheiro externo; o único espaço de anúncio hoje são as "publicações patrocinadas", pagas com uma moeda interna (TabCash). \[Alta\]
 - Tecnicamente é uma aplicação **Next.js 15.3.2 + React 18.3.1 + PostgreSQL 18**, licença MIT, com testes automatizados (Vitest) e boa disciplina de engenharia. \[Alta\]
 - Para virar um portal profissional faltam camadas inteiras: editorias, home curada por editores, autoria e equipe, multimídia, plantão/ao vivo, newsletter e push, política de correções, SEO jornalístico (Google News/Discover) e modelo de receita. \[Alta no diagnóstico da interface; Alta no do código\]
 - **Dívida já instalada:** seis recursos de segurança/SEO estão quebrados ou desligados neste fork hoje — rate limit, Turnstile, CSP, busca, e-mail e `article:section`. Não é roadmap, é conserto. \[Alta — §5.3\]
-- **Recomendação:** não tentar empurrar essas mudanças para o projeto original, porque a filosofia dele contraria parte delas. Use o TabNews como base (fork permitido pela MIT) e construa uma **camada editorial** por cima, preservando o que ele tem de melhor: API First, reputação e simplicidade (§9).
+- **Recomendação:** não tentar empurrar essas mudanças para o projeto original, porque a filosofia dele contraria parte delas. Use o MARCO como base (fork permitido pela MIT) e construa uma **camada editorial** por cima, preservando o que ele tem de melhor: API First, reputação e simplicidade (§9).
 
 ---
 
@@ -63,11 +63,11 @@ Correções que **confirmaram** a fonte B: Vitest 3.1.3 (`vitest.config.mjs`), D
 
 ---
 
-## 3. Como o TabNews funciona
+## 3. Como o MARCO funciona
 
 ### 3.1 Conceito
 
-O TabNews nasceu para ter "conteúdos de valor concreto" para profissionais de tecnologia. A proposta se opõe ao modelo das redes sociais: em vez de curtidas ilimitadas, há uma moeda escassa; em vez de comentários rasos, comentários com o mesmo espaço e a mesma importância da publicação. Segundo o manifesto, a ideia é voltar ao espírito dos fóruns antigos. \[Alta\]
+O MARCO nasceu para ter "conteúdos de valor concreto" para profissionais de tecnologia. A proposta se opõe ao modelo das redes sociais: em vez de curtidas ilimitadas, há uma moeda escassa; em vez de comentários rasos, comentários com o mesmo espaço e a mesma importância da publicação. Segundo o manifesto, a ideia é voltar ao espírito dos fóruns antigos. \[Alta\]
 
 ### 3.2 Experiência de uso
 
@@ -264,14 +264,14 @@ Nenhuma coluna ou tabela para: **categoria/editoria, tag, imagem de capa, mídia
 
 Estes **não são roadmap** — estão quebrados ou desligados **agora**. Ordem de custo crescente.
 
-| #   | Problema                                                                                       | Impacto                                                          | Evidência                                      | Custo                                  |
-| --- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------- |
-| 1   | **Rate limit desligado** — faltam `UPSTASH_REDIS_REST_URL` / `_TOKEN`                          | endpoints de escrita sem limite; abuso trivial                   | `infra/rate-limit.js:17`                       | ~1h (plano grátis Upstash)             |
-| 2   | **Turnstile em modo teste** — chave `3x00000000000000000000FF` é a _always-pass_ da Cloudflare | captcha não valida nada                                          | `.env:7`                                       | ~1h                                    |
-| 3   | **CSP incompleta** — só `upgrade-insecure-requests`                                            | XSS sem mitigação de header                                      | `next.config.js:67` (TODO), `Head/index.js:55` | ~1 dia                                 |
-| 4   | **Busca aponta para o site errado** — CSE herdado do TabNews original                          | busca devolve conteúdo de `tabnews.com.br`, não da sua instância | `.env:5`, `SearchBox/index.js:6`               | ~1 dia (ou substituir na Fase 1)       |
-| 5   | **E-mail em `localhost:1025`**                                                                 | ativação de conta e recuperação de senha falham sem container    | `.env:15-16`                                   | ~15 min                                |
-| 6   | **`article:section` hardcoded `"tecnologia"`**                                                 | todo conteúdo se declara na editoria errada para o Google        | `Head/index.js:105`                            | ~15 min (depende de §Fase 0 editorias) |
+| #   | Problema                                                                                       | Impacto                                                       | Evidência                                      | Custo                                  |
+| --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------- |
+| 1   | **Rate limit desligado** — faltam `UPSTASH_REDIS_REST_URL` / `_TOKEN`                          | endpoints de escrita sem limite; abuso trivial                | `infra/rate-limit.js:17`                       | ~1h (plano grátis Upstash)             |
+| 2   | **Turnstile em modo teste** — chave `3x00000000000000000000FF` é a _always-pass_ da Cloudflare | captcha não valida nada                                       | `.env:7`                                       | ~1h                                    |
+| 3   | **CSP incompleta** — só `upgrade-insecure-requests`                                            | XSS sem mitigação de header                                   | `next.config.js:67` (TODO), `Head/index.js:55` | ~1 dia                                 |
+| 4   | **Busca aponta para o site errado** — CSE herdado do MARCO original                            | busca devolve conteúdo de `marco.local`, não da sua instância | `.env:5`, `SearchBox/index.js:6`               | ~1 dia (ou substituir na Fase 1)       |
+| 5   | **E-mail em `localhost:1025`**                                                                 | ativação de conta e recuperação de senha falham sem container | `.env:15-16`                                   | ~15 min                                |
+| 6   | **`article:section` hardcoded `"tecnologia"`**                                                 | todo conteúdo se declara na editoria errada para o Google     | `Head/index.js:105`                            | ~15 min (depende de §Fase 0 editorias) |
 
 ---
 
@@ -279,7 +279,7 @@ Estes **não são roadmap** — estão quebrados ou desligados **agora**. Ordem 
 
 _Coluna "portais" baseada em conhecimento geral sobre G1, UOL, Folha, CNN Brasil e BBC News Brasil; audite cada site antes de decidir. \[Média\]_
 
-| Recurso                       | TabNews hoje                                           | Portais profissionais (padrão do mercado)                                                   |
+| Recurso                       | MARCO hoje                                             | Portais profissionais (padrão do mercado)                                                   |
 | ----------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | Editorias/seções              | Não há                                                 | Menu por editoria, páginas de editoria, subeditorias, tags                                  |
 | Home                          | Algoritmo + votos                                      | Curada por editores: manchete, destaques, blocos por editoria                               |
@@ -297,23 +297,23 @@ _Coluna "portais" baseada em conhecimento geral sobre G1, UOL, Folha, CNN Brasil
 
 ### 6.1 Diferença estrutural, não cosmética
 
-| Capacidade                 | Portal | TabNews | Evidência                                      |
-| -------------------------- | ------ | ------- | ---------------------------------------------- |
-| Seções/editorias           | ✅     | ❌      | sem tabela, sem coluna                         |
-| Tags                       | ✅     | ❌      | idem                                           |
-| Upload de mídia            | ✅     | ❌      | 0 rotas multipart                              |
-| Vídeo / ao vivo / liveblog | ✅     | ❌      | —                                              |
-| Workflow editorial         | ✅     | ⚠️      | só `draft`/`published`                         |
-| Versionamento / errata     | ✅     | ❌      | só `updated_at`                                |
-| Relacionados / mais lidos  | ✅     | ❌      | `rankingQueries` existe, não é usado para isso |
-| Busca própria              | ✅     | ❌      | CSE externo                                    |
-| Sitemap XML                | ✅     | ❌      | só `robots.txt`                                |
-| Newsletter                 | ✅     | ❌      | slug reservado apenas                          |
-| Paywall                    | ✅     | ❌      | —                                              |
-| Push / notificação in-app  | ✅     | ❌      | só e-mail                                      |
-| Multi-idioma               | ✅     | ❌      | pt-BR hardcoded                                |
-| PWA / offline              | ✅     | ⚠️      | manifest sem SW                                |
-| 2FA                        | ✅     | ❌      | —                                              |
+| Capacidade                 | Portal | MARCO | Evidência                                      |
+| -------------------------- | ------ | ----- | ---------------------------------------------- |
+| Seções/editorias           | ✅     | ❌    | sem tabela, sem coluna                         |
+| Tags                       | ✅     | ❌    | idem                                           |
+| Upload de mídia            | ✅     | ❌    | 0 rotas multipart                              |
+| Vídeo / ao vivo / liveblog | ✅     | ❌    | —                                              |
+| Workflow editorial         | ✅     | ⚠️    | só `draft`/`published`                         |
+| Versionamento / errata     | ✅     | ❌    | só `updated_at`                                |
+| Relacionados / mais lidos  | ✅     | ❌    | `rankingQueries` existe, não é usado para isso |
+| Busca própria              | ✅     | ❌    | CSE externo                                    |
+| Sitemap XML                | ✅     | ❌    | só `robots.txt`                                |
+| Newsletter                 | ✅     | ❌    | slug reservado apenas                          |
+| Paywall                    | ✅     | ❌    | —                                              |
+| Push / notificação in-app  | ✅     | ❌    | só e-mail                                      |
+| Multi-idioma               | ✅     | ❌    | pt-BR hardcoded                                |
+| PWA / offline              | ✅     | ⚠️    | manifest sem SW                                |
+| 2FA                        | ✅     | ❌    | —                                              |
 
 ---
 
@@ -391,7 +391,7 @@ Dívida (Fase 0A) → SEO + editorias (0B) → workflow + mídia (1) → audiên
 
 `contents` já tem 15 colunas e teve 3 CHECKs alterados. Cada coluna nova em cima de workflow mal definido vira migration de refactor. Definir `section_id` + estados primeiro estabiliza o schema; mídia depois.
 
-### 7.3 O que NÃO copiar do TabNews para o portal
+### 7.3 O que NÃO copiar do MARCO para o portal
 
 O ranking por TabCoins é ótimo para comunidade e **péssimo para manchete**. Um portal precisa de pauta fixa (editor decide a capa) **e** de relevância algorítmica (abaixo).
 
@@ -428,8 +428,8 @@ O enum `content_types_enum` (`content|pitch|ad`) e o sistema TabCoins assumem qu
 ## 9. Decisão estratégica: três caminhos
 
 1. **Contribuir no projeto original.** Barato, mas o projeto tem uma filosofia clara (sem anúncios de fora, comunidade como curadora) e exige debate prévio em issues. Funcionalidades como home editorial, paywall e anúncios provavelmente seriam recusadas. \[Média\]
-2. **Fork + camada editorial (recomendado).** Reaproveita autenticação, conteúdo, reputação, API, testes e e-mail; a licença MIT permite. Você cria o modelo editorial (seções, papéis, home builder) e decide sobre comunidade (manter TabCoins só para comentários de leitores, por exemplo). **Marca e conteúdo dos usuários do TabNews não vêm junto com o código.**
-3. **Projeto novo, inspirado no TabNews.** Maior liberdade e maior custo. Só vale se o escopo (por exemplo, jornalismo regional) divergir muito do modelo de conteúdo atual.
+2. **Fork + camada editorial (recomendado).** Reaproveita autenticação, conteúdo, reputação, API, testes e e-mail; a licença MIT permite. Você cria o modelo editorial (seções, papéis, home builder) e decide sobre comunidade (manter TabCoins só para comentários de leitores, por exemplo). **Marca e conteúdo dos usuários do MARCO não vêm junto com o código.**
+3. **Projeto novo, inspirado no MARCO.** Maior liberdade e maior custo. Só vale se o escopo (por exemplo, jornalismo regional) divergir muito do modelo de conteúdo atual.
 
 **Minha recomendação: caminho 2, em modo "híbrido":** núcleo editorial (matérias assinadas, editorias, home curada) + área comunitária (comentários e colunas de leitores com reputação). Mantenha o **API First** para ter app, widgets e parceiros desde cedo.
 
@@ -496,7 +496,7 @@ O enum `content_types_enum` (`content|pitch|ad`) e o sistema TabCoins assumem qu
 | Bloqueio por prestígio negativo      | `models/content.js:542-548`                                             |
 | Piso de esforço do body              | `models/content.js:556`                                                 |
 | Busca = Google CSE                   | `pages/interface/components/SearchBox/index.js:6`                       |
-| CSE herdado do TabNews               | `.env:5`                                                                |
+| CSE herdado do MARCO                 | `.env:5`                                                                |
 | Rate limit exige Upstash             | `infra/rate-limit.js:17`                                                |
 | Turnstile em modo teste              | `.env:7`                                                                |
 | CSP pendente                         | `next.config.js:67`                                                     |
@@ -521,16 +521,16 @@ O enum `content_types_enum` (`content|pitch|ad`) e o sistema TabCoins assumem qu
 
 **Código (fonte A):**
 
-- `D:\portifolios\tabnews` — leitura integral de `models/`, `queries/`, `pages/`, `infra/`, `tests/`
+- `D:\portifolios\marco` — leitura integral de `models/`, `queries/`, `pages/`, `infra/`, `tests/`
 
 **Web (fonte B):**
 
-- https://www.tabnews.com.br/ (home)
-- https://www.tabnews.com.br/filipedeschamps/tentando-construir-um-pedaco-de-internet-mais-massa (manifesto)
-- https://www.tabnews.com.br/faq
-- https://www.tabnews.com.br/status
-- https://github.com/filipedeschamps/tabnews.com.br (README e estrutura)
-- https://github.com/filipedeschamps/tabnews.com.br/blob/main/package.json
+- https://marco.local/ (home)
+- https://marco.local/filipedeschamps/tentando-construir-um-pedaco-de-internet-mais-massa (manifesto)
+- https://marco.local/faq
+- https://marco.local/status
+- https://github.com/filipedeschamps/marco.local (README e estrutura)
+- https://github.com/filipedeschamps/marco.local/blob/main/package.json
 
 ---
 

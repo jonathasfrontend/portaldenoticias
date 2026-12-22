@@ -63,7 +63,7 @@ O que falha:
 | `FollowButton`       | erro vira “não segue”; 2 chamadas por página (autor + editoria)                             | MÉDIA/BAIXA         | BUG-026         |
 | `SearchResults`      | paginação perde `section`                                                                   | MÉDIA               | BUG-025         |
 | `Markdown`           | componentes chamados como função                                                            | BAIXA               | BUG-041         |
-| `TabNewsUI`          | `LiveBlogFeed`/`NewsletterForm` exportados, nunca montados                                  | BAIXA               | BUG-042         |
+| `MARCOUI`            | `LiveBlogFeed`/`NewsletterForm` exportados, nunca montados                                  | BAIXA               | BUG-042         |
 
 ---
 
@@ -120,7 +120,7 @@ O teste axe não exercita o painel montado (onde está o crash) nem o fluxo de p
 - Painel em inglês para status/kind (`BUG-033`); mensagem “movido para \"in_review\"” (`EditorialPanel:60`).
 - Política de correções promete funcionalidade inexistente (`BUG-024`) — risco de confiança com o leitor.
 - Sem feedback de simulação na página `/assinatura` (provider `dev` ativa acesso pago).
-- Placeholder aleatório do título e aviso de post curto herdados do TabNews comunitário: coerentes, sem conflito.
+- Placeholder aleatório do título e aviso de post curto herdados do MARCO comunitário: coerentes, sem conflito.
 
 ---
 

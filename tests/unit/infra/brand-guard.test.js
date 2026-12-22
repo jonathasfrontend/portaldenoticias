@@ -1,28 +1,18 @@
-﻿import fs from 'node:fs';
+import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const allow = [
-  'LICENSE',
-  'docs/prd/PLAN.md',
-  'package-lock.json',
-  'docs/superpowers/',
-  '.git/',
-  '.superpowers/',
-  '.playwright-mcp/',
-  'memory/',
-  'docs/audit/',
-  'docs/relatorio-final-portal-noticias.md',
-];
+const allow = ['LICENSE', 'docs/prd/PLAN.md', 'package-lock.json', 'docs/superpowers/', '.git/'];
 
 function walk(dir) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    const rel = full.replace(root + path.sep, '').replaceAll('\\', '/');
+    const rel = path.relative(root, full).replaceAll('\\', '/');
     if (allow.some((a) => rel.startsWith(a) || rel === a)) continue;
     if (entry.isDirectory()) {
-      if (['node_modules', '.next', '.git', '.swc'].includes(entry.name)) continue;
+      if (['node_modules', '.next', '.git', '.swc', '.superpowers', 'memory', '.playwright-mcp'].includes(entry.name))
+        continue;
       out.push(...walk(full));
     } else if (/\.(js|jsx|mjs|ts|tsx|json|md|yml|yaml|svg|html)$/.test(entry.name)) {
       out.push(rel);

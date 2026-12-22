@@ -1,7 +1,7 @@
 # Auditoria do Portal de Notícias — Relatório Geral
 
 **Data:** 11/12/2026
-**Repositório:** `D:\portifolios\tabnews`
+**Repositório:** `D:\portifolios\marco`
 **Branch auditada:** `fase-2` (9 commits locais, nada enviado ao remoto)
 **Escopo:** confronto entre `docs/prd/*` e o código real, investigação dos dois bugs reportados (imagem de capa e notificações), auditoria de UX, arquitetura, segurança, performance e testes.
 **Regra da auditoria:** nenhuma correção foi implementada; nenhum arquivo de código, migration, dependência ou configuração foi alterado. Apenas os 10 relatórios deste diretório foram criados.
@@ -30,7 +30,7 @@ Cada achado tem ID estável, severidade e evidência `arquivo:linha`. Hipóteses
 
 ## 2. Veredito executivo
 
-O projeto tem **backend amplo e razoavelmente testado**, mas a camada de produto está **desconectada do backend editorial**. A maior parte dos itens marcados como ✅ nos documentos de fase foi implementada **no servidor**; a interface que daria acesso a eles não existe ou está quebrada. O portal, hoje, funciona como um TabNews comunitário com tabelas e rotas editoriais “adormecidas”, não como o portal de notícias descrito no PRD.
+O projeto tem **backend amplo e razoavelmente testado**, mas a camada de produto está **desconectada do backend editorial**. A maior parte dos itens marcados como ✅ nos documentos de fase foi implementada **no servidor**; a interface que daria acesso a eles não existe ou está quebrada. O portal, hoje, funciona como um MARCO comunitário com tabelas e rotas editoriais “adormecidas”, não como o portal de notícias descrito no PRD.
 
 Três problemas explicam a maior parte da percepção de “não funciona”:
 

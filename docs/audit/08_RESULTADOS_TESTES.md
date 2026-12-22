@@ -36,7 +36,7 @@ Comandos seguros para reproduzir depois, com container local ativo e `DATABASE_U
 
 ```powershell
 # explicitamente local, evitando o .env de produção
-$env:DATABASE_URL='postgres://<local>/tabnews_dev'
+$env:DATABASE_URL='postgres://<local>/marco_dev'
 npm run test
 ```
 

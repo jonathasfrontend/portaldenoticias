@@ -248,7 +248,7 @@ Este catálogo é a fonte canônica de IDs. Documentos de UX, arquitetura, segur
 
 ### BUG-042 — Componentes mortos mantêm API viva sem uso
 
-- **Evidência:** `NewsletterForm/index.js:6`; `LiveBlogFeed/index.js:7`; exports em `TabNewsUI/index.js:70-71`
+- **Evidência:** `NewsletterForm/index.js:6`; `LiveBlogFeed/index.js:7`; exports em `MARCOUI/index.js:70-71`
 - **Impacto:** features sem entrada de UI; APIs (`/subscriptions`, live) não exercitadas pelo produto.
 
 ### BUG-043 — `HeroCard` usa alt vazio quando falta `hero_image_alt`

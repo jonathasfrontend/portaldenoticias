@@ -216,7 +216,7 @@ Cadeia verificada de ponta a ponta:
 
 - Tabela, model e API GET/POST: `infra/migrations/1766000000004_create-live-posts.js`; `models/live-post.js:4-58`; `pages/api/v1/contents/[username]/[slug]/live/index.public.js:16-103`.
 - POST exige `review:content`, mas busca o conteúdo apenas por owner+slug, **sem checar status nem vínculo do revisor** (`live/index.public.js:84-89`).
-- **O componente público `LiveBlogFeed` existe e não é montado em nenhuma página** (`pages/interface/components/LiveBlogFeed/index.js:7`; export em `TabNewsUI/index.js:70`); não há editor de posts ao vivo.
+- **O componente público `LiveBlogFeed` existe e não é montado em nenhuma página** (`pages/interface/components/LiveBlogFeed/index.js:7`; export em `MARCOUI/index.js:70`); não há editor de posts ao vivo.
 
 ### Item 6 — Newsletter diária
 
@@ -224,7 +224,7 @@ Cadeia verificada de ponta a ponta:
 
 - Tabela, opt-in/confirm/descadastro: `infra/migrations/1766000000005_create-subscriptions.js`; `models/subscription.js:9-135`; páginas `/newsletter/confirmar` e `/newsletter/descadastrar`; API `subscriptions/index.public.js`.
 - Job diário no worker: `jobs/index.js:22-30`; rota de fallback `pages/api/v1/jobs/newsletter-daily/index.public.js`.
-- **O formulário `NewsletterForm` não é montado em lugar nenhum** (`NewsletterForm/index.js:6`; export em `TabNewsUI/index.js:71`).
+- **O formulário `NewsletterForm` não é montado em lugar nenhum** (`NewsletterForm/index.js:6`; export em `MARCOUI/index.js:71`).
 - `frequency` é persistido mas ignorado no envio (`subscription.js:116-135,158-177`); remetente hardcoded (`:166`); token de confirmação não rotaciona (`:50-99`); erros por destinatário são descartados (`:158-176`).
 
 ### Item 7 — Web push

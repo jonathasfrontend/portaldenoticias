@@ -36,7 +36,7 @@
 ### Causas remanescentes medidas (mobile, gate Bloco 3)
 
 - **TBT:** 749 ms (home) / 950 ms (matéria); `mainthread-work-breakdown` 2,1–2,5 s e `bootup-time`
-  1,3–1,4 s. Causa dominante: execução do bundle compartilhado `_app` (barrel `@/TabNewsUI` +
+  1,3–1,4 s. Causa dominante: execução do bundle compartilhado `_app` (barrel `@/MARCOUI` +
   React/Primer) no hidratar.
 - **JS não usado:** 216 KiB (home) / 191 KiB (matéria), quase todo no chunk
   `_app-8d7bc7a699927fe0.js` (barrel). Estável vs. Bloco 2 (213/191 KiB no
@@ -46,7 +46,7 @@
 - Cortes vigentes (aplicados no Bloco 2): Turnstile lazy (sem script da Cloudflare no load), banner no SSR,
   `react-confetti` fora do chunk compartilhado, `recharts`/`vis-network` async por rota.
 - Próximos culpados candidatos (insumo para triage, fora do escopo do P3): code-split do barrel
-  `@/TabNewsUI` (import direto por componente) e redução do custo de hidratação do Editor/Markdown.
+  `@/MARCOUI` (import direto por componente) e redução do custo de hidratação do Editor/Markdown.
 
 ## Pós-P3 — Bloco 2 (medição intermediária, referência)
 
