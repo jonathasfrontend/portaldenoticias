@@ -1,6 +1,6 @@
 import { ForbiddenError, NotFoundError } from 'errors';
 import database from 'infra/database.js';
-import email from 'infra/email.js';
+import email, { getDefaultFrom } from 'infra/email.js';
 import webserver from 'infra/webserver.js';
 import authorization from 'models/authorization.js';
 import { ActivationEmail } from 'models/transactional';
@@ -31,7 +31,7 @@ async function sendEmailToUser(user, tokenId) {
   });
 
   await email.triggerSend({
-    from: 'Marco <nao-responda@marco.local>',
+    from: getDefaultFrom(),
     to: user.email,
     subject: 'Ative seu cadastro no MARCO',
     html,

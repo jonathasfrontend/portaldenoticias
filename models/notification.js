@@ -1,6 +1,6 @@
 import { truncate } from '@tabnews/helpers';
 
-import email from 'infra/email.js';
+import email, { getDefaultFrom } from 'infra/email.js';
 import webserver from 'infra/webserver.js';
 import authorization from 'models/authorization.js';
 import content from 'models/content.js';
@@ -54,7 +54,7 @@ async function sendReplyEmailToParentUser(createdContent) {
 
     await email.triggerSend({
       to: parentContentUser.email,
-      from: 'Marco <nao-responda@marco.local>',
+      from: getDefaultFrom(),
       subject: subject,
       html,
       text,
@@ -91,7 +91,7 @@ async function sendUserDisabled({ eventId, user }) {
 
   await email.triggerSend({
     to: user.email,
-    from: 'Marco <nao-responda@marco.local>',
+    from: getDefaultFrom(),
     subject: 'Sua conta foi desativada',
     html,
     text,
@@ -113,7 +113,7 @@ async function sendContentDeletedToUser({ contents, eventId, userId }) {
 
   await email.triggerSend({
     to: userToNotify.email,
-    from: 'Marco <nao-responda@marco.local>',
+    from: getDefaultFrom(),
     subject: subject,
     html,
     text,

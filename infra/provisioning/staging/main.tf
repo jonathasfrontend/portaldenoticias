@@ -7,7 +7,7 @@ terraform {
   }
 
   backend "s3" {
-    profile    = "tabnews"
+    profile    = "marco"
     region     = "us-east-1"
     key        = "terraform.tfstate"
     encrypt    = true
@@ -17,7 +17,7 @@ terraform {
 
 provider "aws" {
   region  = "us-east-1"
-  profile = "tabnews"
+  profile = "marco"
 }
 
 module "state" {

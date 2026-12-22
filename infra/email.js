@@ -126,4 +126,5 @@ export function getDefaultFrom() {
 export default Object.freeze({
   send,
   triggerSend,
+  getDefaultFrom,
 });

@@ -1,6 +1,6 @@
 import { NotFoundError } from 'errors';
 import database from 'infra/database.js';
-import email from 'infra/email.js';
+import email, { getDefaultFrom } from 'infra/email.js';
 import webserver from 'infra/webserver.js';
 import { ConfirmationEmail } from 'models/transactional';
 import user from 'models/user.js';
@@ -38,7 +38,7 @@ async function sendEmailToUser(user, newEmail, tokenId) {
   });
 
   await email.triggerSend({
-    from: 'Marco <nao-responda@marco.local>',
+    from: getDefaultFrom(),
     to: newEmail,
     subject: 'Confirme seu novo email',
     html,
