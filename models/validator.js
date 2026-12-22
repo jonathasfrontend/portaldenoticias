@@ -1584,6 +1584,7 @@ const reservedUsernames = [
   'support',
   'swr',
   'sysadmin',
+  'tabnew',
   'marco',
   'tag',
   'tags',

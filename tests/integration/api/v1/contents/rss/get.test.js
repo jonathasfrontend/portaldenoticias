@@ -32,7 +32,7 @@ describe('GET /recentes/rss', () => {
     <channel>
         <title>MARCO</title>
         <link>${orchestrator.webserverUrl}/recentes/rss</link>
-        <description>Conte?dos com valor concreto para quem trabalha com tecnologia no MARCO.</description>
+        <description>Conteúdos com valor concreto para quem trabalha com tecnologia no MARCO.</description>
         <lastBuildDate>${lastBuildDateFromResponseBody}</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
@@ -75,7 +75,7 @@ describe('GET /recentes/rss', () => {
     <channel>
         <title>MARCO</title>
         <link>${orchestrator.webserverUrl}/recentes/rss</link>
-        <description>Conte?dos com valor concreto para quem trabalha com tecnologia no MARCO.</description>
+        <description>Conteúdos com valor concreto para quem trabalha com tecnologia no MARCO.</description>
         <lastBuildDate>${lastBuildDateFromResponseBody}</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
@@ -127,7 +127,7 @@ describe('GET /recentes/rss', () => {
     <channel>
         <title>MARCO</title>
         <link>${orchestrator.webserverUrl}/recentes/rss</link>
-        <description>Conte?dos com valor concreto para quem trabalha com tecnologia no MARCO.</description>
+        <description>Conteúdos com valor concreto para quem trabalha com tecnologia no MARCO.</description>
         <lastBuildDate>${new Date(secondRootContent.updated_at).toUTCString()}</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>

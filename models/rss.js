@@ -14,7 +14,7 @@ function generateRss2(contentList) {
 
   const feed = new Feed({
     title: 'MARCO',
-    description: 'Conte?dos com valor concreto para quem trabalha com tecnologia no MARCO.',
+    description: 'Conteúdos com valor concreto para quem trabalha com tecnologia no MARCO.',
     id: feedURL,
     link: feedURL,
     image: `${webserverHost}/favicon-mobile.png`,

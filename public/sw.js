@@ -1,4 +1,4 @@
-// Service worker �nico do Marco (Fase 3, Item 6).
+// Service worker único do Marco (Fase 3, Item 6).
 // Acumula duas responsabilidades sobre o MESMO escopo `/`:
 //   1. Web push (Fase 1): `push` + `notificationclick`.
 //   2. PWA offline: shell `/offline`, navegação network-first com fallback
@@ -144,13 +144,13 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'Marco', body: 'Nova notifica��o publicada', icon: '/favicon.ico' };
+  let data = { title: 'Marco', body: 'Nova notificação publicada', icon: '/favicon.ico' };
 
   if (event.data) {
     try {
       data = event.data.json();
     } catch {
-      data = { title: 'Marco', body: event.data.text() || 'Nova atualiza��o', icon: '/favicon.ico' };
+      data = { title: 'Marco', body: event.data.text() || 'Nova atualização', icon: '/favicon.ico' };
     }
   }
 
