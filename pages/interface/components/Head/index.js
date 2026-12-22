@@ -2,18 +2,15 @@ import NextHead from 'next/head';
 import { useRouter } from 'next/router';
 
 import webserver from 'infra/webserver.js';
-import { useMediaQuery } from 'pages/interface';
 
 const webserverHost = webserver.host;
+const buildId = process.env.NEXT_PUBLIC_BUILD_ID || '1';
 
 export function DefaultHead() {
   const router = useRouter();
 
-  const systemTheme = useMediaQuery('(prefers-color-scheme: dark)');
-  const favicon = systemTheme ? '/favicon-dark.png' : '/favicon-light.png';
-
   const defaultMetadata = {
-    title: 'TabNews: Conteúdos para quem trabalha com Programação e Tecnologia',
+    title: 'MARCO',
     image: `${webserverHost}/default-image-share.png`,
     description: 'Conteúdos com valor concreto para quem trabalha com tecnologia.',
     url: `${webserverHost}${router.asPath}`,
@@ -30,10 +27,10 @@ export function DefaultHead() {
       <meta name="robots" content="index follow" key="robots" />
 
       {(router.asPath === '/' || router.asPath === '/recentes/pagina/1') && (
-        <link rel="alternate" type="application/rss+xml" title="TabNews: Recentes" href="/recentes/rss" />
+        <link rel="alternate" type="application/rss+xml" title="MARCO" href="/recentes/rss" />
       )}
 
-      <meta property="og:site_name" content="TabNews" />
+      <meta property="og:site_name" content="MARCO" />
       <meta property="og:type" content={type} key="og:type" />
       <meta property="og:url" content={url} key="og:url" />
       <meta property="og:title" content={title} key="og:title" />
@@ -48,12 +45,12 @@ export function DefaultHead() {
 
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <meta name="theme-color" content="#000000" />
-      <link rel="icon" href={favicon} type="image/png" />
-      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      <link rel="icon" href={webserverHost + '/favicon.png?v=' + buildId} type="image/png" />
+      <link rel="apple-touch-icon" href={webserverHost + '/favicon-mobile.png?v=' + buildId} />
       <link rel="manifest" href="/manifest.json" />
       <meta name="mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
-      <meta name="apple-mobile-web-app-title" content="TabNews" />
+      <meta name="apple-mobile-web-app-title" content="MARCO" />
     </NextHead>
   );
 }
@@ -111,20 +108,23 @@ export default function Head({ metadata, children }) {
             : {}),
           publisher: {
             '@type': 'Organization',
-            name: 'TabNews',
+            name: 'MARCO',
             logo: {
               '@type': 'ImageObject',
-              url: `${webserverHost}/favicon-light.png`,
+              url: `${webserverHost}/favicon.png`,
             },
           },
         }
       : null;
 
+  const defaultTitle = 'MARCO';
+  const titleSuffix = title && title.endsWith(defaultTitle) ? '' : ' · MARCO';
+
   return (
     <NextHead>
       {title && (
         <>
-          <title>{`${title} · TabNews`}</title>
+          <title>{`${title}${titleSuffix}`}</title>
           <meta name="title" content={title} key="title" />
           <meta property="og:title" content={title} key="og:title" />
           <meta property="twitter:title" content={title} key="twitter:title" />

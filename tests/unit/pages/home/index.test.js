@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+﻿// @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
 
 import Home from 'pages/index.public.js';
@@ -42,7 +42,7 @@ function buildContent(overrides = {}) {
     id: 'c1',
     owner_username: 'autor',
     slug: 'materia',
-    title: 'Matéria de teste',
+    title: 'MatÃ©ria de teste',
     tabcoins: 1,
     tabcoins_credit: 1,
     tabcoins_debit: 0,
@@ -62,7 +62,7 @@ describe('Home', () => {
     expect(capturedMetadata.title).toBeTruthy();
     expect(capturedMetadata.description).toBeTruthy();
     expect(capturedMetadata.canonical).toBe('/');
-    expect(capturedMetadata.image_alt).toBe('TabNews');
+    expect(capturedMetadata.image_alt).toBe('MARCO');
   });
 
   it('renderiza hero, destaques e seção Últimas sem nova chamada de rede', () => {
@@ -82,7 +82,7 @@ describe('Home', () => {
             },
             {
               slot_key: 'ad_1',
-              content: buildContent({ id: 'ad-1', owner_username: 'patro', slug: 'ad-1', title: 'Anúncio' }),
+              content: buildContent({ id: 'ad-1', owner_username: 'patro', slug: 'ad-1', title: 'AnÃºncio' }),
             },
           ]}
           ranking={[buildContent({ id: 'r1', slug: 'ranking-1', title: 'Ranking 1' })]}

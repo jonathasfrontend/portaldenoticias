@@ -174,20 +174,6 @@ export default function Page({ usersCreated, rootContentPublished, childContentP
             </div>
           )}
         </section>
-
-        <section className="space-y-2">
-          <h2 className="font-display text-2xl font-semibold tracking-tight">Contribuidores</h2>
-
-          <a href="https://github.com/filipedeschamps/tabnews.com.br/graphs/contributors">
-            <picture>
-              <img
-                src="https://contributors-img.web.app/image?repo=filipedeschamps/tabnews.com.br&max=500"
-                alt="Lista de contribuidores"
-                width="100%"
-              />
-            </picture>
-          </a>
-        </section>
       </div>
     </DefaultLayout>
   );

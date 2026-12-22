@@ -1,4 +1,4 @@
-// Service worker único do Marco (Fase 3, Item 6).
+// Service worker único do MARCO.
 // Acumula duas responsabilidades sobre o MESMO escopo `/`:
 //   1. Web push (Fase 1): `push` + `notificationclick`.
 //   2. PWA offline: shell `/offline`, navegação network-first com fallback
@@ -13,7 +13,7 @@ const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const RUNTIME_CACHE_LIMIT = 60;
 const OFFLINE_URL = '/offline';
-const PRECACHE_URLS = [OFFLINE_URL, '/manifest.json', '/favicon.ico'];
+const PRECACHE_URLS = [OFFLINE_URL, '/manifest.json', '/favicon.png'];
 // Rotas de conta/sessão nunca entram no cache: o HTML pode conter estado
 // autenticado e o logout não seria suficiente para escondê-lo (SEC-014).
 const NO_CACHE_PREFIXES = [
@@ -144,20 +144,20 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'Marco', body: 'Nova notificação publicada', icon: '/favicon.ico' };
+  let data = { title: 'MARCO', body: 'Nova notificação publicada', icon: '/favicon.png' };
 
   if (event.data) {
     try {
       data = event.data.json();
     } catch {
-      data = { title: 'Marco', body: event.data.text() || 'Nova atualização', icon: '/favicon.ico' };
+      data = { title: 'MARCO', body: event.data.text() || 'Nova atualização', icon: '/favicon.png' };
     }
   }
 
   const options = {
     body: data.body || '',
-    icon: data.icon || '/favicon.ico',
-    badge: data.icon || '/favicon.ico',
+    icon: data.icon || '/favicon.png',
+    badge: data.icon || '/favicon.png',
     tag: data.tag || 'marco-push',
     data: data.url ? { url: data.url } : {},
     actions: data.actions

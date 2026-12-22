@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+﻿import { render } from '@testing-library/react';
 
 import Head, { DefaultHead } from 'pages/interface/components/Head';
 
@@ -8,10 +8,6 @@ vi.mock('next/head', () => ({
 
 vi.mock('next/router', () => ({
   useRouter: () => ({ asPath: '/' }),
-}));
-
-vi.mock('pages/interface', () => ({
-  useMediaQuery: () => false,
 }));
 
 vi.mock('infra/webserver.js', () => ({
@@ -103,6 +99,8 @@ describe('Head', () => {
         author: { '@type': 'Person', name: 'autor' },
       }),
     );
+    expect(jsonLd.publisher.name).toBe('MARCO');
+    expect(jsonLd.publisher.logo.url).toBe('https://www.tabnews.com.br/favicon.png');
   });
 
   it('marca matéria premium como paywall no JSON-LD', () => {
@@ -166,5 +164,30 @@ describe('Head', () => {
 
     expect(script.textContent).not.toContain('</script>');
     expect(JSON.parse(script.textContent).headline).toBe('Título com </script> no meio');
+  });
+
+  it('usa sufixo MARCO no título da página', () => {
+    const { container } = render(<Head metadata={{ title: 'Página principal' }} />);
+
+    expect(container.querySelector('title').textContent).toBe('Página principal · MARCO');
+  });
+});
+
+describe('DefaultHead', () => {
+  it('usa identidade MARCO no head padrão', () => {
+    const { container } = render(<DefaultHead />);
+
+    expect(container.querySelector('title').textContent).toBe('MARCO');
+    expect(container.querySelector('meta[property="og:site_name"]').getAttribute('content')).toBe('MARCO');
+    expect(container.querySelector('meta[name="apple-mobile-web-app-title"]').getAttribute('content')).toBe('MARCO');
+
+    const rss = container.querySelector('link[type="application/rss+xml"]');
+    expect(rss.getAttribute('title')).toBe('MARCO');
+    expect(rss.getAttribute('href')).toBe('/recentes/rss');
+
+    const favicon = container.querySelector('link[rel="icon"]');
+    expect(favicon.getAttribute('href')).toContain('/favicon.png?v=');
+    expect(favicon.getAttribute('type')).toBe('image/png');
+    expect(container.querySelector('link[rel="icon"][media]')).toBeNull();
   });
 });

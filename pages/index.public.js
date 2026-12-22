@@ -12,11 +12,11 @@ export default function Home({ heroContent, highlights, ranking }) {
     <DefaultLayout
       containerWidth="large"
       metadata={{
-        title: 'TabNews: notícias e análises de tecnologia',
+        title: 'Últimas Notícias',
         description: 'Reportagens, análises e discussões sobre tecnologia, programação e o mundo do trabalho.',
         canonical: '/',
         image: `${webserver.host}/default-image-share.png`,
-        image_alt: 'TabNews',
+        image_alt: 'MARCO',
       }}>
       {/* O plantão é renderizado pela `BreakingBar` do DefaultLayout (única
           região `aria-live` e com link para a matéria — BUG-022). */}

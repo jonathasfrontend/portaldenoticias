@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "TabNews",
-  "short_name": "TabNews",
-  "description": "Conteúdos com valor concreto para quem trabalha com tecnologia.",
+  "name": "MARCO",
+  "short_name": "MARCO",
+  "description": "Portal de notícias e discussões.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "/",

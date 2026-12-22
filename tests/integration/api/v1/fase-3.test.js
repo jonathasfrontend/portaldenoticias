@@ -1,4 +1,4 @@
-import http from 'node:http';
+﻿import http from 'node:http';
 
 import database from 'infra/database.js';
 import ingestFeeds from 'jobs/ingest-feeds.js';
@@ -11,20 +11,20 @@ const RSS_FIXTURE = `<?xml version="1.0" encoding="UTF-8"?>
   <channel>
     <title>Fonte de teste</title>
     <item>
-      <title>Notícia A &amp; B</title>
+      <title>NotÃ­cia A &amp; B</title>
       <link>https://example.com/noticia-a?utm_source=parceiro</link>
       <guid>noticia-a</guid>
-      <description>Resumo da notícia A.</description>
+      <description>Resumo da notÃ­cia A.</description>
     </item>
     <item>
-      <title>Notícia A duplicada por campanha</title>
+      <title>NotÃ­cia A duplicada por campanha</title>
       <link>https://example.com/noticia-a?utm_medium=email</link>
-      <description>Mesma URL canônica da notícia A.</description>
+      <description>Mesma URL canÃ´nica da notÃ­cia A.</description>
     </item>
     <item>
-      <title>Notícia C</title>
+      <title>NotÃ­cia C</title>
       <link>https://example.com/noticia-c/</link>
-      <description><![CDATA[Resumo da notícia C.]]></description>
+      <description><![CDATA[Resumo da notÃ­cia C.]]></description>
     </item>
   </channel>
 </rss>`;
@@ -45,7 +45,7 @@ beforeAll(async () => {
     }
 
     response.writeHead(500);
-    response.end('feed desabilitado não deveria ser buscado');
+    response.end('feed desabilitado nÃ£o deveria ser buscado');
   });
 
   await new Promise((resolve) => feedServer.listen(0, '127.0.0.1', resolve));
@@ -60,8 +60,8 @@ afterAll(async () => {
   }
 });
 
-describe('Fase 3 — Item 3: ingestão de fontes', () => {
-  test('ingere RSS com dedupe por URL canônica e atribuição de licença', async () => {
+describe('Fase 3 â€” Item 3: ingestÃ£o de fontes', () => {
+  test('ingere RSS com dedupe por URL canÃ´nica e atribuiÃ§Ã£o de licenÃ§a', async () => {
     const feed = await sourceFeed.create({
       url: `${feedServerBaseUrl}/feed.xml`,
       license: 'CC-BY-4.0',
@@ -90,7 +90,7 @@ describe('Fase 3 — Item 3: ingestão de fontes', () => {
     const refreshedFeed = await sourceFeed.findAll();
     expect(refreshedFeed[0].last_fetched_at).not.toBeNull();
 
-    // Segunda execução: tudo já existe, nada novo entra.
+    // Segunda execuÃ§Ã£o: tudo jÃ¡ existe, nada novo entra.
     const secondSummary = await ingestFeeds();
 
     expect(secondSummary).toMatchObject({
@@ -102,7 +102,7 @@ describe('Fase 3 — Item 3: ingestão de fontes', () => {
     });
   });
 
-  test('feed desabilitado não é buscado', async () => {
+  test('feed desabilitado nÃ£o Ã© buscado', async () => {
     const disabledFeed = await sourceFeed.create({
       url: `${feedServerBaseUrl}/disabled.xml`,
       license: 'CC-BY-4.0',
@@ -118,7 +118,7 @@ describe('Fase 3 — Item 3: ingestão de fontes', () => {
     expect(summary.failed).toBe(0);
   });
 
-  test('fonte sem license não é buscada nem inserida', async () => {
+  test('fonte sem license nÃ£o Ã© buscada nem inserida', async () => {
     await database.query({
       text: `INSERT INTO source_feeds (url, license) VALUES ($1, '');`,
       values: [`${feedServerBaseUrl}/sem-licenca.xml`],
@@ -136,7 +136,7 @@ describe('Fase 3 — Item 3: ingestão de fontes', () => {
     expect(unlicensedItems.rows[0].total).toBe(0);
   });
 
-  test('fonte sem license é rejeitada na criação (direitos obrigatórios)', async () => {
+  test('fonte sem license Ã© rejeitada na criaÃ§Ã£o (direitos obrigatÃ³rios)', async () => {
     await expect(
       sourceFeed.create({
         url: `${feedServerBaseUrl}/rejeitada.xml`,
@@ -148,15 +148,15 @@ describe('Fase 3 — Item 3: ingestão de fontes', () => {
   });
 });
 
-describe('Fase 3 — Item 2/5: cache e correlação de requests', () => {
-  test('resposta de rate limit não pode ser cacheada', async () => {
+describe('Fase 3 â€” Item 2/5: cache e correlaÃ§Ã£o de requests', () => {
+  test('resposta de rate limit nÃ£o pode ser cacheada', async () => {
     const response = await fetch(`${orchestrator.webserverUrl}/api/v1/_responses/rate-limit-reached`);
 
     expect(response.status).toBe(429);
     expect(response.headers.get('cache-control')).toContain('no-store');
   });
 
-  test('toda resposta de API devolve X-Request-Id para correlação', async () => {
+  test('toda resposta de API devolve X-Request-Id para correlaÃ§Ã£o', async () => {
     const response = await fetch(`${orchestrator.webserverUrl}/api/v1/contents`);
     const requestId = response.headers.get('x-request-id');
 
@@ -165,8 +165,8 @@ describe('Fase 3 — Item 2/5: cache e correlação de requests', () => {
   });
 });
 
-describe('Fase 3 — Item 6: PWA', () => {
-  test('manifest é instalável (192 + 512, escopo e display standalone)', async () => {
+describe('Fase 3 â€” Item 6: PWA', () => {
+  test('manifest Ã© instalÃ¡vel (192 + 512, escopo e display standalone)', async () => {
     const response = await fetch(`${orchestrator.webserverUrl}/manifest.json`);
 
     expect(response.status).toBe(200);
@@ -174,8 +174,8 @@ describe('Fase 3 — Item 6: PWA', () => {
     const manifest = await response.json();
 
     expect(manifest).toMatchObject({
-      name: 'TabNews',
-      short_name: 'TabNews',
+      name: 'MARCO',
+      short_name: 'MARCO',
       start_url: '/',
       scope: '/',
       display: 'standalone',
@@ -197,7 +197,7 @@ describe('Fase 3 — Item 6: PWA', () => {
     }
   });
 
-  test('service worker único cobre push e offline', async () => {
+  test('service worker Ãºnico cobre push e offline', async () => {
     const response = await fetch(`${orchestrator.webserverUrl}/sw.js`);
     const source = await response.text();
 
@@ -214,7 +214,7 @@ describe('Fase 3 — Item 6: PWA', () => {
     const html = await response.text();
 
     expect(response.status).toBe(200);
-    expect(html).toContain('Você está offline');
+    expect(html).toContain('VocÃª estÃ¡ offline');
     expect(html).toContain('rel="manifest"');
   });
 });
