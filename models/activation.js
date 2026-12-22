@@ -31,9 +31,9 @@ async function sendEmailToUser(user, tokenId) {
   });
 
   await email.triggerSend({
-    from: 'TabNews <contato@tabnews.com.br>',
+    from: 'Marco <nao-responda@marco.local>',
     to: user.email,
-    subject: 'Ative seu cadastro no TabNews',
+    subject: 'Ative seu cadastro no MARCO',
     html,
     text,
   });

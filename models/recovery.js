@@ -83,7 +83,7 @@ async function sendEmailToUser(user, tokenId) {
   });
 
   await email.triggerSend({
-    from: 'TabNews <contato@tabnews.com.br>',
+    from: 'Marco <nao-responda@marco.local>',
     to: user.email,
     subject: 'Recuperação de Senha',
     html,

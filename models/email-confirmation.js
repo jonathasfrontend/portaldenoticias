@@ -38,7 +38,7 @@ async function sendEmailToUser(user, newEmail, tokenId) {
   });
 
   await email.triggerSend({
-    from: 'TabNews <contato@tabnews.com.br>',
+    from: 'Marco <nao-responda@marco.local>',
     to: newEmail,
     subject: 'Confirme seu novo email',
     html,

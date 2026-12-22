@@ -135,6 +135,22 @@ async function findAllConfirmed() {
   return results.rows;
 }
 
+function getDailySubject() {
+  return process.env.NEWSLETTER_DAILY_SUBJECT || 'Resumo diário do MARCO';
+}
+
+function getWeeklySubject() {
+  return process.env.NEWSLETTER_WEEKLY_SUBJECT || 'Resumo semanal do MARCO';
+}
+
+function getDigestSender() {
+  return process.env.NEWSLETTER_FROM || 'Marco <nao-responda@marco.local>';
+}
+
+function getConfirmationSender() {
+  return process.env.NEWSLETTER_FROM || 'Marco <nao-responda@marco.local>';
+}
+
 async function sendDigest(now = new Date()) {
   const subscriptionsFound = await findAllConfirmed();
 
@@ -156,7 +172,7 @@ async function sendDigest(now = new Date()) {
     const dailyContents = await findDailyContents();
 
     if (dailyContents.length > 0) {
-      const result = await sendTo(dailySubscriptions, dailyContents, 'Resumo diário do TabNews');
+      const result = await sendTo(dailySubscriptions, dailyContents, getDailySubject());
       sent += result.sent;
       failed += result.failed;
     }
@@ -166,7 +182,7 @@ async function sendDigest(now = new Date()) {
     const weeklyContents = await findWeeklyContents();
 
     if (weeklyContents.length > 0) {
-      const result = await sendTo(weeklySubscriptions, weeklyContents, 'Resumo semanal do TabNews');
+      const result = await sendTo(weeklySubscriptions, weeklyContents, getWeeklySubject());
       sent += result.sent;
       failed += result.failed;
     }
@@ -192,7 +208,7 @@ async function sendTo(subscriptionsFound, contentsFound, subject) {
       });
 
       await email.triggerSend({
-        from: process.env.NEWSLETTER_FROM ?? 'TabNews <contato@tabnews.com.br>',
+        from: getDigestSender(),
         to: subscription.email,
         subject,
         html,
@@ -271,14 +287,14 @@ async function sendConfirmationEmail(subscription) {
   const confirmationLink = `${webserver.host}/newsletter/confirmar?token=${subscription.confirmation_token}`;
 
   const { html, text } = {
-    html: `<p>Confirme sua inscrição na newsletter do TabNews:</p><p><a href="${confirmationLink}">${confirmationLink}</a></p>`,
-    text: `Confirme sua inscrição na newsletter do TabNews:\n\n${confirmationLink}`,
+    html: `<p>Confirme sua inscrição na newsletter do MARCO.</p><p><a href="${confirmationLink}">${confirmationLink}</a></p>`,
+    text: `Confirme sua inscrição na newsletter do MARCO.\n\n${confirmationLink}`,
   };
 
   await email.triggerSend({
-    from: process.env.NEWSLETTER_FROM ?? 'TabNews <contato@tabnews.com.br>',
+    from: getConfirmationSender(),
     to: subscription.email,
-    subject: 'Confirme sua inscrição na newsletter do TabNews',
+    subject: 'Confirme sua inscrição na newsletter do MARCO',
     html,
     text,
   });

@@ -372,3 +372,28 @@ function getExpectedError(props) {
     ...props,
   });
 }
+
+describe('infra/email > getDefaultFrom', () => {
+  let originalEnv;
+
+  beforeEach(() => {
+    originalEnv = { ...process.env };
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  test('usa EMAIL_FROM quando definido', async () => {
+    process.env.EMAIL_FROM = 'Marco <custom@example.com>';
+    const { getDefaultFrom } = await import('infra/email');
+    expect(getDefaultFrom()).toBe('Marco <custom@example.com>');
+  });
+
+  test('faz fallback seguro sem dom�nio real', async () => {
+    delete process.env.EMAIL_FROM;
+    const { getDefaultFrom } = await import('infra/email');
+    expect(getDefaultFrom()).toBe('Marco <nao-responda@marco.local>');
+  });
+});

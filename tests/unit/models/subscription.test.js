@@ -83,7 +83,7 @@ describe('sendDigest', () => {
     expect(mocks.triggerSend).toHaveBeenCalledWith(
       expect.objectContaining({
         to: 'weekly@exemplo.com',
-        subject: 'Resumo semanal do TabNews',
+        subject: 'Resumo semanal do MARCO',
       }),
     );
   });
@@ -97,7 +97,7 @@ describe('sendDigest', () => {
     expect(mocks.triggerSend).toHaveBeenCalledWith(
       expect.objectContaining({
         to: 'daily@exemplo.com',
-        subject: 'Resumo diário do TabNews',
+        subject: 'Resumo diário do MARCO',
       }),
     );
   });
@@ -109,7 +109,7 @@ describe('sendDigest', () => {
 
     expect(result).toStrictEqual({ sent: 1, failed: 0 });
     expect(mocks.triggerSend).toHaveBeenCalledTimes(1);
-    expect(mocks.triggerSend.mock.calls[0][0].subject).toBe('Resumo diário do TabNews');
+    expect(mocks.triggerSend.mock.calls[0][0].subject).toBe('Resumo diário do MARCO');
   });
 
   test('falha de envio individual é logada com e-mail mascarado e conta como failed', async () => {

@@ -54,7 +54,7 @@ async function sendReplyEmailToParentUser(createdContent) {
 
     await email.triggerSend({
       to: parentContentUser.email,
-      from: 'TabNews <contato@tabnews.com.br>',
+      from: 'Marco <nao-responda@marco.local>',
       subject: subject,
       html,
       text,
@@ -91,7 +91,7 @@ async function sendUserDisabled({ eventId, user }) {
 
   await email.triggerSend({
     to: user.email,
-    from: 'TabNews <contato@tabnews.com.br>',
+    from: 'Marco <nao-responda@marco.local>',
     subject: 'Sua conta foi desativada',
     html,
     text,
@@ -113,7 +113,7 @@ async function sendContentDeletedToUser({ contents, eventId, userId }) {
 
   await email.triggerSend({
     to: userToNotify.email,
-    from: 'TabNews <contato@tabnews.com.br>',
+    from: 'Marco <nao-responda@marco.local>',
     subject: subject,
     html,
     text,

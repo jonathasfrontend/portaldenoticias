@@ -117,6 +117,12 @@ async function send({ from, to, subject, html, text }) {
   }
 }
 
+const DEFAULT_EMAIL_FROM = 'Marco <nao-responda@marco.local>';
+
+export function getDefaultFrom() {
+  return process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM;
+}
+
 export default Object.freeze({
   send,
   triggerSend,
