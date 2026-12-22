@@ -10,7 +10,7 @@
 
 ### 1.1 Premissa corrigida
 
-**Não existe Tailwind neste projeto** — nenhuma dependência CSS framework em `package.json`, nenhum `tailwind.config.*`, nenhum `.css` no repo. O styling é feito com **`sx`** (prop estilo) sobre os componentes de `@tabnews/ui`, importados via alias `@/TabNewsUI` (`jsconfig.json` → `pages/interface/components/*`).
+**Não existe Tailwind neste projeto** — nenhuma dependência CSS framework em `package.json`, nenhum `tailwind.config.*`, nenhum `.css` no repo. O styling é feito com **`sx`** (prop estilo) sobre os componentes de `@tabnews/ui`, importados via alias `@/MarcoUI` (`jsconfig.json` → `pages/interface/components/*`).
 
 Exemplo real (`pages/interface/components/Footer/index.js:3-12`):
 
@@ -62,7 +62,7 @@ No `sx`, os números são nessa escala: `paddingX: 2` = 16px, `gap: 3` = 24px.
 | `--borderWidth-thick`                 | `.125rem` (2px)                       |
 | `--boxShadow-thick` / `-thicker`      | **inset** (contorno), não drop shadow |
 
-> **Nota:** não há token de sombra projetada no tema. Cards que precisarem de elevação usam borda (`borderColor-default`) — é o padrão do TabNews e deve ser mantido.
+> **Nota:** não há token de sombra projetada no tema. Cards que precisarem de elevação usam borda (`borderColor-default`) — é o padrão do MARCO e deve ser mantido.
 
 ### 1.5 Cores (`--fgColor-*`, `--bgColor-*`, `--borderColor-*`) — tema claro
 
@@ -106,7 +106,7 @@ Tamanhos `xsmall · small · medium · large · xlarge`. Botão padrão = `mediu
 
 ### 2.1 Existentes (não reescrever)
 
-`pages/interface/components/` — a maioria re-exportada pelo barrel `pages/interface/components/TabNewsUI/index.js` (import via `@/TabNewsUI`); `Analytics`, `Head`, `Graph` e `Charts` **não estão no barrel** — importar direto (`@/Analytics`, `@/Head`, …):
+`pages/interface/components/` — a maioria re-exportada pelo barrel `pages/interface/components/MarcoUI/index.js` (import via `@/MarcoUI`); `Analytics`, `Head`, `Graph` e `Charts` **não estão no barrel** — importar direto (`@/Analytics`, `@/Head`, …):
 
 | Componente                                                                | Papel                               |
 | ------------------------------------------------------------------------- | ----------------------------------- |
@@ -355,13 +355,13 @@ Legenda: `[...]` campo/elemento clicável · `│` borda · caixas em escala red
 
 Breakpoints reais do tema:
 
-| Token                 | Valor               | Comportamento                                                      |
-| --------------------- | ------------------- | ------------------------------------------------------------------ |
-| `--breakpoint-xsmall` | `20rem` (320px)     | 1 coluna; manchete empilhada (imagem acima do título)              |
-| `--breakpoint-small`  | `34rem` (544px)     | grid de destaques vira 1 coluna                                    |
-| `--breakpoint-medium` | `48rem` (768px)     | destaques em 2 colunas; `SectionNav` horizontal com scroll         |
-| `--breakpoint-large`  | `63.25rem` (1012px) | layout atual do TabNews; destaques em 3 colunas; "em alta" ao lado |
-| `--breakpoint-xlarge` | `80rem` (1280px)    | limite do container; não esticar além                              |
+| Token                 | Valor               | Comportamento                                                    |
+| --------------------- | ------------------- | ---------------------------------------------------------------- |
+| `--breakpoint-xsmall` | `20rem` (320px)     | 1 coluna; manchete empilhada (imagem acima do título)            |
+| `--breakpoint-small`  | `34rem` (544px)     | grid de destaques vira 1 coluna                                  |
+| `--breakpoint-medium` | `48rem` (768px)     | destaques em 2 colunas; `SectionNav` horizontal com scroll       |
+| `--breakpoint-large`  | `63.25rem` (1012px) | layout atual do MARCO; destaques em 3 colunas; "em alta" ao lado |
+| `--breakpoint-xlarge` | `80rem` (1280px)    | limite do container; não esticar além                            |
 
 Regras:
 

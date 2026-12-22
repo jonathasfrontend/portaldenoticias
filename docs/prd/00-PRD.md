@@ -8,7 +8,7 @@
 
 ## 1. Visão e resumo executivo
 
-O TabNews **não é um portal de notícias no sentido jornalístico**: é uma comunidade (um fórum moderno) para quem trabalha com tecnologia, em que os próprios usuários publicam, comentam e avaliam.
+O MARCO **não é um portal de notícias no sentido jornalístico**: é uma comunidade (um fórum moderno) para quem trabalha com tecnologia, em que os próprios usuários publicam, comentam e avaliam.
 
 Os diferenciais atuais são o sistema de reputação (TabCoins), o desenho **API First** e a regra de não vender anúncios por dinheiro externo — o único espaço de anúncio hoje são as "publicações patrocinadas", pagas com a moeda interna (TabCash).
 
@@ -18,7 +18,7 @@ Para virar um portal profissional faltam camadas inteiras: editorias, home curad
 
 **Dívida já instalada:** seis recursos de segurança/SEO estão quebrados ou desligados neste fork **hoje** — rate limit, Turnstile, CSP, busca, e-mail e `article:section` (relatório §5.3). Não é roadmap, é conserto (§6, Fase 0A). _Reconciliação:_ a **busca** (Google CSE apontando para o site errado) é consertada na **Fase 1** com busca própria; a **Fase 0A** cobre os outros cinco + **2FA** (§7 Fase 0A).
 
-**Recomendação:** não tentar empurrar essas mudanças para o projeto original — a filosofia dele contraria parte delas. Usar o TabNews como base (fork permitido pela MIT) e construir uma **camada editorial** por cima, preservando o que ele tem de melhor: API First, reputação e simplicidade (§9 do relatório).
+**Recomendação:** não tentar empurrar essas mudanças para o projeto original — a filosofia dele contraria parte delas. Usar o MARCO como base (fork do TabNews, permitido pela MIT) e construir uma **camada editorial** por cima, preservando o que ele tem de melhor: API First, reputação e simplicidade (§9 do relatório).
 
 ---
 
@@ -56,7 +56,7 @@ API First com 28 rotas em `pages/api/v1`; ranking em SQL puro — fórmula `scor
 | Persona                | Quem                              | O que precisa                                                     | O que este PRD muda pra ela                                                                                              |
 | ---------------------- | --------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | **Leitor**             | visitante anônimo ou logado       | achar notícia boa rápido, entender de que se trata, voltar amanhã | editorias na navegação, capa com imagem, linha fina, "mais lidos", busca própria, newsletter                             |
-| **Autor / comunidade** | usuário atual do TabNews          | publicar, comentar, ganhar reputação                              | **nada muda** — o fluxo comunitário com TabCoins permanece intacto                                                       |
+| **Autor / comunidade** | usuário atual da comunidade       | publicar, comentar, ganhar reputação                              | **nada muda** — o fluxo comunitário com TabCoins permanece intacto                                                       |
 | **Redação**            | repórter, editor, chefe de edição | escrever, revisar, agendar, publicar, corrigir                    | papéis (RBAC), workflow `draft → in_review → scheduled → published → corrected`, home builder, plantão, painel editorial |
 | **Admin**              | dono do portal                    | controlar acesso, medir, monetizar                                | 2FA, métricas por editoria/autor, slots de anúncio, paywall (futuro)                                                     |
 

@@ -20,18 +20,18 @@ Navegador ──► Next.js 15.3.2 (React 18.3.1 + SWR)
                  └─► analytics (Umami)
 ```
 
-| Camada                | Tecnologia                                                                                                                                                   | Onde                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| Front e API           | Next.js **15.3.2**, React **18.3.1**, SWR                                                                                                                    | `pages/`                                     |
-| Banco                 | PostgreSQL 18 (Neon em dev), migrations com `node-pg-migrate`                                                                                                | `infra/migrations/`                          |
-| Regras de negócio     | —                                                                                                                                                            | `models/`                                    |
-| Queries               | SQL declarativo (ranking)                                                                                                                                    | `queries/rankingQueries.js`                  |
-| Validação e segurança | Joi, bcryptjs, next-connect, `@upstash/ratelimit`                                                                                                            | `models/validator.js`, `infra/rate-limit.js` |
-| E-mail                | react-email, Resend, Nodemailer                                                                                                                              | `infra/email.js`                             |
-| Imagens sociais       | satori + resvg-js                                                                                                                                            | `models/thumbnail.js`                        |
-| Qualidade             | **Vitest 3.1.3**, ESLint, Prettier, Husky, commitlint                                                                                                        | `vitest.config.mjs`                          |
-| Pacotes internos      | `@tabnews/forms`, `@tabnews/helpers`, `@tabnews/infra`, `@tabnews/config`; UI local (Tailwind v4 + shadcn/Radix), sem `@tabnews/ui`/Primer/styled-components | -                                            |
-| Ambiente local        | Node **20** (`engines` + `.nvmrc: lts/iron`), Docker Compose                                                                                                 | `infra/docker-compose.development.yml`       |
+| Camada                | Tecnologia                                                                                                                                                        | Onde                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Front e API           | Next.js **15.3.2**, React **18.3.1**, SWR                                                                                                                         | `pages/`                                     |
+| Banco                 | PostgreSQL 18 (Neon em dev), migrations com `node-pg-migrate`                                                                                                     | `infra/migrations/`                          |
+| Regras de negócio     | —                                                                                                                                                                 | `models/`                                    |
+| Queries               | SQL declarativo (ranking)                                                                                                                                         | `queries/rankingQueries.js`                  |
+| Validação e segurança | Joi, bcryptjs, next-connect, `@upstash/ratelimit`                                                                                                                 | `models/validator.js`, `infra/rate-limit.js` |
+| E-mail                | react-email, Resend, Nodemailer                                                                                                                                   | `infra/email.js`                             |
+| Imagens sociais       | satori + resvg-js                                                                                                                                                 | `models/thumbnail.js`                        |
+| Qualidade             | **Vitest 3.1.3**, ESLint, Prettier, Husky, commitlint                                                                                                             | `vitest.config.mjs`                          |
+| Pacotes internos      | `@tabnews/forms`, `@tabnews/helpers`, `@tabnews/infra`, `@tabnews/config`; MarcoUI local (Tailwind v4 + shadcn/Radix), sem `@tabnews/ui`/Primer/styled-components | -                                            |
+| Ambiente local        | Node **20** (`engines` + `.nvmrc: lts/iron`), Docker Compose                                                                                                      | `infra/docker-compose.development.yml`       |
 
 **Ausências que o portal vai precisar:** fila de jobs, motor de busca dedicado, armazenamento de mídia (ver ADR-3 — deliberadamente ausente nesta rodada).
 
