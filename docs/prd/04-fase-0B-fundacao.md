@@ -164,7 +164,7 @@ Ordem: 1 → 2 → 3 → 4 (schema primeiro, tudo depende de `contents`); 5–6 
 
 ## Riscos residuais aceitos
 
-- **Imagem do JSON-LD/OG é o thumbnail do TabNews**, não `hero_image_url`. A capa entra no corpo da matéria; trocar `metadata.image` para a capa quando existir fica para quando houver domínio próprio servindo as imagens (hotlink externo no OG é aceitável, mas o thumbnail já é estável).
+- **Imagem do JSON-LD/OG é o thumbnail do MARCO**, não `hero_image_url`. A capa entra no corpo da matéria; trocar `metadata.image` para a capa quando existir fica para quando houver domínio próprio servindo as imagens (hotlink externo no OG é aceitável, mas o thumbnail já é estável).
 - **Sitemap com `LIMIT 50000` fixo**, sem paginação de sitemap index. É o limite do protocolo e o portal está muito abaixo dele.
 - **Editorias/tags sem CRUD administrativo**: curadoria via banco/migração nesta fase; `POST/PATCH` de seções e atribuição de tags entram com o workflow editorial da Fase 1.
 - **Preferência de consentimento é local ao navegador** (`localStorage`), sem sincronização entre dispositivos nem backend de preferências — adequado para analytics anônimo, insuficiente se surgir consentimento por finalidade.

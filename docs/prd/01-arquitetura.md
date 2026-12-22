@@ -89,7 +89,7 @@ Navegador ──► Next.js 15.3.2 (React 18.3.1 + SWR)
 
 ### 3.1 Tabelas legadas (pré-fases)
 
-Base herdada do TabNews, sem mudança estrutural nas fases 0A–3:
+Base herdada do fork TabNews, sem mudança estrutural nas fases 0A–3:
 
 | Tabela                                                   | Migração de origem                                                                       | Nota                                                   |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ |

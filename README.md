@@ -1,4 +1,4 @@
-﻿# MARCO
+# MARCO
 
 Portal de notícias e discussões baseado em fork, mantido por Jonathas Oliveira.
 
