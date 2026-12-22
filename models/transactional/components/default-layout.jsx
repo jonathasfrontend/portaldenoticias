@@ -1,4 +1,4 @@
-import { Body, Container, Head, Heading, Html, Img, Preview, Text } from '@react-email/components';
+﻿import { Body, Container, Head, Heading, Html, Img, Preview, Text } from '@react-email/components';
 
 export const DefaultLayoutText = ({ username, content }) => {
   return `Olá, ${username}!
@@ -6,8 +6,7 @@ export const DefaultLayoutText = ({ username, content }) => {
 ${content}
 
 Atenciosamente, 
-Equipe TabNews 
-Rua Antônio da Veiga, 495, Blumenau, SC, 89012-500`;
+Equipe MARCO`;
 };
 
 export const DefaultLayout = ({ username, previewText, children }) => (
@@ -22,10 +21,9 @@ export const DefaultLayout = ({ username, previewText, children }) => (
 
         <Text style={footer}>
           Atenciosamente, <br />
-          Equipe TabNews <br />
-          Rua Antônio da Veiga, 495, Blumenau, SC, 89012-500
+          Equipe MARCO
         </Text>
-        <Img src="https://www.tabnews.com.br/favicon.png" width="32" height="32" alt="TabNews" />
+        <Img src="https://marco.local/favicon.png" width="32" height="32" alt="MARCO" />
       </Container>
     </Body>
   </Html>

@@ -1,4 +1,4 @@
-import { DefaultLayout, DefaultLayoutText, Text } from '../components';
+﻿import { DefaultLayout, DefaultLayoutText, Text } from '../components';
 
 export const FirewallEmailText = ({ username, sideEffectLine, eventId }) => {
   const content = `${sideEffectLine} Caso acredite que isso seja um erro, responda este e-mail para que possamos avaliar a situação.
@@ -9,7 +9,7 @@ Identificador do evento: ${eventId}`;
 };
 
 export const FirewallEmailHtml = ({ username, sideEffectLine, eventId }) => (
-  <DefaultLayout username={username} previewText="Atividade suspeita detectada no TabNews">
+  <DefaultLayout username={username} previewText="Atividade suspeita detectada no MARCO">
     <Text style={text}>{sideEffectLine}</Text>
 
     <Text style={text}>

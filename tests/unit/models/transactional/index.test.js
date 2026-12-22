@@ -10,7 +10,7 @@ describe('Transactional model', () => {
   describe('Email layouts', () => {
     it('Activation', () => {
       const username = 'User Test';
-      const activationLink = 'https://tabnews.com.br/cadastro/ativar/TOKEN_ID';
+      const activationLink = 'https://marco.local/cadastro/ativar/TOKEN_ID';
 
       const { html, text } = ActivationEmail({ username, activationLink });
 
@@ -20,7 +20,7 @@ describe('Transactional model', () => {
 
     it('Confirmation', () => {
       const username = 'User Test';
-      const confirmationLink = 'https://tabnews.com.br/perfil/confirmar-email/TOKEN_ID';
+      const confirmationLink = 'https://marco.local/perfil/confirmar-email/TOKEN_ID';
 
       const { html, text } = ConfirmationEmail({ username, confirmationLink });
 
@@ -43,7 +43,7 @@ describe('Transactional model', () => {
     it('Notification', () => {
       const username = 'User Test';
       const bodyReplyLine = '"User2" respondeu à sua publicação "Título publicação".';
-      const contentLink = 'https://tabnews.com.br/user2/titulo-publicacao';
+      const contentLink = 'https://marco.local/user2/titulo-publicacao';
 
       const { html, text } = NotificationEmail({ username, bodyReplyLine, contentLink });
 
@@ -53,7 +53,7 @@ describe('Transactional model', () => {
 
     it('Recovery', () => {
       const username = 'User Test';
-      const recoveryLink = 'https://tabnews.com.br/perfil/confirmar-email/TOKEN_ID';
+      const recoveryLink = 'https://marco.local/perfil/confirmar-email/TOKEN_ID';
 
       const { html, text } = RecoveryEmail({ username, recoveryLink });
 

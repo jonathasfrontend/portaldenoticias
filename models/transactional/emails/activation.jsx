@@ -1,7 +1,7 @@
-import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
+﻿import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
 
 export const ActivationEmailText = ({ username, activationLink }) => {
-  const content = `Clique no link abaixo para ativar seu cadastro no TabNews:
+  const content = `Clique no link abaixo para ativar seu cadastro no MARCO:
 
 ${activationLink}
 
@@ -11,8 +11,8 @@ Caso você não tenha feito esta requisição, ignore esse email.`;
 };
 
 export const ActivationEmailHtml = ({ username, activationLink }) => (
-  <DefaultLayout username={username} previewText="Ative seu cadastro no TabNews">
-    <Link href={activationLink}>Clique aqui para ativar seu cadastro no TabNews.</Link>
+  <DefaultLayout username={username} previewText="Ative seu cadastro no MARCO">
+    <Link href={activationLink}>Clique aqui para ativar seu cadastro no MARCO.</Link>
 
     <LinkText>{activationLink}</LinkText>
 
@@ -22,7 +22,7 @@ export const ActivationEmailHtml = ({ username, activationLink }) => (
 
 ActivationEmailHtml.PreviewProps = {
   username: 'User',
-  activationLink: 'https://tabnews.com.br/cadastro/ativar/TOKEN_ID',
+  activationLink: 'https://marco.local/cadastro/ativar/TOKEN_ID',
 };
 
 export default ActivationEmailHtml;

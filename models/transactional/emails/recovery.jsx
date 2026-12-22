@@ -1,7 +1,7 @@
-import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
+﻿import { DefaultLayout, DefaultLayoutText, Link, LinkText, Text } from '../components';
 
 export const RecoveryEmailText = ({ username, recoveryLink }) => {
-  const content = `Uma recuperação de senha foi solicitada. Caso você não tenha feito a solicitação, ignore esse email.
+  const content = `Uma recuperação de senha foi solicitada no MARCO. Caso você não tenha feito a solicitação, ignore esse email.
 
 Caso você tenha feito essa solicitação, clique no link abaixo para definir uma nova senha:
 
@@ -11,8 +11,8 @@ ${recoveryLink}`;
 };
 
 export const RecoveryEmailHtml = ({ username, recoveryLink }) => (
-  <DefaultLayout username={username} previewText="Recuperação de senha no TabNews">
-    <Text style={text}>Uma recuperação de senha foi solicitada.</Text>
+  <DefaultLayout username={username} previewText="Recuperação de senha no MARCO">
+    <Text style={text}>Uma recuperação de senha foi solicitada no MARCO.</Text>
 
     <Link href={recoveryLink}>Clique aqui para definir uma nova senha.</Link>
 
@@ -24,7 +24,7 @@ export const RecoveryEmailHtml = ({ username, recoveryLink }) => (
 
 RecoveryEmailHtml.PreviewProps = {
   username: 'User',
-  recoveryLink: 'https://tabnews.com.br/perfil/confirmar-email/TOKEN_ID',
+  recoveryLink: 'https://marco.local/perfil/confirmar-email/TOKEN_ID',
 };
 
 export default RecoveryEmailHtml;
