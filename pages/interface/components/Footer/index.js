@@ -4,7 +4,6 @@ import { CgTab } from '@/MarcoUI/icons';
 const footerLinks = [
   { href: '/faq', label: 'FAQ' },
   { href: '/privacidade', label: 'Privacidade' },
-  { href: '/recentes/rss', label: 'RSS' },
   { href: '/status', label: 'Status' },
   { href: '/termos-de-uso', label: 'Termos de Uso' },
 ];
