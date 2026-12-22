@@ -1,4 +1,4 @@
-import dotenv from 'dotenv';
+﻿import dotenv from 'dotenv';
 import { expand } from 'dotenv-expand';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
