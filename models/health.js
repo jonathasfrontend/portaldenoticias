@@ -46,8 +46,8 @@ async function checkDatabaseDependency() {
     const firstQueryDuration = performance.now() - firstQueryTimer;
 
     const secondQueryTimer = performance.now();
-    // current_database() em vez de POSTGRES_DB: em banco gerenciado (Neon) o
-    // nome real é "neondb" e o filtro por "tabnews" voltaria linhas vazias.
+    // current_database() em vez de POSTGRES_DB: em banco gerenciado (Neon) o nome real
+    // pode diferir do configurado localmente e um filtro hardcoded voltaria linhas vazias.
     const openConnectionsResult = await database.query(
       'SELECT numbackends as opened_connections FROM pg_stat_database where datname = current_database()',
     );

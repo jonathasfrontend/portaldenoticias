@@ -101,7 +101,7 @@ describe('user-totp', () => {
       const uri = userTotp.buildUri({ secret, username: 'jonathas' });
 
       expect(uri.startsWith('otpauth://totp/')).toBe(true);
-      expect(uri).toContain('issuer=TabNews');
+      expect(uri).toContain('issuer=Marco');
       expect(uri).toContain('jonathas');
       expect(uri).toContain(`secret=${secret}`);
     });

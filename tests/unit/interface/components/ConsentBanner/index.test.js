@@ -20,6 +20,10 @@ describe('ConsentBanner', () => {
     storage.clear();
   });
 
+  it('usa a chave de consentimento do MARCO', () => {
+    expect(CONSENT_STORAGE_KEY).toBe('marco-analytics-consent');
+  });
+
   it('aparece no HTML do servidor (SSR) — banner no primeiro paint (LCP)', () => {
     const html = renderToString(<ConsentBanner />);
 

@@ -7,7 +7,7 @@ import totpCrypto from 'infra/totp-crypto.js';
 
 const { decryptSecret, encryptSecret, hashRecoveryCode } = totpCrypto;
 
-const ISSUER = 'TabNews';
+const ISSUER = 'Marco';
 const ALGORITHM = 'SHA1';
 const DIGITS = 6;
 const PERIOD_IN_SECONDS = 30;

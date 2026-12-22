@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from '@/TabNewsUI';
 import { Button } from '@/ui/button';
 
-export const CONSENT_STORAGE_KEY = 'tabnews-analytics-consent';
+export const CONSENT_STORAGE_KEY = 'marco-analytics-consent';
 
 export function readAnalyticsConsent() {
   try {

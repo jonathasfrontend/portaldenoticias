@@ -43,7 +43,7 @@ function buildStripeIdempotencyKey(userId, plan) {
   return `checkout:${userId}:${plan}:${new Date().toISOString().slice(0, 10)}`;
 }
 
-const WEBHOOK_SIGNATURE_HEADER = 'x-tabnews-signature';
+const WEBHOOK_SIGNATURE_HEADER = 'x-marco-signature';
 
 function getWebhookSecret() {
   return process.env.BILLING_WEBHOOK_SECRET;

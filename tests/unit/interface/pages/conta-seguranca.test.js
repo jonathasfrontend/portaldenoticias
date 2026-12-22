@@ -85,7 +85,7 @@ describe('Página /conta/seguranca', () => {
       .mockResolvedValueOnce(
         resposta(200, {
           secret: 'JBSWY3DPEHPK3PXP',
-          uri: 'otpauth://totp/TabNews:user?secret=JBSWY3DPEHPK3PXP',
+          uri: 'otpauth://totp/Marco:user?secret=JBSWY3DPEHPK3PXP',
         }),
       )
       .mockResolvedValueOnce(resposta(200, { recovery_codes: RECOVERY_CODES, enabled_at: '2026-12-14T12:00:00.000Z' }));

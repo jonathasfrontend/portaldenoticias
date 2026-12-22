@@ -168,7 +168,7 @@ describe('POST /api/v1/billing/webhook (stripe)', () => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-tabnews-signature': billing.signWebhookPayload(legacyBody, 'whsec_test_local'),
+        'x-marco-signature': billing.signWebhookPayload(legacyBody, 'whsec_test_local'),
       },
       body: legacyBody,
     });

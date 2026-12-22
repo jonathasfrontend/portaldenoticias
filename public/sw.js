@@ -1,4 +1,4 @@
-// Service worker único do TabNews (Fase 3, Item 6).
+// Service worker �nico do Marco (Fase 3, Item 6).
 // Acumula duas responsabilidades sobre o MESMO escopo `/`:
 //   1. Web push (Fase 1): `push` + `notificationclick`.
 //   2. PWA offline: shell `/offline`, navegação network-first com fallback
@@ -8,7 +8,7 @@
 // nunca deve servir resposta de sessão/429 e páginas autenticadas não podem
 // sobreviver ao logout.
 
-const CACHE_VERSION = 'tabnews-v3';
+const CACHE_VERSION = 'marco-v3';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const RUNTIME_CACHE_LIMIT = 60;
@@ -144,13 +144,13 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'TabNews', body: 'Nova notícia publicada', icon: '/favicon.ico' };
+  let data = { title: 'Marco', body: 'Nova notifica��o publicada', icon: '/favicon.ico' };
 
   if (event.data) {
     try {
       data = event.data.json();
     } catch {
-      data = { title: 'TabNews', body: event.data.text() || 'Nova atualização', icon: '/favicon.ico' };
+      data = { title: 'Marco', body: event.data.text() || 'Nova atualiza��o', icon: '/favicon.ico' };
     }
   }
 
@@ -158,7 +158,7 @@ self.addEventListener('push', (event) => {
     body: data.body || '',
     icon: data.icon || '/favicon.ico',
     badge: data.icon || '/favicon.ico',
-    tag: data.tag || 'tabnews-push',
+    tag: data.tag || 'marco-push',
     data: data.url ? { url: data.url } : {},
     actions: data.actions
       ? data.actions.map((action) => ({

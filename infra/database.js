@@ -37,7 +37,6 @@ const configurations = isManagedDatabase
 if (!webserver.isServerlessRuntime) {
   configurations.max = 30;
 
-  // https://github.com/filipedeschamps/tabnews.com.br/issues/84
   // No formato POSTGRES_* o SSL local não é necessário. Em DATABASE_URL o TLS
   // vem do sslmode=require da própria string e não pode ser removido.
   if (!isManagedDatabase) {

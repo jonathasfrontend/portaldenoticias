@@ -64,7 +64,7 @@ async function configUmami() {
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
-        name: 'TabNews Dev',
+        name: 'Marco Dev',
         domain: websiteDomain,
       }),
     }).then((res) => res.json());

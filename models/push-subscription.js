@@ -11,7 +11,7 @@ function configureVapid() {
 
   const publicKey = process.env.VAPID_PUBLIC_KEY || process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
-  const subject = process.env.VAPID_SUBJECT || 'mailto:contato@tabnews.com.br';
+  const subject = process.env.VAPID_SUBJECT || 'mailto:nao-responda@marco.local';
 
   if (!publicKey || !privateKey) {
     return false;

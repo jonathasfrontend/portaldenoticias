@@ -10,7 +10,7 @@ import sourceFeed from 'models/source-feed.js';
 // por hash da URL canônica; feed `enabled=false` não é buscado; item de
 // fonte sem `license` não é inserido; link de origem sempre presente.
 const FETCH_TIMEOUT_MS = 15_000;
-const USER_AGENT = 'TabNewsIngestion/1.0 (+bot; atribuição obrigatória)';
+const USER_AGENT = 'MarcoIngestion/1.0 (+bot; atribuição obrigatória)';
 
 async function ingestFeeds() {
   const feeds = await sourceFeed.findAllEnabled();
