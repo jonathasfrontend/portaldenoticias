@@ -10,12 +10,9 @@ const allow = [
   '.git/',
   '.superpowers/',
   '.playwright-mcp/',
+  'memory/',
   'docs/audit/',
   'docs/relatorio-final-portal-noticias.md',
-  'public/museu/',
-  'memory/',
-  '.env',
-  '.env.example',
 ];
 
 function walk(dir) {
@@ -35,7 +32,7 @@ function walk(dir) {
 }
 
 describe('brand guard', () => {
-  test('nǜo contǸm TabNews/tabnews.com.br fora da allowlist', () => {
+  test('nao contem TabNews/tabnews.com.br fora da allowlist', () => {
     const offenders = [];
     for (const rel of walk(root)) {
       if (rel === 'tests/unit/infra/brand-guard.test.js') continue;
