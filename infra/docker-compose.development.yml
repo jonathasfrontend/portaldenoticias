@@ -1,4 +1,4 @@
-name: 'tabnews'
+name: 'marco'
 services:
   postgres_dev:
     container_name: 'postgres-dev'

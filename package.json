@@ -95,13 +95,14 @@
     "uuid": "9.0.1"
   },
   "scripts": {
-    "dev": "npm run services:seed && npm run next && npm run services:stop",
+    "dev": "npm run next",
     "next": "next dev",
     "worker": "node --import ./infra/worker-register.mjs infra/worker.js",
     "build": "next build",
-    "build:local": "npm run services:seed && next build",
+    "build:local": "node infra/scripts/with-local-db.mjs -- npm run services:seed && node infra/scripts/with-local-db.mjs -- next build",
     "start": "next start",
-    "start:local": "npm run services:seed && next start && npm run services:stop",
+    "start:local": "node infra/scripts/with-local-db.mjs -- npm run services:seed && node infra/scripts/with-local-db.mjs -- next start && npm run services:stop",
+    "test:server": "node infra/scripts/with-local-db.mjs --mailcatcher -- next dev",
     "lighthouse": "node infra/scripts/lighthouse-baseline.mjs",
     "email": "email dev --dir models/transactional/emails --port 3001",
     "services:seed": "kill-port 3000 && npm run services:up && npm run migration:run && npm run migration:seed && npm run umami:config",
@@ -110,7 +111,7 @@
     "services:down": "npm run docker:compose -- down",
     "docker:compose": "docker compose --env-file .env --env-file .env.local -f infra/docker-compose.development.yml",
     "preconcurrently": "kill-port 3000 && npm run services:up",
-    "concurrently": "concurrently -s first -P -k -n next,vitest \"npm run next\" \"vitest {@}\"",
+    "concurrently": "concurrently -s first -P -k -n next,vitest \"npm run test:server\" \"vitest {@}\"",
     "postconcurrently": "npm run services:stop",
     "test": "npm run concurrently -- --hide next -- run",
     "test:watch": "vitest watch",
@@ -133,22 +134,23 @@
   "engines": {
     "node": "20"
   },
-  "name": "tabnews.com.br",
-  "description": "Conteúdos para quem vive de programação e tecnologia.",
+  "name": "marco",
+  "description": "Portal de notícias MARCO.",
   "version": "1.0.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/filipedeschamps/tabnews.com.br.git"
+    "url": "git+https://github.com/jonathasfrontend/portaldenoticias.git"
   },
   "keywords": [
-    "news"
+    "news",
+    "marco"
   ],
-  "author": "Filipe Deschamps",
+  "author": "Jonathas Oliveira",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/filipedeschamps/tabnews.com.br/issues"
+    "url": "https://github.com/jonathasfrontend/portaldenoticias/issues"
   },
-  "homepage": "https://www.tabnews.com.br/",
+  "homepage": "https://github.com/jonathasfrontend/portaldenoticias#readme",
   "config": {
     "commitizen": {
       "path": "./node_modules/cz-conventional-changelog"
