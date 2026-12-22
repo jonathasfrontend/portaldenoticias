@@ -9,7 +9,7 @@ export default function ContentsPage({ adFound, contentListFound, pagination }) 
     <DefaultLayout
       metadata={{
         title: `Página ${pagination.currentPage} · Conteúdos Recentes`,
-        description: 'Conteúdos no TabNews ordenados pelos mais recentes.',
+        description: 'Conteúdos no MARCO ordenados pelos mais recentes.',
       }}>
       <RecentTabNav />
       <ContentList

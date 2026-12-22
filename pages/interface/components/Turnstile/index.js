@@ -64,7 +64,7 @@ export default function Turnstile() {
     if (
       !(await confirm({
         title: 'Executando verificação de segurança!',
-        content: 'Recomendamos continuar para não bloquear funcionalidades do TabNews.',
+        content: 'Recomendamos continuar para não bloquear funcionalidades do MARCO.',
         confirmButtonContent: 'Continuar',
         cancelButtonContent: 'Ignorar',
       }))

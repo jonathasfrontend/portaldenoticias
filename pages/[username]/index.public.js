@@ -230,7 +230,7 @@ function DescriptionForm({
       setGlobalMessageObject({
         type: 'danger',
         position: 'description',
-        text: 'Não foi possível se conectar ao TabNews. Por favor, verifique sua conexão.',
+        text: 'Não foi possível se conectar ao MARCO. Por favor, verifique sua conexão.',
       });
     } finally {
       setIsPosting(false);

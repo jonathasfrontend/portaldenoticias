@@ -8,7 +8,7 @@ export default function ContentsPage({ contentListFound, pagination }) {
     <DefaultLayout
       metadata={{
         title: `Página ${pagination.currentPage} · Classificados Recentes`,
-        description: 'Classificados do TabNews ordenados pelos mais recentes.',
+        description: 'Classificados do MARCO ordenados pelos mais recentes.',
         noIndex: true,
       }}>
       <RecentTabNav />

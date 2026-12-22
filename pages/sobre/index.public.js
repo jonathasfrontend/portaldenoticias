@@ -1,7 +1,7 @@
 import { DefaultLayout, Viewer } from '@/MarcoUI';
 
 export default function Page() {
-  const body = `O TabNews é uma plataforma de notícias e discussões sobre tecnologia, mantida pela comunidade e comprometida com **conteúdo de valor concreto**.
+  const body = `O MARCO é uma plataforma de notícias e discussões sobre tecnologia, mantida pela comunidade e comprometida com **conteúdo de valor concreto**.
 
 ## O que fazemos
 
@@ -20,11 +20,7 @@ Anúncios são identificados com o rótulo **Publicidade** em qualquer posição
 
 ## Assinatura
 
-Análises marcadas como exclusivas para assinantes exibem um trecho inicial aberto; o texto completo fica disponível para quem possui assinatura ativa. Motores de busca e leitores sem JavaScript recebem a matéria completa, preservando o acesso à informação.
-
-## Contato
-
-Dúvidas, sugestões e relatos de erro podem ser enviados pela página de [contato](/contato).`;
+Análises marcadas como exclusivas para assinantes exibem um trecho inicial aberto; o texto completo fica disponível para quem possui assinatura ativa. Motores de busca e leitores sem JavaScript recebem a matéria completa, preservando o acesso à informação.`;
   return (
     <DefaultLayout metadata={{ title: 'Sobre' }}>
       <article className="mx-auto w-full max-w-2xl">

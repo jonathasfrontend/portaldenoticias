@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import snakeize from 'snakeize';
 
-import { UnauthorizedError } from 'errors';
 import logger from 'infra/logger.js';
 import rateLimit from 'infra/rate-limit.js';
 import underMaintenance from 'infra/under-maintenance';
@@ -14,24 +13,9 @@ export const config = {
 
 export async function middleware(request) {
   if (webserver.isProduction && !ip.isRequestFromCloudflare(request)) {
-    const publicErrorObject = new UnauthorizedError({
-      message: 'Host não autorizado. Por favor, acesse https://www.tabnews.com.br.',
-      action: 'Não repita esta requisição.',
-    });
-
-    const privateErrorObject = {
-      ...publicErrorObject,
-      context: {
-        clientIp: ip.extractFromRequest(request),
-      },
-    };
-    logger.info(snakeize(privateErrorObject));
-
-    return new NextResponse(JSON.stringify(publicErrorObject), {
+    return new Response(`Host não autorizado. Por favor, acesse ${webserver.host}.`, {
       status: 401,
-      headers: {
-        'content-type': 'application/json',
-      },
+      headers: { 'content-type': 'text/plain' },
     });
   }
 

@@ -112,7 +112,7 @@ function LoginForm() {
       });
     } catch (error) {
       updateState({
-        globalMessage: { error: 'Não foi possível se conectar ao TabNews. Por favor, verifique sua conexão.' },
+        globalMessage: { error: 'Não foi possível se conectar ao MARCO. Por favor, verifique sua conexão.' },
         loading: { value: false },
       });
     }
@@ -159,7 +159,7 @@ function LoginForm() {
 
       <div className="mt-6 flex flex-col gap-2 text-center text-sm text-muted-foreground">
         <p>
-          Novo no TabNews?{' '}
+          Novo no MARCO?{' '}
           <Link href="/cadastro" className="font-medium text-primary-strong underline underline-offset-4">
             Crie sua conta aqui.
           </Link>

@@ -1,7 +1,7 @@
 import { DefaultLayout, Viewer } from '@/MarcoUI';
 
 export default function Page() {
-  const body = `O expediente reúne as pessoas responsáveis pela operação editorial e técnica do TabNews.
+  const body = `O expediente reúne as pessoas responsáveis pela operação editorial e técnica do MARCO.
 
 ## Edição
 
@@ -15,9 +15,9 @@ export default function Page() {
 
 ## Como falar com o expediente
 
-- Correções e erros: página de [contato](/contato) ou campo de correção na matéria.
-- Privacidade e dados pessoais: página de [contato](/contato), indicando o assunto "Privacidade".
-- Segurança: relatos privados pelo e-mail informado nos [Termos de Uso](/termos-de-uso).
+**Editor responsável / Redação:** informação a definir.
+
+**Privacidade e segurança:** solicitações são tratadas pelos responsáveis pelo projeto, conforme a Política de Privacidade e os Termos de Uso.
 
 Os nomes e funções individuais são publicados conforme autorização de cada responsável.`;
   return (

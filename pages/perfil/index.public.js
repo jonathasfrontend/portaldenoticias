@@ -169,7 +169,7 @@ function EditProfileForm() {
     } catch (error) {
       setGlobalMessageObject({
         type: 'danger',
-        text: 'Não foi possível se conectar ao TabNews. Por favor, verifique sua conexão.',
+        text: 'Não foi possível se conectar ao MARCO. Por favor, verifique sua conexão.',
       });
       setIsLoading(false);
     }

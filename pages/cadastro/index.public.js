@@ -77,7 +77,7 @@ function SignUpForm() {
       });
     } catch (error) {
       updateState({
-        globalMessage: { error: 'Não foi possível se conectar ao TabNews. Por favor, verifique sua conexão.' },
+        globalMessage: { error: 'Não foi possível se conectar ao MARCO. Por favor, verifique sua conexão.' },
         loading: { value: false },
       });
     }

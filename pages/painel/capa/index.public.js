@@ -73,7 +73,7 @@ function CapaEditor() {
       if (!parsed) {
         setMessage({
           variant: 'danger',
-          text: 'Informe a URL da matéria, ex.: https://www.tabnews.com.br/autor/slug.',
+          text: 'Informe a URL da matéria, ex.: https://marco.local/autor/slug.',
         });
         return;
       }
@@ -114,7 +114,7 @@ function CapaEditor() {
       setExpiresAt('');
       await mutate();
     } catch {
-      setMessage({ variant: 'danger', text: 'Não foi possível conectar ao TabNews. Tente novamente.' });
+      setMessage({ variant: 'danger', text: 'Não foi possível conectar ao MARCO. Tente novamente.' });
     } finally {
       setIsSubmitting(false);
     }
@@ -147,7 +147,7 @@ function CapaEditor() {
       setMessage({ variant: 'success', text: `Slot "${slotToRemove}" removido.` });
       await mutate();
     } catch {
-      setMessage({ variant: 'danger', text: 'Não foi possível conectar ao TabNews. Tente novamente.' });
+      setMessage({ variant: 'danger', text: 'Não foi possível conectar ao MARCO. Tente novamente.' });
     }
   }
 
@@ -197,7 +197,7 @@ function CapaEditor() {
                 id="content_url"
                 value={contentUrl}
                 onChange={(event) => setContentUrl(event.target.value)}
-                placeholder="https://www.tabnews.com.br/autor/slug-da-materia"
+                placeholder="https://marco.local/autor/slug-da-materia"
               />
               <p className="text-xs text-muted-foreground">A matéria precisa estar publicada.</p>
             </div>

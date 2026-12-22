@@ -190,7 +190,7 @@ export default function EditorialPanel() {
     } catch {
       setMessage({
         variant: 'destructive',
-        text: 'Não foi possível conectar ao TabNews. Verifique sua conexão e tente novamente.',
+        text: 'Não foi possível conectar ao MARCO. Verifique sua conexão e tente novamente.',
       });
     } finally {
       setBusyId(null);

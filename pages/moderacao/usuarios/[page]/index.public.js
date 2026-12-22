@@ -65,12 +65,12 @@ export default function UsersPage() {
     <DefaultLayout
       metadata={{
         title: `Página ${pagination.currentPage} · Usuários`,
-        description: 'Lista de usuários do TabNews.',
+        description: 'Lista de usuários do MARCO.',
       }}>
       <div className="mx-auto w-full max-w-4xl">
         <div className="mb-6">
           <h1 className="font-display text-3xl font-semibold tracking-tight">Usuários</h1>
-          <p className="text-sm text-muted-foreground">Lista de usuários do TabNews.</p>
+          <p className="text-sm text-muted-foreground">Lista de usuários do MARCO.</p>
         </div>
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
           <UserList userList={userListFound} pagination={pagination} />

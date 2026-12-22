@@ -1,7 +1,7 @@
 import { DefaultLayout, Viewer } from '@/MarcoUI';
 
 export default function Page() {
-  const body = `O TabNews corrige erros de forma pública. Toda matéria corrigida exibe, no fim do texto, o registro da correção e a data da última atualização.
+  const body = `O MARCO corrige erros de forma pública. Toda matéria corrigida exibe, no fim do texto, o registro da correção e a data da última atualização.
 
 ## Quando corrigimos
 
@@ -19,7 +19,7 @@ Correções não apagam o histórico: o registro permanece visível na página d
 
 ## Como pedir uma correção
 
-Envie o link da matéria e a descrição do erro pela página de [contato](/contato). Também é possível usar o campo de correção disponível para autores e editores.
+Envie o link da matéria e a descrição do erro pelos canais oficiais do projeto. Também é possível usar o campo de correção disponível para autores e editores.
 
 ## Erros graves
 

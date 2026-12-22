@@ -9,7 +9,7 @@ export default function CommentsPage({ adFound, contentListFound, pagination }) 
     <DefaultLayout
       metadata={{
         title: `Página ${pagination.currentPage} · Comentários Recentes`,
-        description: 'Comentários no TabNews ordenados pelos mais recentes.',
+        description: 'Comentários no MARCO ordenados pelos mais recentes.',
       }}>
       <RecentTabNav />
       <ContentList

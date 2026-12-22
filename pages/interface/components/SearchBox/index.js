@@ -87,9 +87,9 @@ export default function useSearchBox() {
 
     return (
       <Dialog open={isOpen} onOpenChange={(open) => (open ? setIsOpen(true) : handleClose())}>
-        <DialogContent className="max-w-[620px] gap-0 p-0 [&>button.absolute]:hidden" aria-label="Buscar no TabNews">
+        <DialogContent className="max-w-[620px] gap-0 p-0 [&>button.absolute]:hidden" aria-label="Buscar no MARCO">
           <div className="flex items-center justify-between p-4 pb-2">
-            <DialogTitle className="text-base font-semibold text-foreground">Buscar no TabNews</DialogTitle>
+            <DialogTitle className="text-base font-semibold text-foreground">Buscar no MARCO</DialogTitle>
             <button
               type="button"
               aria-label="Fechar busca"

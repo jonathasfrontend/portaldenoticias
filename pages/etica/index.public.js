@@ -1,7 +1,7 @@
 import { DefaultLayout, Viewer } from '@/MarcoUI';
 
 export default function Page() {
-  const body = `Esta é a política editorial do TabNews. Ela vale para todo conteúdo publicado nas editorias do site.
+  const body = `Esta é a política editorial do MARCO. Ela vale para todo conteúdo publicado nas editorias do site.
 
 ## Princípios
 
@@ -17,7 +17,7 @@ Autores e editores devem declarar qualquer vínculo com organizações citadas n
 
 ## Denúncias
 
-Relatos de erro, parcialidade ou violação desta política devem ser enviados pela página de [contato](/contato).`;
+Relatos de erro, parcialidade ou violação desta política devem ser enviados pelos canais oficiais do projeto.`;
   return (
     <DefaultLayout metadata={{ title: 'Ética e princípios editoriais' }}>
       <article className="mx-auto w-full max-w-2xl">

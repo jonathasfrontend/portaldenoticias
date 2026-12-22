@@ -1,7 +1,7 @@
 import { DefaultLayout, Viewer } from '@/MarcoUI';
 
 export default function Page() {
-  const body = `Esta política descreve quais dados o TabNews coleta, para que servem e como você pode controlá-los, em conformidade com a Lei Geral de Proteção de Dados (LGPD).
+  const body = `Esta política descreve quais dados o MARCO coleta, para que servem e como você pode controlá-los, em conformidade com a Lei Geral de Proteção de Dados (LGPD).
 
 ## Dados que coletamos
 
@@ -21,7 +21,7 @@ Não vendemos dados pessoais. Informações só são compartilhadas quando exigi
 
 ## Seus direitos
 
-Você pode solicitar acesso, correção ou exclusão dos seus dados pela página de [contato](/contato). A exclusão da conta remove seus dados pessoais, preservando o histórico público de conteúdos conforme os [Termos de Uso](/termos-de-uso).
+Você pode solicitar acesso, correção ou exclusão dos seus dados com os responsáveis pelo projeto. A exclusão da conta remove seus dados pessoais, preservando o histórico público de conteúdos conforme os [Termos de Uso](/termos-de-uso).
 
 ## Segurança
 

@@ -10,7 +10,7 @@ import { Label } from '@/ui/label';
 import { createErrorMessage, useUser } from 'pages/interface';
 
 const totpEndpoint = '/api/v1/users/me/totp';
-const connectionErrorMessage = 'Não foi possível se conectar ao TabNews. Por favor, verifique sua conexão.';
+const connectionErrorMessage = 'Não foi possível se conectar ao MARCO. Por favor, verifique sua conexão.';
 
 // Endpoints (Task 14): GET status → { enabled, recovery_codes_remaining };
 // POST setup { password } → { secret, uri }; POST enable { code } →

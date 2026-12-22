@@ -369,11 +369,10 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
               content: (
                 <Alert variant="warning">
                   <AlertDescription>
-                    ⚠ Atenção: Pedimos encarecidamente que{' '}
-                    <Link href="https://www.tabnews.com.br/filipedeschamps/tentando-construir-um-pedaco-de-internet-mais-massa">
-                      leia isso antes
-                    </Link>{' '}
-                    de fazer essa publicação.
+                    <p>
+                      ⚠ Atenção: Publicações curtas têm menor chance de qualificação. Considere adicionar contexto,
+                      fontes ou detalhes para aumentar o valor da publicação.
+                    </p>
                   </AlertDescription>
                 </Alert>
               ),
@@ -504,7 +503,7 @@ function EditMode({ contentObject, setContentObject, setComponentMode, localStor
         .then(processResponse)
         .catch(() => {
           setGlobalErrorMessage({
-            error: { message: 'Não foi possível se conectar ao TabNews. Por favor, verifique sua conexão.' },
+            error: { message: 'Não foi possível se conectar ao MARCO. Por favor, verifique sua conexão.' },
           });
           setIsPosting(false);
         });

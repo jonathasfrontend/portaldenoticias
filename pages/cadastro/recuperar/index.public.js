@@ -102,7 +102,7 @@ function RecoverPasswordForm() {
     } catch (error) {
       setGlobalMessageObject({
         type: 'danger',
-        message: 'Não foi possível se conectar ao TabNews. Por favor, verifique sua conexão.',
+        message: 'Não foi possível se conectar ao MARCO. Por favor, verifique sua conexão.',
       });
       setIsLoading(false);
     }
