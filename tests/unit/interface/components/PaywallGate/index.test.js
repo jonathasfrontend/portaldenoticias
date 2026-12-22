@@ -8,7 +8,7 @@ vi.mock('swr', () => ({
   default: useSWRMock,
 }));
 
-vi.mock('@/TabNewsUI', () => {
+vi.mock('@/MarcoUI', () => {
   function Box({ as: Component = 'div', children, sx, ...props }) {
     return <Component {...props}>{children}</Component>;
   }

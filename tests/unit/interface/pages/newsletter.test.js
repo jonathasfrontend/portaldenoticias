@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import ConfirmNewsletter from 'pages/newsletter/confirmar/index.public.js';
 import UnsubscribeNewsletter from 'pages/newsletter/descadastrar/index.public.js';
 
-vi.mock('@/TabNewsUI', async (importOriginal) => {
+vi.mock('@/MarcoUI', async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, DefaultLayout: ({ children }) => <>{children}</> };
 });

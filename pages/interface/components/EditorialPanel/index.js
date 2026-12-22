@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react';
 import useSWR from 'swr';
 
-import { Link, Viewer } from '@/TabNewsUI';
+import { Link, Viewer } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Button } from '@/ui/button';
 import { Card, CardContent } from '@/ui/card';

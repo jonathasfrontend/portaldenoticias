@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { DefaultLayout } from '@/TabNewsUI';
+import { DefaultLayout } from '@/MarcoUI';
 
 export default function ConfirmSignup() {
   const [email, setEmail] = useState('');

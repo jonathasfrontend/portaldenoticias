@@ -16,8 +16,8 @@ import {
   RelatedContent,
   TabCoinButtons,
   Tooltip,
-} from '@/TabNewsUI';
-import { CommentDiscussionIcon, CommentIcon, UnfoldIcon } from '@/TabNewsUI/icons';
+} from '@/MarcoUI';
+import { CommentDiscussionIcon, CommentIcon, UnfoldIcon } from '@/MarcoUI/icons';
 import { NotFoundError, ValidationError } from 'errors';
 import webserver from 'infra/webserver.js';
 import authorization from 'models/authorization.js';

@@ -2,7 +2,7 @@ import dynamic from 'next/dynamic';
 import { getStaticPropsRevalidate } from 'next-swr';
 import useSWR from 'swr';
 
-import { DefaultLayout } from '@/TabNewsUI';
+import { DefaultLayout } from '@/MarcoUI';
 import analytics from 'models/analytics.js';
 import { useUser } from 'pages/interface';
 

@@ -5,7 +5,7 @@ import Home from 'pages/index.public.js';
 
 let capturedMetadata;
 
-vi.mock('@/TabNewsUI', () => {
+vi.mock('@/MarcoUI', () => {
   function DefaultLayout({ metadata, children, containerWidth }) {
     capturedMetadata = { ...metadata, containerWidth };
     return <div data-testid="layout">{children}</div>;

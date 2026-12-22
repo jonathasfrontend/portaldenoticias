@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { ButtonWithLoader } from '@/TabNewsUI';
+import { ButtonWithLoader } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';

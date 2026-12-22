@@ -3,7 +3,7 @@ import parseLinkHeader from 'parse-link-header';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { DefaultLayout, UserList } from '@/TabNewsUI';
+import { DefaultLayout, UserList } from '@/MarcoUI';
 import { useUser } from 'pages/interface';
 
 const basePath = '/moderacao/usuarios';

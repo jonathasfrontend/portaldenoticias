@@ -2,7 +2,7 @@ import { AlertTriangle, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { Link } from '@/TabNewsUI';
+import { Link } from '@/MarcoUI';
 
 const DISMISSED_KEY = 'breaking-bar-dismissed';
 

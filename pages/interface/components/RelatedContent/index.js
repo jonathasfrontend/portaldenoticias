@@ -1,4 +1,4 @@
-import { Link, PastTime } from '@/TabNewsUI';
+import { Link, PastTime } from '@/MarcoUI';
 
 export default function RelatedContent({ related, title = 'Leia também', ...props }) {
   if (!related?.length) {

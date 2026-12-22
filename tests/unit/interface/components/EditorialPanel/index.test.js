@@ -65,7 +65,7 @@ vi.mock('pages/interface', () => ({
   createErrorMessage: (body) => body?.message || 'erro',
 }));
 
-vi.mock('@/TabNewsUI', () => ({
+vi.mock('@/MarcoUI', () => ({
   Box: ({ as: Comp = 'div', children, ...props }) => <Comp {...props}>{children}</Comp>,
   Button: ({ children, ...props }) => <button {...props}>{children}</button>,
   Flash: ({ children }) => <div role="status">{children}</div>,

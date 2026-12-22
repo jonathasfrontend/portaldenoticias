@@ -1,4 +1,4 @@
-import { DefaultLayout, Link } from '@/TabNewsUI';
+import { DefaultLayout, Link } from '@/MarcoUI';
 
 export default function ConfirmRecoverPassword() {
   return (

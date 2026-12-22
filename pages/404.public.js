@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-import { DefaultLayout, Link } from '@/TabNewsUI';
+import { DefaultLayout, Link } from '@/MarcoUI';
 import botSleepyFaceDarkTransparent from 'public/brand/bot-sleepy-face-dark-transparent.svg';
 
 export default function Custom404() {

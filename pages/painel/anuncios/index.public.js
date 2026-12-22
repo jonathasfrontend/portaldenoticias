@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { DefaultLayout, Link } from '@/TabNewsUI';
+import { DefaultLayout, Link } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Button } from '@/ui/button';
 import { Card, CardContent } from '@/ui/card';

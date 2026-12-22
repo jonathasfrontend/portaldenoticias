@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { DefaultLayout } from '@/TabNewsUI';
+import { DefaultLayout } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 
 export default function ConfirmNewsletter() {

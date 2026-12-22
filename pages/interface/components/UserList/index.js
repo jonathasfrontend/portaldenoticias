@@ -1,4 +1,4 @@
-import { Link, Pagination, PastTime, SkeletonLoader } from '@/TabNewsUI';
+import { Link, Pagination, PastTime, SkeletonLoader } from '@/MarcoUI';
 
 export default function UserListPaginated({ userList, pagination }) {
   const listNumberStart = pagination.perPage * (pagination.currentPage - 1) + 1;

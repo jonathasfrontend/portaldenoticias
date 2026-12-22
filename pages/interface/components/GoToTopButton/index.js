@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { ChevronUpIcon } from '@/TabNewsUI/icons';
+import { ChevronUpIcon } from '@/MarcoUI/icons';
 
 export default function GoToTopButton({ target = 'header' }) {
   const [isVisible, setIsVisible] = useState(true);

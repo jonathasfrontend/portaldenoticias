@@ -1,4 +1,4 @@
-import { Tooltip } from '@/TabNewsUI';
+import { Tooltip } from '@/MarcoUI';
 
 export default function TabCoinBalanceTooltip({ children, credit, debit, ...props }) {
   function getLabel() {

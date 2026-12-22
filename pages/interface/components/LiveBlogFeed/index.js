@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 
-import { ButtonWithLoader, PastTime, Viewer } from '@/TabNewsUI';
+import { ButtonWithLoader, PastTime, Viewer } from '@/MarcoUI';
 import { useUser } from 'pages/interface';
 
 export default function LiveBlogFeed({ content }) {

@@ -36,7 +36,7 @@ vi.mock('swr', () => ({
 }));
 
 // DefaultLayout puxa header/footer/rotas no jsdom; demais componentes reais.
-vi.mock('@/TabNewsUI', async (importOriginal) => {
+vi.mock('@/MarcoUI', async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, DefaultLayout: ({ children }) => <>{children}</> };
 });

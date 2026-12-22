@@ -2,7 +2,7 @@ import { useRouter } from 'next/router';
 import QRCode from 'qrcode';
 import { useCallback, useEffect, useState } from 'react';
 
-import { ButtonWithLoader, DefaultLayout } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';

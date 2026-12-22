@@ -1,4 +1,4 @@
-import { DefaultLayout, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/MarcoUI';
 
 export default function Page() {
   const body = `O TabNews é uma plataforma de notícias e discussões sobre tecnologia, mantida pela comunidade e comprometida com **conteúdo de valor concreto**.

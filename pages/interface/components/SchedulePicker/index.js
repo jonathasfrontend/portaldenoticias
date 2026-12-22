@@ -1,6 +1,6 @@
 ﻿import { useState } from 'react';
 
-import { ButtonWithLoader } from '@/TabNewsUI';
+import { ButtonWithLoader } from '@/MarcoUI';
 import { Input } from '@/ui/input';
 
 export default function SchedulePicker({ onSchedule, isLoading, disabled }) {

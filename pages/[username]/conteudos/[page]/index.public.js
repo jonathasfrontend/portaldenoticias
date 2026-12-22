@@ -1,8 +1,8 @@
 import { useRouter } from 'next/router';
 import { getStaticPropsRevalidate } from 'next-swr';
 
-import { ContentList, DefaultLayout, UserHeader } from '@/TabNewsUI';
-import { FaUser } from '@/TabNewsUI/icons';
+import { ContentList, DefaultLayout, UserHeader } from '@/MarcoUI';
+import { FaUser } from '@/MarcoUI/icons';
 import { NotFoundError } from 'errors';
 import authorization from 'models/authorization.js';
 import content from 'models/content.js';

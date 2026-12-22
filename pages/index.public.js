@@ -1,6 +1,6 @@
 import { getStaticPropsRevalidate } from 'next-swr';
 
-import { AdBanner, ContentList, DefaultLayout, HeroCard } from '@/TabNewsUI';
+import { AdBanner, ContentList, DefaultLayout, HeroCard } from '@/MarcoUI';
 import webserver from 'infra/webserver.js';
 import content from 'models/content.js';
 import homeSlot from 'models/home-slot.js';

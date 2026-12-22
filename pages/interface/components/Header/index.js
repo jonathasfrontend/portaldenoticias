@@ -11,8 +11,8 @@ import {
   ThemeSwitcher,
   Tooltip,
   useSearchBox,
-} from '@/TabNewsUI';
-import { CgTab, GearIcon, ListUnorderedIcon, PersonIcon, PlusIcon, SignOutIcon } from '@/TabNewsUI/icons';
+} from '@/MarcoUI';
+import { CgTab, GearIcon, ListUnorderedIcon, PersonIcon, PlusIcon, SignOutIcon } from '@/MarcoUI/icons';
 import { Button } from '@/ui/button';
 import {
   DropdownMenu,
@@ -152,10 +152,7 @@ export default function HeaderComponent() {
             aria-current={asPath === '/' ? 'page' : false}
             className="mr-2 gap-2 text-foreground hover:text-foreground">
             <CgTab size={32} />
-            <span className="hidden font-display text-base font-semibold tracking-tight sm:inline">
-              <span>Tab</span>
-              <span className="text-primary">News</span>
-            </span>
+            <span className="hidden font-display text-base font-semibold tracking-tight sm:inline">MARCO</span>
           </HeaderLink>
 
           <HeaderLink

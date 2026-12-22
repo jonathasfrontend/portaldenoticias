@@ -1,17 +1,10 @@
-import { Link } from '@/TabNewsUI';
-import { CgTab } from '@/TabNewsUI/icons';
+import { Link } from '@/MarcoUI';
+import { CgTab } from '@/MarcoUI/icons';
 
 const footerLinks = [
-  { href: '/contato', label: 'Contato' },
-  { href: '/politica-de-correcoes', label: 'Correções' },
-  { href: '/etica', label: 'Ética' },
-  { href: '/expediente', label: 'Expediente' },
   { href: '/faq', label: 'FAQ' },
-  { href: 'https://github.com/filipedeschamps/tabnews.com.br', label: 'GitHub' },
-  { href: '/museu', label: 'Museu' },
   { href: '/privacidade', label: 'Privacidade' },
   { href: '/recentes/rss', label: 'RSS' },
-  { href: '/sobre', label: 'Sobre' },
   { href: '/status', label: 'Status' },
   { href: '/termos-de-uso', label: 'Termos de Uso' },
 ];
@@ -27,7 +20,7 @@ export default function Footer(props) {
             className="inline-flex items-center text-muted-foreground hover:text-foreground">
             <CgTab size={26} />
           </Link>
-          <span className="font-display text-base font-semibold text-foreground">TabNews</span>
+          <span className="font-display text-base font-semibold text-foreground">MARCO</span>
           <span aria-hidden="true">·</span>
           <span>&copy; {new Date().getFullYear()}</span>
         </div>

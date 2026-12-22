@@ -1,7 +1,7 @@
 import { Feed } from 'feed';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { Viewer } from '@/TabNewsUI';
+import { Viewer } from '@/MarcoUI';
 import webserver from 'infra/webserver.js';
 import removeMarkdown from 'models/remove-markdown';
 

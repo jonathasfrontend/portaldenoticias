@@ -1,4 +1,4 @@
-import { DefaultLayout, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/MarcoUI';
 
 export default function Page() {
   const body = `O TabNews corrige erros de forma pública. Toda matéria corrigida exibe, no fim do texto, o registro da correção e a data da última atualização.

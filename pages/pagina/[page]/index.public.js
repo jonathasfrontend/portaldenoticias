@@ -1,6 +1,6 @@
 import { getStaticPropsRevalidate } from 'next-swr';
 
-import { ContentList, DefaultLayout } from '@/TabNewsUI';
+import { ContentList, DefaultLayout } from '@/MarcoUI';
 import { getRecentStaticProps } from 'queries/recentQueries';
 
 export default function Home({ adsFound, contentListFound, pagination }) {

@@ -2,7 +2,7 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
-import { DefaultLayout } from '@/TabNewsUI';
+import { DefaultLayout } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { createErrorMessage, useUser } from 'pages/interface';
 

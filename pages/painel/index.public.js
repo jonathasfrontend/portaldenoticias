@@ -1,7 +1,7 @@
 ﻿import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 
-import { DefaultLayout, EditorialPanel } from '@/TabNewsUI';
+import { DefaultLayout, EditorialPanel } from '@/MarcoUI';
 import { useUser } from 'pages/interface';
 
 export default function PainelPage() {

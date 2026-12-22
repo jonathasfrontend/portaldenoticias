@@ -1,6 +1,6 @@
 import ContentLoader from 'react-content-loader';
 
-import { useTheme } from '@/TabNewsUI';
+import { useTheme } from '@/MarcoUI';
 
 /**
  * @param {import('react-content-loader').IContentLoaderProps} props

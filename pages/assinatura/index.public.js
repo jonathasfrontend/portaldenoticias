@@ -2,7 +2,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { ButtonWithLoader, DefaultLayout, Link } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout, Link } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Button } from '@/ui/button';
 import { createErrorMessage, useUser } from 'pages/interface';

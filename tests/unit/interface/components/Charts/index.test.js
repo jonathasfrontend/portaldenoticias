@@ -24,7 +24,7 @@ vi.mock('recharts', () => ({
 
 const themeState = vi.hoisted(() => ({ resolvedColorMode: 'light' }));
 
-vi.mock('@/TabNewsUI', () => ({
+vi.mock('@/MarcoUI', () => ({
   useTheme: () => ({ resolvedColorMode: themeState.resolvedColorMode }),
 }));
 

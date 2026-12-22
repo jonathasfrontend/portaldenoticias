@@ -1,5 +1,5 @@
-import { Tooltip } from '@/TabNewsUI';
-import { SquareFillIcon } from '@/TabNewsUI/icons';
+import { Tooltip } from '@/MarcoUI';
+import { SquareFillIcon } from '@/MarcoUI/icons';
 
 export default function TabCashCount({ amount, direction, mode = 'tooltip', sx: _sx }) {
   const modes = {

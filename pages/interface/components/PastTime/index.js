@@ -2,7 +2,7 @@ import { format, formatDistanceToNowStrict } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useEffect, useState } from 'react';
 
-import { Tooltip } from '@/TabNewsUI';
+import { Tooltip } from '@/MarcoUI';
 
 function formatTooltipLabel(date, gmt = false) {
   const displayFormat = gmt ? "EEEE, d 'de' MMMM 'de' yyyy 'às' HH:mm z" : "EEEE, d 'de' MMMM 'de' yyyy 'às' HH:mm";

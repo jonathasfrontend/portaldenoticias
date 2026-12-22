@@ -1,6 +1,6 @@
 import GoToTopButton from '@/GoToTopButton';
 import { cn } from '@/lib/utils';
-import { BreakingBar, Footer, Header, NewsletterForm, SectionNav } from '@/TabNewsUI';
+import { BreakingBar, Footer, Header, NewsletterForm, SectionNav } from '@/MarcoUI';
 import { Head } from 'pages/interface';
 
 const WIDTH_CLASSES = {

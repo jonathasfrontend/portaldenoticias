@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { ButtonWithLoader, DefaultLayout } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';

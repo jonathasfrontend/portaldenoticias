@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import useSWR from 'swr';
 
-import { Content, DefaultLayout, Link } from '@/TabNewsUI';
+import { Content, DefaultLayout, Link } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { useUser } from 'pages/interface';
 

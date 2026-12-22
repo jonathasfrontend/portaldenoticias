@@ -2,7 +2,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 
 import ContentTagsField, { parseTagsInput } from 'pages/interface/components/ContentTagsField';
 
-vi.mock('@/TabNewsUI', () => {
+vi.mock('@/MarcoUI', () => {
   function TextInput(props) {
     return <input {...props} />;
   }

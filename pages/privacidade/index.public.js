@@ -1,4 +1,4 @@
-import { DefaultLayout, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/MarcoUI';
 
 export default function Page() {
   const body = `Esta política descreve quais dados o TabNews coleta, para que servem e como você pode controlá-los, em conformidade com a Lei Geral de Proteção de Dados (LGPD).

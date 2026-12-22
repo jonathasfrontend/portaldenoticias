@@ -2,7 +2,7 @@ import { passwordConfirmable, passwordConfirmation, useForm } from '@tabnews/for
 import { useRouter } from 'next/router';
 
 import FormField from '@/FormField';
-import { ButtonWithLoader, DefaultLayout } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { createErrorMessage } from 'pages/interface';
 

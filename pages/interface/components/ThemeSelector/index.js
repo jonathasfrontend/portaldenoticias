@@ -1,4 +1,4 @@
-import { MoonIcon, SunIcon } from '@/TabNewsUI/icons';
+import { MoonIcon, SunIcon } from '@/MarcoUI/icons';
 import { useTheme } from '@/ThemeProvider';
 
 const OPTIONS = [

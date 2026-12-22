@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
 import FormField from '@/FormField';
-import { ButtonWithLoader, DefaultLayout, Link } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout, Link } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Input } from '@/ui/input';
 import { createErrorMessage, useUser } from 'pages/interface';

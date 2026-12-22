@@ -5,7 +5,7 @@ import 'bytemd/dist/index.css';
 import './interface/styles/globals.css';
 
 import ConsentBanner, { readAnalyticsConsent } from '@/ConsentBanner';
-import { ThemeProvider, Turnstile } from '@/TabNewsUI';
+import { ThemeProvider, Turnstile } from '@/MarcoUI';
 import { Analytics, DefaultHead, UserProvider } from 'pages/interface';
 
 import { inter, newsreader } from './interface/fonts';

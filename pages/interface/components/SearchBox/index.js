@@ -2,7 +2,7 @@ import { useRouter } from 'next/router';
 import { useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
-import { SearchIcon, XCircleFillIcon } from '@/TabNewsUI/icons';
+import { SearchIcon, XCircleFillIcon } from '@/MarcoUI/icons';
 import { Button } from '@/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/ui/dialog';
 import { Input } from '@/ui/input';

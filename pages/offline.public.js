@@ -1,4 +1,4 @@
-import { DefaultLayout, Link } from '@/TabNewsUI';
+import { DefaultLayout, Link } from '@/MarcoUI';
 import Head from 'pages/interface/components/Head';
 
 export default function Offline() {

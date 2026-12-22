@@ -1,6 +1,6 @@
 import { getStaticPropsRevalidate } from 'next-swr';
 
-import { ContentList, DefaultLayout } from '@/TabNewsUI';
+import { ContentList, DefaultLayout } from '@/MarcoUI';
 import editorialPage from 'models/editorial-page.js';
 
 export default function TagPage({ entityFound, contentListFound, pagination }) {

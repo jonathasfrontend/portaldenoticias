@@ -2,7 +2,7 @@
 
 import SearchResults from 'pages/interface/components/SearchResults';
 
-vi.mock('@/TabNewsUI', () => ({
+vi.mock('@/MarcoUI', () => ({
   EmptyState: ({ title }) => <div>{title}</div>,
   Link: ({ href, children, ...props }) => (
     <a href={href} {...props}>
@@ -12,7 +12,7 @@ vi.mock('@/TabNewsUI', () => ({
   PastTime: () => <span>agora</span>,
 }));
 
-vi.mock('@/TabNewsUI/icons', () => ({
+vi.mock('@/MarcoUI/icons', () => ({
   ChevronLeftIcon: () => null,
   ChevronRightIcon: () => null,
 }));

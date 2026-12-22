@@ -1,4 +1,4 @@
-import { DefaultLayout, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/MarcoUI';
 
 export default function Page() {
   const body = `Ao utilizar o TabNews você está de acordo com os seguintes termos:

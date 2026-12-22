@@ -6,7 +6,7 @@ vi.mock('next/router', () => ({ useRouter: () => ({ asPath: '/publicar', push: v
 vi.mock('pages/interface', () => ({
   useUser: () => ({ user: { username: 'autora' }, isLoading: false }),
 }));
-vi.mock('@/TabNewsUI', () => ({
+vi.mock('@/MarcoUI', () => ({
   Box: ({ children }) => <div>{children}</div>,
   Content: () => <div data-testid="editor" />,
   DefaultLayout: ({ children }) => <div>{children}</div>,

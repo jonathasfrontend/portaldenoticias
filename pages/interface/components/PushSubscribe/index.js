@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { ButtonWithLoader } from '@/TabNewsUI';
+import { ButtonWithLoader } from '@/MarcoUI';
 
 // Estados: null (desconhecido) | 'checking' | 'supported' | 'unconfigured'
 // | 'denied' | 'subscribed' | 'error'. O botão vive no Header, então o

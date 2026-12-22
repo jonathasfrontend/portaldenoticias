@@ -3,7 +3,6 @@ import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 
-import SchedulePicker from '@/SchedulePicker';
 import {
   ButtonWithLoader,
   CharacterCount,
@@ -18,8 +17,9 @@ import {
   ReadTime,
   Tooltip,
   VideoEmbed,
-} from '@/TabNewsUI';
-import { KebabHorizontalIcon, LinkIcon, PencilIcon, ShareIcon, TrashIcon } from '@/TabNewsUI/icons';
+} from '@/MarcoUI';
+import { KebabHorizontalIcon, LinkIcon, PencilIcon, ShareIcon, TrashIcon } from '@/MarcoUI/icons';
+import SchedulePicker from '@/SchedulePicker';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Button } from '@/ui/button';
 import { Checkbox } from '@/ui/checkbox';

@@ -1,4 +1,4 @@
-import { DefaultLayout, Viewer } from '@/TabNewsUI';
+import { DefaultLayout, Viewer } from '@/MarcoUI';
 
 export default function Page() {
   const body = `Esta é a política editorial do TabNews. Ela vale para todo conteúdo publicado nas editorias do site.

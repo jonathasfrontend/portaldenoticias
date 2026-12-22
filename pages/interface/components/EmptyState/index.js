@@ -1,4 +1,4 @@
-import { PlusIcon } from '@/TabNewsUI/icons';
+import { PlusIcon } from '@/MarcoUI/icons';
 import { Button } from '@/ui/button';
 
 export default function EmptyState(props) {

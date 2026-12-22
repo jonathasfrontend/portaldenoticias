@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-import { DefaultLayout, Link } from '@/TabNewsUI';
+import { DefaultLayout, Link } from '@/MarcoUI';
 import botDeadFaceDarkTransparent from 'public/brand/bot-dead-face-dark-transparent.svg';
 
 export default function Custom500() {

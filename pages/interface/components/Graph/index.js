@@ -2,8 +2,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Network } from 'vis-network';
 
-import { Link, useTheme } from '@/TabNewsUI';
-import { FaPause, FaPlay } from '@/TabNewsUI/icons';
+import { Link, useTheme } from '@/MarcoUI';
+import { FaPause, FaPlay } from '@/MarcoUI/icons';
 import { Button } from '@/ui/button';
 import { Checkbox } from '@/ui/checkbox';
 import { Input } from '@/ui/input';

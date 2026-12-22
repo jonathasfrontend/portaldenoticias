@@ -59,7 +59,7 @@ vi.mock('swr', () => ({
   },
 }));
 
-vi.mock('@/TabNewsUI', async (importOriginal) => {
+vi.mock('@/MarcoUI', async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, DefaultLayout: ({ children }) => <>{children}</> };
 });

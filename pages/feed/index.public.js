@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 
-import { ContentList, DefaultLayout, Link } from '@/TabNewsUI';
+import { ContentList, DefaultLayout, Link } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Button } from '@/ui/button';
 import { useUser } from 'pages/interface';

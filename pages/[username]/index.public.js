@@ -14,8 +14,8 @@ import {
   useConfirm,
   UserHeader,
   Viewer,
-} from '@/TabNewsUI';
-import { CircleSlashIcon, GearIcon, KebabHorizontalIcon } from '@/TabNewsUI/icons';
+} from '@/MarcoUI';
+import { CircleSlashIcon, GearIcon, KebabHorizontalIcon } from '@/MarcoUI/icons';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Button } from '@/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/ui/dropdown-menu';

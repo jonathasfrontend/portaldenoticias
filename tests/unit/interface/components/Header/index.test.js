@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 
 import Header from '@/Header';
-import { ThemeProvider } from '@/TabNewsUI';
+import { ThemeProvider } from '@/MarcoUI';
 
 const { pushMock, logoutMock, state } = vi.hoisted(() => ({
   pushMock: vi.fn(),
@@ -29,7 +29,7 @@ vi.mock('pages/interface', () => ({
   useUser: () => ({ user: state.user, isLoading: false, logout: logoutMock }),
 }));
 
-vi.mock('@/TabNewsUI', async (importOriginal) => {
+vi.mock('@/MarcoUI', async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,

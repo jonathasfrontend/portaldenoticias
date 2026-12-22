@@ -1,6 +1,6 @@
 ﻿import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 
-import { useTheme } from '@/TabNewsUI';
+import { useTheme } from '@/MarcoUI';
 
 export function BarChart({ title, data, yDataKey, name, fill = 'var(--chart-1)', xDataKey = 'date' }) {
   const { resolvedColorMode } = useTheme();

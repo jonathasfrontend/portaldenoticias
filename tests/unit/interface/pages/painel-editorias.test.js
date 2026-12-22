@@ -30,7 +30,7 @@ vi.mock('pages/interface', () => ({
   createErrorMessage: (body) => body?.message ?? 'Erro inesperado.',
 }));
 
-vi.mock('@/TabNewsUI', () => ({
+vi.mock('@/MarcoUI', () => ({
   DefaultLayout: ({ children }) => <div>{children}</div>,
 }));
 

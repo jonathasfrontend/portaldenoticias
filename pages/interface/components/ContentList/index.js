@@ -10,8 +10,8 @@ import {
   PastTime,
   TabCoinBalanceTooltip,
   Tooltip,
-} from '@/TabNewsUI';
-import { CommentIcon } from '@/TabNewsUI/icons';
+} from '@/MarcoUI';
+import { CommentIcon } from '@/MarcoUI/icons';
 import titleVariant from 'models/title-variant.js';
 
 const DEFAULT_AD_FREQUENCY = 5;

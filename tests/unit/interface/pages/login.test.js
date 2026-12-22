@@ -25,7 +25,7 @@ vi.mock('pages/interface', () => ({
 
 // FormField, Box, Flash, Heading, Link, Text e ButtonWithLoader reais — só o
 // DefaultLayout é substituído para não puxar header/footer no jsdom.
-vi.mock('@/TabNewsUI', async (importOriginal) => {
+vi.mock('@/MarcoUI', async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, DefaultLayout: ({ children }) => <>{children}</> };
 });

@@ -10,7 +10,7 @@ vi.mock('@/GoToTopButton', () => ({
   default: () => null,
 }));
 
-vi.mock('@/TabNewsUI', () => {
+vi.mock('@/MarcoUI', () => {
   function Box({ as: Component = 'div', children, sx, className, ...props }) {
     return (
       <Component className={className} {...props}>

@@ -2,7 +2,7 @@ import { email, password, useForm, username } from '@tabnews/forms';
 import { useRouter } from 'next/router';
 
 import FormField from '@/FormField';
-import { ButtonWithLoader, DefaultLayout, Link } from '@/TabNewsUI';
+import { ButtonWithLoader, DefaultLayout, Link } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { createErrorMessage } from 'pages/interface';
 

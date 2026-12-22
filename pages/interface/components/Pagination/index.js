@@ -1,5 +1,5 @@
-import { Link } from '@/TabNewsUI';
-import { ChevronLeftIcon, ChevronRightIcon } from '@/TabNewsUI/icons';
+import { Link } from '@/MarcoUI';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/MarcoUI/icons';
 
 const pageLinkClassName =
   'inline-flex items-center gap-1 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground';

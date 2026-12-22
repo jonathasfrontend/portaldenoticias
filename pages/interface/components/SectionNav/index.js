@@ -1,6 +1,6 @@
 import useSWR from 'swr';
 
-import { Link } from '@/TabNewsUI';
+import { Link } from '@/MarcoUI';
 
 export default function SectionNav({ sections: sectionsFromProps }) {
   const { data } = useSWR('/api/v1/sections', {

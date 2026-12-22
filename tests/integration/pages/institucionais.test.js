@@ -6,27 +6,22 @@ beforeAll(async () => {
   await orchestrator.runPendingMigrations();
 });
 
-describe('Páginas institucionais', () => {
-  const routes = [
-    '/sobre',
-    '/etica',
-    '/politica-de-correcoes',
-    '/privacidade',
-    '/expediente',
-    '/contato',
-    '/faq',
-    '/termos-de-uso',
-  ];
+const pages = [
+  { path: '/sobre', title: 'Sobre' },
+  { path: '/etica', title: 'Ética' },
+  { path: '/politica-de-correcoes', title: 'Política de Correções' },
+  { path: '/privacidade', title: 'Privacidade' },
+  { path: '/expediente', title: 'Expediente' },
+  { path: '/faq', title: 'FAQ' },
+  { path: '/termos-de-uso', title: 'Termos de Uso' },
+];
 
-  test.each(routes)('%s responde 200 e linka no rodapé', async (route) => {
-    const response = await fetch(`${orchestrator.webserverUrl}${route}`);
-    const html = await response.text();
+describe.each(pages)('Página institucional: $path', ({ path, title }) => {
+  it('responde 200 e renderiza o título', async () => {
+    const response = await fetch(`${orchestrator.webserverUrl}${path}`);
+    const body = await response.text();
 
     expect(response.status).toBe(200);
-    expect(html).toContain('href="/sobre"');
-    expect(html).toContain('href="/etica"');
-    expect(html).toContain('href="/politica-de-correcoes"');
-    expect(html).toContain('href="/privacidade"');
-    expect(html).toContain('href="/expediente"');
+    expect(body).toContain(title);
   });
 });

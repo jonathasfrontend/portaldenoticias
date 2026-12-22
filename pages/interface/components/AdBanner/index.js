@@ -3,8 +3,8 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
 import { cn } from '@/lib/utils';
-import { Link, SkeletonLoader, Tooltip } from '@/TabNewsUI';
-import { LinkExternalIcon } from '@/TabNewsUI/icons';
+import { Link, SkeletonLoader, Tooltip } from '@/MarcoUI';
+import { LinkExternalIcon } from '@/MarcoUI/icons';
 
 export default function AdBanner({ ad: newAd, isLoading, className, ...props }) {
   const [ad, setAd] = useState(newAd);

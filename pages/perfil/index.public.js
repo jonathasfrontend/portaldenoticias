@@ -1,7 +1,7 @@
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 
-import { ButtonWithLoader, CharacterCount, DefaultLayout, Editor, Link, useConfirm } from '@/TabNewsUI';
+import { ButtonWithLoader, CharacterCount, DefaultLayout, Editor, Link, useConfirm } from '@/MarcoUI';
 import { Alert, AlertDescription } from '@/ui/alert';
 import { Button } from '@/ui/button';
 // native checkbox used for ref.checked compatibility

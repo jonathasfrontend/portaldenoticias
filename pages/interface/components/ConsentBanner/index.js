@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { Link } from '@/TabNewsUI';
+import { Link } from '@/MarcoUI';
 import { Button } from '@/ui/button';
 
 export const CONSENT_STORAGE_KEY = 'marco-analytics-consent';

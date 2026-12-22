@@ -3,8 +3,8 @@ import { useRevalidate } from 'next-swr';
 import { useEffect, useState } from 'react';
 import { useReward } from 'react-rewards';
 
-import { TabCoinBalanceTooltip, Tooltip } from '@/TabNewsUI';
-import { ChevronDownIcon, ChevronUpIcon } from '@/TabNewsUI/icons';
+import { TabCoinBalanceTooltip, Tooltip } from '@/MarcoUI';
+import { ChevronDownIcon, ChevronUpIcon } from '@/MarcoUI/icons';
 import { createErrorMessage, useUser } from 'pages/interface';
 
 export default function TabCoinButtons({ content }) {

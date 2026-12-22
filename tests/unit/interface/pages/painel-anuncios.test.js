@@ -14,7 +14,7 @@ vi.mock('pages/interface', () => ({
   useUser: () => ({ user: { features: ['create:content:news'] }, isLoading: false }),
   createErrorMessage: () => 'erro',
 }));
-vi.mock('@/TabNewsUI', () => {
+vi.mock('@/MarcoUI', () => {
   const Passthrough = ({ children }) => <div>{children}</div>;
   const FormControl = Object.assign(Passthrough, { Label: Passthrough, Caption: Passthrough });
 

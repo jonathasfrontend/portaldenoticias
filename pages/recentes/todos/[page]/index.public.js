@@ -1,6 +1,6 @@
 import { getStaticPropsRevalidate } from 'next-swr';
 
-import { ContentList, DefaultLayout, RecentTabNav } from '@/TabNewsUI';
+import { ContentList, DefaultLayout, RecentTabNav } from '@/MarcoUI';
 import removeMarkdown from 'models/remove-markdown';
 import { getRecentStaticProps } from 'queries/recentQueries';
 

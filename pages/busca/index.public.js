@@ -2,8 +2,8 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 
-import { DefaultLayout, SearchResults } from '@/TabNewsUI';
-import { SearchIcon } from '@/TabNewsUI/icons';
+import { DefaultLayout, SearchResults } from '@/MarcoUI';
+import { SearchIcon } from '@/MarcoUI/icons';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';

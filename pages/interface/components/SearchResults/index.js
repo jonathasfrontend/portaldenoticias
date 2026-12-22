@@ -1,7 +1,7 @@
 import { truncate } from '@tabnews/helpers';
 
-import { EmptyState, Link, PastTime } from '@/TabNewsUI';
-import { ChevronLeftIcon, ChevronRightIcon } from '@/TabNewsUI/icons';
+import { EmptyState, Link, PastTime } from '@/MarcoUI';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/MarcoUI/icons';
 import buildSearchUrl from 'pages/interface/utils/search-url';
 
 export default function SearchResults({ query, section, contents, pagination, isLoading }) {
