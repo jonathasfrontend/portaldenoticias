@@ -13,8 +13,8 @@ function generateRss2(contentList) {
   const feedURL = `${webserverHost}/recentes/rss`;
 
   const feed = new Feed({
-    title: 'TabNews',
-    description: 'Conteúdos para quem trabalha com Programação e Tecnologia',
+    title: 'MARCO',
+    description: 'Conte?dos com valor concreto para quem trabalha com tecnologia no MARCO.',
     id: feedURL,
     link: feedURL,
     image: `${webserverHost}/favicon-mobile.png`,

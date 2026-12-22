@@ -30,15 +30,15 @@ describe('GET /recentes/rss', () => {
       expect(responseBody).toBe(`<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0">
     <channel>
-        <title>TabNews</title>
+        <title>MARCO</title>
         <link>${orchestrator.webserverUrl}/recentes/rss</link>
-        <description>Conteúdos para quem trabalha com Programação e Tecnologia</description>
+        <description>Conte?dos com valor concreto para quem trabalha com tecnologia no MARCO.</description>
         <lastBuildDate>${lastBuildDateFromResponseBody}</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>pt</language>
         <image>
-            <title>TabNews</title>
+            <title>MARCO</title>
             <url>${orchestrator.webserverUrl}/favicon-mobile.png</url>
             <link>${orchestrator.webserverUrl}/recentes/rss</link>
         </image>
@@ -73,15 +73,15 @@ describe('GET /recentes/rss', () => {
       expect(responseBody).toBe(`<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0">
     <channel>
-        <title>TabNews</title>
+        <title>MARCO</title>
         <link>${orchestrator.webserverUrl}/recentes/rss</link>
-        <description>Conteúdos para quem trabalha com Programação e Tecnologia</description>
+        <description>Conte?dos com valor concreto para quem trabalha com tecnologia no MARCO.</description>
         <lastBuildDate>${lastBuildDateFromResponseBody}</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>pt</language>
         <image>
-            <title>TabNews</title>
+            <title>MARCO</title>
             <url>${orchestrator.webserverUrl}/favicon-mobile.png</url>
             <link>${orchestrator.webserverUrl}/recentes/rss</link>
         </image>
@@ -125,15 +125,15 @@ describe('GET /recentes/rss', () => {
       expect(responseBody).toBe(`<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
     <channel>
-        <title>TabNews</title>
+        <title>MARCO</title>
         <link>${orchestrator.webserverUrl}/recentes/rss</link>
-        <description>Conteúdos para quem trabalha com Programação e Tecnologia</description>
+        <description>Conte?dos com valor concreto para quem trabalha com tecnologia no MARCO.</description>
         <lastBuildDate>${new Date(secondRootContent.updated_at).toUTCString()}</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>pt</language>
         <image>
-            <title>TabNews</title>
+            <title>MARCO</title>
             <url>${orchestrator.webserverUrl}/favicon-mobile.png</url>
             <link>${orchestrator.webserverUrl}/recentes/rss</link>
         </image>
